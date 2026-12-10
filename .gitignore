@@ -7,5 +7,11 @@ target/
 *.jar
 *.war
 .vscode/
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
 # Exclude sensitive properties file if it contains secrets
-

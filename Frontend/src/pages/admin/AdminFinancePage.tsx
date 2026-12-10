@@ -1,0 +1,238 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2, Clock, DollarSign, Download, Loader2, Percent, Wallet } from 'lucide-react';
+import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { useNotify } from '@/context/NotifyContext';
+import { apiDownloadBlob, apiFetch, formatCurrencyLkr } from '@/lib/api';
+import type { AdminFinanceDTO, PendingPayoutDTO } from '@/types/api';
+
+export function AdminFinancePage() {
+  const queryClient = useQueryClient();
+  const { alert, confirm, toast } = useNotify();
+
+  const { data: finance, isLoading } = useQuery<AdminFinanceDTO>({
+    queryKey: ['admin', 'finance'],
+    queryFn: () => apiFetch<AdminFinanceDTO>('/api/admin/finance'),
+  });
+
+  const settleMutation = useMutation({
+    mutationFn: (txId: number) =>
+      apiFetch(`/api/admin/finance/payouts/${txId}/settle`, { method: 'PUT' }),
+    onSuccess: async () => {
+      toast('Payout marked as settled!', 'success');
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'finance'] });
+    },
+    onError: async (err: unknown) => {
+      await alert(err instanceof Error ? err.message : 'Failed to settle payout.', 'error');
+    },
+  });
+
+  const handleSettle = async (payout: PendingPayoutDTO) => {
+    const ok = await confirm(
+      `Confirm that you have transferred ${formatCurrencyLkr(payout.amount)} to ${payout.freelancerName} (${payout.bankName} - ${payout.bankAccountNumber})?`,
+      'warning',
+    );
+    if (ok) settleMutation.mutate(payout.transactionId);
+  };
+
+  const handleExport = async () => {
+    try {
+      await apiDownloadBlob('/api/admin/finance/export', 'finance_report.csv');
+      toast('Finance CSV downloaded.', 'success');
+    } catch (err) {
+      await alert(err instanceof Error ? err.message : 'Failed to export finance report.', 'error');
+    }
+  };
+
+  const queue = finance?.pendingPayoutQueue || [];
+  const txs = finance?.recentTransactions || [];
+
+  return (
+    <DashboardLayout
+      role="ADMIN"
+      title="Financial Overview"
+      subtitle="Inbound PayHere collections, agency commission, and subcontractor payout queue"
+      actions={
+        <button
+          type="button"
+          onClick={handleExport}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-brown/20 bg-white/85 text-xs font-bold text-brown-dark hover:bg-white cursor-pointer"
+        >
+          <Download className="w-4 h-4" /> Export CSV Report
+        </button>
+      }
+    >
+      {isLoading ? (
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading financial telemetry...
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="glass-card p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <DollarSign className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-brown/60 uppercase">Total Revenue</p>
+                <p className="text-xl font-extrabold text-brown-dark">{formatCurrencyLkr(finance?.totalRevenue)}</p>
+                <p className="text-[11px] text-emerald-700">Inbound via PayHere</p>
+              </div>
+            </div>
+
+            <div className="glass-card p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <Wallet className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-brown/60 uppercase">Pending Payouts</p>
+                <p className="text-xl font-extrabold text-brown-dark">{formatCurrencyLkr(finance?.pendingPayouts)}</p>
+                <p className="text-[11px] text-amber-700">Awaiting manual transfer</p>
+              </div>
+            </div>
+
+            <div className="glass-card p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+                <Percent className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-brown/60 uppercase">Net Margin</p>
+                <p className="text-xl font-extrabold text-brown-dark">
+                  {formatCurrencyLkr(finance?.commissionEarnings)}
+                </p>
+                <p className="text-[11px] text-brown/60">Agency commission</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Pending Payouts Queue */}
+          <div className="glass-panel overflow-hidden">
+            <div className="px-6 py-4 border-b border-brown/10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-extrabold text-brown-dark">Pending Subcontractor Payouts</h3>
+                <p className="text-xs text-brown/60">
+                  Transfer funds via banking portal, then click &ldquo;Mark as Paid&rdquo;.
+                </p>
+              </div>
+              {queue.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                  <Clock className="w-3.5 h-3.5" /> {queue.length} Pending
+                </span>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-cream/60 text-xs font-extrabold text-brown/70 uppercase">
+                  <tr>
+                    <th className="px-6 py-3">Subcontractor</th>
+                    <th className="px-6 py-3">Bank Details</th>
+                    <th className="px-6 py-3">Amount</th>
+                    <th className="px-6 py-3">Milestone</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-brown/10">
+                  {queue.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-brown/60">
+                        No pending payouts queued.
+                      </td>
+                    </tr>
+                  ) : (
+                    queue.map((p) => (
+                      <tr key={p.transactionId} className="hover:bg-white/60">
+                        <td className="px-6 py-3.5">
+                          <div className="font-extrabold text-brown-dark">{p.freelancerName}</div>
+                          <div className="text-xs text-brown/60">{p.freelancerEmail}</div>
+                        </td>
+                        <td className="px-6 py-3.5 text-xs text-brown/80">
+                          <div className="font-bold">{p.bankName || 'Not provided'}</div>
+                          <div>
+                            {p.bankAccountNumber || '—'} ({p.bankBranchCode || '—'})
+                          </div>
+                          <div className="text-brown/55">{p.bankAccountName}</div>
+                        </td>
+                        <td className="px-6 py-3.5 font-extrabold text-emerald-700 whitespace-nowrap">
+                          {formatCurrencyLkr(p.amount)}
+                        </td>
+                        <td className="px-6 py-3.5 text-xs text-brown/75">{p.milestoneDescription}</td>
+                        <td className="px-6 py-3.5">
+                          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <button
+                            type="button"
+                            disabled={settleMutation.isPending}
+                            onClick={() => handleSettle(p)}
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Paid
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* All Transactions */}
+          <div className="glass-panel overflow-hidden">
+            <div className="px-6 py-4 border-b border-brown/10">
+              <h3 className="text-base font-extrabold text-brown-dark">All Transactions</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-cream/60 text-xs font-extrabold text-brown/70 uppercase">
+                  <tr>
+                    <th className="px-6 py-3">ID</th>
+                    <th className="px-6 py-3">Description</th>
+                    <th className="px-6 py-3">Date</th>
+                    <th className="px-6 py-3">Amount</th>
+                    <th className="px-6 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-brown/10">
+                  {txs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-brown/60">
+                        No transactions recorded yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    txs.map((t) => (
+                      <tr key={t.id} className="hover:bg-white/60">
+                        <td className="px-6 py-3.5 text-xs font-bold text-brown/65">#{t.id}</td>
+                        <td className="px-6 py-3.5 font-bold text-brown-dark">{t.description}</td>
+                        <td className="px-6 py-3.5 text-xs text-brown/70">
+                          {t.date ? new Date(t.date).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="px-6 py-3.5 font-extrabold text-brown-dark">{formatCurrencyLkr(t.amount)}</td>
+                        <td className="px-6 py-3.5">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                              t.status === 'SETTLED' || t.status === 'RECEIVED'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {t.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </DashboardLayout>
+  );
+}

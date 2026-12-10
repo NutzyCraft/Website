@@ -1,0 +1,137 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Globe, Layers, Loader2, MessageSquare, Sparkles, Star } from 'lucide-react';
+import { PublicLayout } from '@/components/layout/PublicLayout';
+import { useAuth } from '@/context/AuthContext';
+import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
+import type { FreelancerDTO } from '@/types/api';
+
+export function PublicFreelancerProfilePage() {
+  const { id: paramId } = useParams();
+  const [searchParams] = useSearchParams();
+  const { backendUser } = useAuth();
+
+  const id = paramId || searchParams.get('id') || '';
+  const userId = searchParams.get('userId') || '';
+
+  const { data: freelancer, isLoading, error } = useQuery<FreelancerDTO>({
+    queryKey: ['freelancer', 'public', id || userId],
+    queryFn: () =>
+      userId
+        ? apiFetch<FreelancerDTO>(`/api/freelancers/user/${userId}`)
+        : apiFetch<FreelancerDTO>(`/api/freelancers/${id}`),
+    enabled: Boolean(id || userId),
+  });
+
+  const fullName = freelancer?.user?.fullName || 'Freelancer';
+  const avatar =
+    safeExternalUrl(freelancer?.profileImage) ||
+    safeExternalUrl(freelancer?.user?.profilePictureUrl) ||
+    avatarFallback(fullName, 160);
+  const banner = safeExternalUrl(freelancer?.bannerImage);
+
+  const msgBase = backendUser?.role === 'CLIENT' ? '/client/messages' : '/freelancer/messages';
+
+  return (
+    <PublicLayout>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+        <Link
+          to={backendUser?.role === 'CLIENT' ? '/client/find-freelancer' : '/'}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-brown/75 hover:text-brown-dark mb-6"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back
+        </Link>
+
+        {isLoading ? (
+          <div className="glass-panel p-14 flex items-center justify-center gap-2 text-brown/70 font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading freelancer profile...
+          </div>
+        ) : error || !freelancer ? (
+          <div className="glass-panel p-10 text-center text-brown/70">Freelancer profile could not be loaded.</div>
+        ) : (
+          <div className="space-y-6">
+            <div className="glass-panel overflow-hidden">
+              <div className="h-48 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
+                {banner && <img src={banner} alt="Banner" className="w-full h-full object-cover" />}
+              </div>
+              <div className="p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 -mt-14 relative">
+                <div className="flex flex-wrap items-end gap-5">
+                  <img
+                    src={avatar}
+                    alt={fullName}
+                    className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                  />
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-brown-dark">{fullName}</h1>
+                    <p className="text-sm font-bold text-caramel">{freelancer.title || 'Freelancer'}</p>
+                    <div className="flex items-center gap-4 mt-2 text-xs font-bold text-brown/70">
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                        {freelancer.rating ? Number(freelancer.rating).toFixed(1) : 'New'}
+                      </span>
+                      <span className="text-base font-extrabold text-brown-dark">
+                        {formatCurrencyLkr(freelancer.hourlyRate || 0)}/hr
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {freelancer.user?.id && backendUser && backendUser.id !== freelancer.user.id && (
+                  <Link
+                    to={`${msgBase}?userId=${freelancer.user.id}&name=${encodeURIComponent(fullName)}`}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark shadow-sm"
+                  >
+                    <MessageSquare className="w-4 h-4" /> Contact Freelancer
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 glass-panel p-6 space-y-4">
+                <h2 className="text-lg font-extrabold text-brown-dark">Overview & Bio</h2>
+                <p className="text-sm text-brown/80 whitespace-pre-line leading-relaxed">
+                  {freelancer.bio || 'No biography available.'}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-brown/10 text-sm">
+                  <div className="flex items-center gap-2 text-brown/80">
+                    <Globe className="w-4 h-4 text-caramel" />
+                    <span>
+                      <strong>Languages:</strong> {freelancer.languages || 'Not specified'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-brown/80">
+                    <Layers className="w-4 h-4 text-caramel" />
+                    <span>
+                      <strong>Work Style:</strong> {freelancer.workStyle || 'Not specified'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="glass-panel p-6">
+                <h2 className="text-lg font-extrabold text-brown-dark flex items-center gap-2 mb-3">
+                  <Sparkles className="w-4 h-4 text-caramel" /> Skills
+                </h2>
+                {!freelancer.skills?.length ? (
+                  <p className="text-xs text-brown/60">No skills listed.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {freelancer.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1 rounded-full bg-cream border border-brown/15 text-xs font-bold text-brown-dark"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PublicLayout>
+  );
+}
