@@ -37,9 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 iconHtml = `<div style="background: #E3F2FD; color: #1565C0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fa-solid fa-bell"></i></div>`;
             }
 
-            const linkHtml = n.link ?
+            const safeLink = n.link ? window.safeExternalUrl(n.link) : null;
+            const linkHtml = safeLink && safeLink !== '#' ?
                 `<div style="margin-top: 10px;">
-                    <a href="${n.link}" class="btn btn-outline" style="padding: 6px 15px; font-size: 0.8rem; text-decoration: none;">View Details</a>
+                    <a href="${escapeHtml(safeLink)}" class="btn btn-outline" style="padding: 6px 15px; font-size: 0.8rem; text-decoration: none;">View Details</a>
                  </div>` : '';
 
             item.innerHTML = `
@@ -49,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${!n.read ? '<span style="background: #D32F2F; width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 5px;"></span>' : ''}
                     </div>
                     <p style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">${escapeHtml(n.message)}</p>
-                    <div style="font-size: 0.8rem; color: #999;">${n.date}</div>
+                    <div style="font-size: 0.8rem; color: #999;">${escapeHtml(n.date)}</div>
                     ${linkHtml}
                 </div>
             `;

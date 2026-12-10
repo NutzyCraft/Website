@@ -232,8 +232,9 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__profileLoading = true;
 
         try {
-            // Fallback in case window.API_CONFIG is missing due to caching or loading errors
-            const baseUrl = (window.API_CONFIG && window.API_CONFIG.BASE_URL) ? window.API_CONFIG.BASE_URL : 'http://localhost:8080';
+            const baseUrl = (window.API_CONFIG && window.API_CONFIG.BASE_URL)
+                ? window.API_CONFIG.BASE_URL
+                : 'https://nutzycraft-backend-f3be771b347a.herokuapp.com';
             const res = await fetch(`${baseUrl}/api/users/profile?email=${email}`);
             if (res.ok) {
                 const profile = await res.json();

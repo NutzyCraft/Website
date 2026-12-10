@@ -6,6 +6,7 @@ import com.resend.services.emails.model.CreateEmailResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.Map;
 
@@ -21,17 +22,10 @@ public class EmailNotificationService {
         this.resend = resend;
     }
 
-    /**
-     * Sends a transactional email using a Resend Hosted Template.
-     *
-     * @param recipientEmail the recipient's email address
-     * @param templateId     the Resend template ID (e.g., "tpl_xxxxxxxxxxxx")
-     * @param variables      dynamic template variables (e.g., {"username": "John", "jobTitle": "Developer"})
-     */
     public void sendTemplateEmail(String recipientEmail, String templateName, Map<String, Object> variables) {
         try {
             String htmlContent = generateHtmlForTemplate(templateName, variables);
-            String subject = generateSubjectForTemplate(templateName);
+            String subject = generateSubjectForTemplate(templateName, variables);
 
             CreateEmailOptions params = CreateEmailOptions.builder()
                     .from(FROM_ADDRESS)
@@ -50,20 +44,51 @@ public class EmailNotificationService {
         }
     }
 
-    private String generateHtmlForTemplate(String templateName, Map<String, Object> variables) {
-        String name = variables.containsKey("name") ? variables.get("name").toString() : "User";
-        if ("account-creation-freelancer".equals(templateName)) {
-            return "<h1>Welcome to NutzyCraft, " + name + "!</h1><p>We are excited to have you as a freelancer on our platform.</p>";
-        } else if ("account-creation-clients".equals(templateName)) {
-            return "<h1>Welcome to NutzyCraft, " + name + "!</h1><p>We are excited to help you find the best freelancers.</p>";
+    private String esc(Map<String, Object> variables, String key, String fallback) {
+        if (variables == null || !variables.containsKey(key) || variables.get(key) == null) {
+            return HtmlUtils.htmlEscape(fallback);
         }
-        return "<p>Hello " + name + ", this is a notification from NutzyCraft.</p>";
+        return HtmlUtils.htmlEscape(String.valueOf(variables.get(key)));
     }
 
-    private String generateSubjectForTemplate(String templateName) {
-        if ("account-creation-freelancer".equals(templateName) || "account-creation-clients".equals(templateName)) {
-            return "Welcome to NutzyCraft!";
-        }
-        return "NutzyCraft Notification";
+    private String generateHtmlForTemplate(String templateName, Map<String, Object> variables) {
+        return switch (templateName) {
+            case "account-creation-freelancer" ->
+                    "<h1>Welcome to NutzyCraft, " + esc(variables, "name", "Creator") + "!</h1>"
+                            + "<p>We are excited to have you as a freelancer on our platform.</p>";
+            case "account-creation-clients" ->
+                    "<h1>Welcome to NutzyCraft, " + esc(variables, "name", "Client") + "!</h1>"
+                            + "<p>We are excited to help you find the best freelancers.</p>";
+            case "freelancer-give-proposal" ->
+                    "<h2>New Proposal Received</h2>"
+                            + "<p>Hello " + esc(variables, "client_name", "there") + ",</p>"
+                            + "<p><strong>" + esc(variables, "freelancer_name", "A freelancer")
+                            + "</strong> submitted a proposal for <strong>" + esc(variables, "job_title", "your project") + "</strong>.</p>";
+            case "client-accept-proposal" ->
+                    "<h2>Proposal Accepted!</h2>"
+                            + "<p>Hello " + esc(variables, "freelancer_name", "there") + ",</p>"
+                            + "<p><strong>" + esc(variables, "client_name", "The client")
+                            + "</strong> accepted your proposal for <strong>" + esc(variables, "job_title", "the project") + "</strong>.</p>";
+            case "msg-from-freelancer-to-client" ->
+                    "<h2>New Message from " + esc(variables, "freelancer_name", "a Freelancer") + "</h2>"
+                            + "<p>Hello " + esc(variables, "client_name", "there") + ",</p>"
+                            + "<p>Message preview: <em>" + esc(variables, "message_preview", "") + "</em></p>";
+            case "msg-from-client-to-freelancer" ->
+                    "<h2>New Message from " + esc(variables, "client_name", "a Client") + "</h2>"
+                            + "<p>Hello " + esc(variables, "freelancer_name", "there") + ",</p>"
+                            + "<p>Message preview: <em>" + esc(variables, "message_preview", "") + "</em></p>";
+            default ->
+                    "<p>Hello " + esc(variables, "name", "User") + ", this is a notification from NutzyCraft.</p>";
+        };
+    }
+
+    private String generateSubjectForTemplate(String templateName, Map<String, Object> variables) {
+        return switch (templateName) {
+            case "account-creation-freelancer", "account-creation-clients" -> "Welcome to NutzyCraft!";
+            case "freelancer-give-proposal" -> "New Proposal for Your Project";
+            case "client-accept-proposal" -> "Your Proposal Was Accepted!";
+            case "msg-from-freelancer-to-client", "msg-from-client-to-freelancer" -> "New Message on NutzyCraft";
+            default -> "NutzyCraft Notification";
+        };
     }
 }

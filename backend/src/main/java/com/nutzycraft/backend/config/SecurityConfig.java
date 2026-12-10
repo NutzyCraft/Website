@@ -1,7 +1,9 @@
 package com.nutzycraft.backend.config;
 
+import com.nutzycraft.backend.security.CurrentUser;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -36,7 +38,7 @@ public class SecurityConfig {
             authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
             // Grant ADMIN only to the configured admin email. The email claim comes
             // from a Clerk-signature-verified JWT, so it cannot be forged by the client.
-            String email = jwt.getClaimAsString("email");
+            String email = CurrentUser.emailFromJwt(jwt);
             if (email != null && email.equalsIgnoreCase(adminEmail)) {
                 authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
             }
@@ -65,11 +67,15 @@ public class SecurityConfig {
                         ).permitAll()
                         // WebSocket upgrade — auth deferred to STOMP ChannelInterceptor
                         .requestMatchers("/ws/**").permitAll()
+                        // Protected user-scoped endpoints under /api/jobs and /api/freelancers
+                        .requestMatchers(HttpMethod.GET, "/api/jobs/my-jobs", "/api/freelancers/me").authenticated()
                         // Public API endpoints that should remain accessible
-                        .requestMatchers("/api/jobs/search/**").permitAll()
-                        .requestMatchers("/api/freelancers/search/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/*", "/api/jobs/search/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/freelancers", "/api/freelancers/*", "/api/freelancers/user/*", "/api/freelancers/search/**").permitAll()
                         .requestMatchers("/api/contact/**").permitAll()
                         .requestMatchers("/api/portfolio/**").permitAll()
+                        // PayHere server-to-server webhook verified via MD5 merchant signature
+                        .requestMatchers(HttpMethod.POST, "/api/payment/payhere/notify").permitAll()
                         // Clerk webhooks are authenticated via Svix signature verification
                         // inside the controller, not a bearer JWT
                         .requestMatchers("/api/webhooks/**").permitAll()

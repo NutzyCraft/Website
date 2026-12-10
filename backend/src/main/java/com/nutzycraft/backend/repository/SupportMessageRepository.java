@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SupportMessageRepository extends JpaRepository<SupportMessage, Long> {
+    void deleteBySender_Id(Long senderId);
 }

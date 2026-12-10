@@ -27,6 +27,10 @@ public class UserDeletionService {
     private final ProposalRepository proposalRepository;
     private final NotificationRepository notificationRepository;
     private final ChatRepository chatRepository;
+    private final SharedFileRepository sharedFileRepository;
+    private final DisputeRepository disputeRepository;
+    private final SupportMessageRepository supportMessageRepository;
+    private final TransactionRepository transactionRepository;
     private final Cloudinary cloudinary;
 
     /**
@@ -104,7 +108,14 @@ public class UserDeletionService {
             cloudinaryUrls.addAll(deleteClientData(email, userId));
         }
 
-        // 3. Delete notifications for this user
+        // 3. Clean up disputes, support messages, notifications, and detach ledger transactions
+        disputeRepository.deleteByClient_IdOrFreelancer_Id(userId, userId);
+        supportMessageRepository.deleteBySender_Id(userId);
+        List<Transaction> userTransactions = transactionRepository.findByRelatedUser_Id(userId);
+        if (!userTransactions.isEmpty()) {
+            userTransactions.forEach(t -> t.setRelatedUser(null));
+            transactionRepository.saveAll(userTransactions);
+        }
         deleteNotifications(userId);
 
         // 4. Delete the user record permanently
@@ -211,6 +222,20 @@ public class UserDeletionService {
                     }
                 }
                 
+                // Delete shared files for this job first to avoid FK violations
+                List<SharedFile> sharedFiles = sharedFileRepository.findByJobId(job.getId());
+                for (SharedFile sf : sharedFiles) {
+                    if (sf.getPublicId() != null) {
+                        try {
+                            cloudinary.uploader().destroy(sf.getPublicId(), ObjectUtils.emptyMap());
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                if (!sharedFiles.isEmpty()) {
+                    sharedFileRepository.deleteByJobId(job.getId());
+                }
+
                 // Delete proposals for this job first
                 List<Proposal> proposals = proposalRepository.findByJobId(job.getId());
                 if (!proposals.isEmpty()) {

@@ -55,8 +55,11 @@ public class AdminService {
     public DashboardStatsDTO getDashboardStats() {
         long totalUsers = userRepository.count();
         long activeJobs = jobRepository.countByStatus("IN_PROGRESS");
-        Double revenue = jobRepository.sumBudgetByStatus("COMPLETED");
-        long openDisputes = 0; // Stubbed for now
+        Double revenue = transactionRepository.calculateTotalRevenue();
+        if (revenue == null) {
+            revenue = jobRepository.sumBudgetByStatus("COMPLETED");
+        }
+        long openDisputes = disputeRepository.countByStatus(com.nutzycraft.backend.entity.Dispute.DisputeStatus.OPEN);
 
         // Fetch recent users (limit 5)
         List<AdminUserDTO> recentUsers = userRepository.findAll(
@@ -94,28 +97,19 @@ public class AdminService {
         if (userId == null) {
             throw new IllegalArgumentException("User ID cannot be null");
         }
-        // In a real app we might have an 'active' flag.
-        // For now, we'll just log or maybe toggle verification if that's what we mean.
-        // User entity has 'isVerified'. Let's assume active means verified for now or
-        // add a field.
-        // The DTO has 'active', let's map it to isVerified for simplicity or handle
-        // banning differently.
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        // TODO: Add an 'active' boolean field to User entity if user banning is needed.
-        // For now, this is a no-op since isVerified was removed (verification is handled by Clerk).
+        user.setActive(active);
         userRepository.save(user);
     }
 
     private AdminUserDTO convertToUserDTO(User user) {
-        // User entity doesn't have 'joinedAt' or 'active' boolean in the same way.
-        // We'll approximate.
         return new AdminUserDTO(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
                 user.getRole() != null ? user.getRole().name() : "UNKNOWN",
-                java.time.LocalDateTime.now(), // Placeholder as joinedAt is missing
-                true); // All Clerk-verified users are considered active
+                user.getCreatedAt() != null ? user.getCreatedAt() : java.time.LocalDateTime.now(),
+                user.isAccountActive());
     }
 
     private AdminJobDTO convertToJobDTO(Job job) {
@@ -170,7 +164,7 @@ public class AdminService {
     public com.nutzycraft.backend.dto.AdminDTOs.SystemSettingsDTO getSystemSettings() {
         String siteName = getSettingValue("site_name", "Nutzy Craft");
         String supportEmail = getSettingValue("support_email", "support@nutzy.com");
-        String platformFee = getSettingValue("platform_fee", "10");
+        String platformFee = getSettingValue("platform_fee", PaymentService.DEFAULT_PLATFORM_FEE_PERCENT);
         String maintenanceMode = getSettingValue("maintenance_mode", "off");
 
         return new com.nutzycraft.backend.dto.AdminDTOs.SystemSettingsDTO(siteName, supportEmail, platformFee,
@@ -255,9 +249,16 @@ public class AdminService {
         allQueued.addAll(processing); // Show PROCESSING first (freelancer requested)
         allQueued.addAll(pending);
 
+        java.util.Set<Long> freelancerIds = allQueued.stream()
+                .map(com.nutzycraft.backend.entity.Transaction::getFreelancerId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        Map<Long, Freelancer> freelancersById = freelancerRepository.findAllById(freelancerIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Freelancer::getId, f -> f));
+
         return allQueued.stream().map(t -> {
             Freelancer fl = t.getFreelancerId() != null
-                    ? freelancerRepository.findById(t.getFreelancerId()).orElse(null)
+                    ? freelancersById.get(t.getFreelancerId())
                     : null;
 
             String bankName = fl != null && fl.getBankName() != null ? fl.getBankName() : "Not Provided";
@@ -290,6 +291,9 @@ public class AdminService {
 
         if (tx.getType() != com.nutzycraft.backend.entity.Transaction.TransactionType.OUTBOUND_MANUAL) {
             throw new RuntimeException("Only OUTBOUND_MANUAL transactions can be settled");
+        }
+        if (tx.getStatus() == com.nutzycraft.backend.entity.Transaction.TransactionStatus.SETTLED) {
+            throw new RuntimeException("Transaction is already settled");
         }
 
         tx.setStatus(com.nutzycraft.backend.entity.Transaction.TransactionStatus.SETTLED);

@@ -487,6 +487,17 @@
                         })
                         .catch(err => console.error('Error loading avatar:', err));
 
+                    // Show Complete Button if IN_PROGRESS
+                    if (job.status === 'IN_PROGRESS') {
+                        const actionContainer = document.querySelector('.topbar-actions');
+                        const completeBtn = document.createElement('button');
+                        completeBtn.className = 'btn btn-primary';
+                        completeBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Complete Project';
+                        completeBtn.style.marginRight = '10px';
+                        completeBtn.onclick = () => completeCurrentJob();
+                        actionContainer.prepend(completeBtn);
+                    }
+
                     // Show Review Button if Completed
                     if (job.status === 'COMPLETED') {
                         const actionContainer = document.querySelector('.topbar-actions');
@@ -540,30 +551,7 @@
                                 No milestones created yet. Click "Add New" to create one.
                             </div>`;
                     } else {
-                        milestonesContainer.innerHTML = milestones.map(m => `
-                            <div class="milestone-card" id="milestone-${m.id}">
-                                <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1;">
-                                    <input type="checkbox" class="milestone-checkbox" 
-                                        ${m.status === 'COMPLETED' ? 'checked' : ''}
-                                        onchange="toggleMilestoneStatus('${m.id}', this.checked)">
-                                    <div style="flex: 1;">
-                                        <h4 style="margin-bottom: 5px;">${m.title}</h4>
-                                        <p style="color: #666; font-size: 0.9rem;">${m.description || ''}</p>
-                                        <div style="font-size: 0.8rem; color: #999; margin-top: 5px;">
-                                            Due: ${m.dueDate || 'N/A'} • Rs ${m.amount || '0'} • Created by: ${m.createdBy || 'Unknown'}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="milestone-actions">
-                                    <span class="status-pill ${m.status === 'COMPLETED' ? 'status-completed' : 'status-pending'}">
-                                        ${m.status}
-                                    </span>
-                                    <button class="btn-icon delete" onclick="deleteMilestone('${m.id}')" title="Delete">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('');
+                        updateMilestonesDisplay(milestones);
                     }
                 }
 
@@ -657,6 +645,9 @@
                     } else {
                         const fileListHtml = files.map(f => {
                             const fileType = getFileType(f.fileName);
+                            const safeName = window.escapeHtml(f.fileName);
+                            const safeUploader = window.escapeHtml(f.uploaderName);
+                            const safeUrl = window.safeExternalUrl(f.downloadUrl);
                             return `
                             <div style="background: white; padding: 15px; border-radius: 10px; border: 1px solid #eee; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
                                 <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
@@ -664,12 +655,12 @@
                                         ${getFileIcon(fileType)}
                                     </div>
                                     <div style="overflow: hidden; flex: 1;">
-                                        <div style="font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${f.fileName}">${f.fileName}</div>
-                                        <div style="font-size: 0.75rem; color: #888;">${f.uploaderName} • ${(f.size / 1024).toFixed(1)} KB</div>
+                                        <div style="font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${safeName}">${safeName}</div>
+                                        <div style="font-size: 0.75rem; color: #888;">${safeUploader} • ${(f.size / 1024).toFixed(1)} KB</div>
                                     </div>
                                 </div>
                                 <div style="display: flex; gap: 5px;">
-                                    <a href="${f.downloadUrl}" target="_blank" class="btn-icon" style="color: #666;" title="Download">
+                                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon" style="color: #666;" title="Download">
                                         <i class="fa-solid fa-download"></i>
                                     </a>
                                     <button class="btn-icon delete" onclick="deleteSharedFile(${f.id}, ${jobId})" title="Delete">
@@ -886,6 +877,24 @@
             }
         }
 
+        async function completeCurrentJob() {
+            if (!currentJobId) return;
+            if (!(await notify.confirm('Mark this project as Completed and queue subcontractor payout?'))) return;
+            try {
+                const res = await fetch(`${window.API_CONFIG.BASE_URL}/api/jobs/${currentJobId}/complete`, { method: 'POST' });
+                if (res.ok) {
+                    await notify.alert('Project completed successfully!');
+                    window.location.reload();
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    await notify.alert('Failed to complete project: ' + (err.error || err.message || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                await notify.alert('Error completing project');
+            }
+        }
+
         function updateMilestonesDisplay(milestones) {
             const container = document.getElementById('milestones-list-container');
             if (milestones.length === 0) {
@@ -894,30 +903,37 @@
                         No milestones created yet. Click "Add New" to create one.
                     </div>`;
             } else {
-                container.innerHTML = milestones.map(m => `
+                container.innerHTML = milestones.map(m => {
+                    const isPaid = m.status === 'PAID';
+                    const isCompleted = m.status === 'COMPLETED' || isPaid;
+                    const payLink = `payment.html?milestoneId=${encodeURIComponent(m.id)}&jobId=${encodeURIComponent(currentJobId)}&amount=${encodeURIComponent(m.amount || 0)}&title=${encodeURIComponent(m.title || '')}`;
+                    const payBtn = (!isPaid && (m.amount || 0) > 0)
+                        ? `<a href="${payLink}" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.78rem; text-decoration: none;">Fund via PayHere</a>`
+                        : '';
+                    return `
                     <div class="milestone-card" id="milestone-${m.id}">
                         <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1;">
                             <input type="checkbox" class="milestone-checkbox" 
-                                ${m.status === 'COMPLETED' ? 'checked' : ''}
+                                ${isCompleted ? 'checked' : ''} ${isPaid ? 'disabled' : ''}
                                 onchange="toggleMilestoneStatus('${m.id}', this.checked)">
                             <div style="flex: 1;">
-                                <h4 style="margin-bottom: 5px;">${m.title}</h4>
-                                <p style="color: #666; font-size: 0.9rem;">${m.description || ''}</p>
+                                <h4 style="margin-bottom: 5px;">${window.escapeHtml(m.title)}</h4>
+                                <p style="color: #666; font-size: 0.9rem;">${window.escapeHtml(m.description || '')}</p>
                                 <div style="font-size: 0.8rem; color: #999; margin-top: 5px;">
-                                    Due: ${m.dueDate || 'N/A'} • $${m.amount || '0'} • Created by: ${m.createdBy || 'Unknown'}
+                                    Due: ${window.escapeHtml(m.dueDate || 'N/A')} • Rs ${window.escapeHtml(m.amount || '0')} • Created by: ${window.escapeHtml(m.createdBy || 'Unknown')}
                                 </div>
                             </div>
                         </div>
                         <div class="milestone-actions">
-                            <span class="status-pill ${m.status === 'COMPLETED' ? 'status-completed' : 'status-pending'}">
-                                ${m.status}
+                            ${payBtn}
+                            <span class="status-pill ${isCompleted ? 'status-completed' : 'status-pending'}">
+                                ${window.escapeHtml(m.status)}
                             </span>
-                            <button class="btn-icon delete" onclick="deleteMilestone('${m.id}')" title="Delete">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                            ${isPaid ? '' : `<button class="btn-icon delete" onclick="deleteMilestone('${m.id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>`}
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
         }
 
@@ -929,7 +945,7 @@
                 return `
                     <div class="timeline-step">
                         <div class="step-circle">${index + 1}</div>
-                        <div class="step-label">${label}</div>
+                        <div class="step-label">${window.escapeHtml(label)}</div>
                     </div>
                 `;
             }).join('');
@@ -960,10 +976,6 @@
             });
     }
     </script>
-</body>
-
-</html>
-
 </body>
 
 </html>

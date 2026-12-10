@@ -2,16 +2,20 @@ package com.nutzycraft.backend.controller;
 
 import com.nutzycraft.backend.dto.AuthDTOs.SyncRequest;
 import com.nutzycraft.backend.dto.AuthDTOs.SyncResponse;
+import com.nutzycraft.backend.security.CurrentUser;
 import com.nutzycraft.backend.service.AuthService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+@Slf4j
 public class AuthController {
 
     @Autowired
@@ -37,13 +41,7 @@ public class AuthController {
             @RequestBody(required = false) SyncRequest request) {
         try {
             String providerId = jwt.getSubject(); // Clerk user ID
-            String email = jwt.getClaimAsString("email");
-            if (email == null || email.isBlank()) {
-                email = jwt.getClaimAsString("email_address");
-            }
-            if (email == null || email.isBlank()) {
-                email = jwt.getClaimAsString("primary_email");
-            }
+            String email = CurrentUser.emailFromJwt(jwt);
 
             String name = jwt.getClaimAsString("name");
             if (name == null || name.isBlank()) {
@@ -67,9 +65,13 @@ public class AuthController {
 
             SyncResponse response = authService.syncUser(providerId, email, name, picture, role);
             return ResponseEntity.ok(response);
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(Map.of("error", e.getClass().getSimpleName(), "message", e.getMessage() != null ? e.getMessage() : "Unknown error"));
+            log.error("Failed to sync Clerk user: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Map.of(
+                    "error", "SyncFailed",
+                    "message", e.getMessage() != null ? e.getMessage() : "Authentication sync failed"));
         }
     }
 

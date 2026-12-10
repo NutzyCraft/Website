@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${formatDate(user.joinedAt)}</td>
                 <td>${statusBadge}</td>
                 <td>
-                    <button class="btn btn-outline" style="padding: 4px 10px;">Edit</button>
+                    <a href="admin-view-profile.html?userId=${user.id}&role=${encodeURIComponent(user.role)}" class="btn btn-outline" style="padding: 4px 10px; text-decoration: none;">View</a>
                     ${renderActionButton(user)}
                 </td>
             `;

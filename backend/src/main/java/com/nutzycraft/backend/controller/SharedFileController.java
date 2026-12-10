@@ -22,7 +22,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/shared-files")
-@CrossOrigin(origins = "*")
 public class SharedFileController {
 
     @Autowired
@@ -38,6 +37,9 @@ public class SharedFileController {
     private FileUploadService fileUploadService;
 
     private void requireJobParticipant(Job job) {
+        if (com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            return;
+        }
         String email = com.nutzycraft.backend.security.CurrentUser.email();
         boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(email);
         boolean isFreelancer = job.getFreelancer() != null && job.getFreelancer().getEmail().equalsIgnoreCase(email);
@@ -51,7 +53,11 @@ public class SharedFileController {
      * Get all shared files for a job
      */
     @GetMapping("/job/{jobId}")
-    public ResponseEntity<List<Map<String, Object>>> getFilesByJob(@PathVariable Long jobId) {
+    public ResponseEntity<List<Map<String, Object>>> getFilesByJob(@PathVariable @NonNull Long jobId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        requireJobParticipant(job);
         List<SharedFile> files = sharedFileRepository.findByJobId(jobId);
         List<Map<String, Object>> response = new ArrayList<>();
 

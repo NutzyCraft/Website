@@ -21,6 +21,7 @@ public class User {
 
     private String fullName;
 
+    @JsonIgnore
     @Column(unique = true)
     private String providerId; // Clerk user ID (sub claim)
 
@@ -28,6 +29,8 @@ public class User {
     private Role role;
 
     private String profilePictureUrl;
+
+    private Boolean active = true;
 
     private boolean deleted = false;
 
@@ -37,6 +40,10 @@ public class User {
     private LocalDateTime createdAt = LocalDateTime.now();
     public enum Role {
         CLIENT, FREELANCER, ADMIN
+    }
+
+    public boolean isAccountActive() {
+        return active == null || active;
     }
 
     // Helper method to get display name for deleted users

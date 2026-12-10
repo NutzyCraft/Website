@@ -78,9 +78,9 @@ public class JobController {
     }
 
     @PostMapping
-    public Job createJob(@RequestBody Job job) {
-        if (job == null) {
-            throw new IllegalArgumentException("Job cannot be null");
+    public Job createJob(@RequestBody CreateJobRequest request) {
+        if (request == null || request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new IllegalArgumentException("Job title is required");
         }
         com.nutzycraft.backend.entity.User caller = userRepository
                 .findByEmail(com.nutzycraft.backend.security.CurrentUser.email())
@@ -89,14 +89,38 @@ public class JobController {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.FORBIDDEN, "Only clients can post jobs");
         }
+        Job job = new Job();
+        job.setTitle(request.getTitle().trim());
+        job.setDescription(request.getDescription());
+        job.setCategory(request.getCategory());
+        job.setBudget(request.getBudget());
+        job.setDuration(request.getDuration());
+        job.setAttachments(request.getAttachments());
         job.setClient(caller);
+        job.setFreelancer(null);
+        job.setStatus("OPEN");
+        job.setCurrentStep(1);
+        job.setPostedAt(java.time.LocalDateTime.now());
         return jobRepository.save(job);
+    }
+
+    @lombok.Data
+    public static class CreateJobRequest {
+        private String title;
+        private String description;
+        private String category;
+        private Double budget;
+        private String duration;
+        private String attachments;
     }
 
     @Autowired
     private com.nutzycraft.backend.service.PaymentService paymentService;
 
     private void requireJobParticipant(Job job) {
+        if (com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            return;
+        }
         String email = com.nutzycraft.backend.security.CurrentUser.email();
         boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(email);
         boolean isFreelancer = job.getFreelancer() != null && job.getFreelancer().getEmail().equalsIgnoreCase(email);
@@ -106,10 +130,24 @@ public class JobController {
         }
     }
 
+    private void requireJobClient(Job job) {
+        if (com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            return;
+        }
+        String email = com.nutzycraft.backend.security.CurrentUser.email();
+        boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(email);
+        if (!isClient) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Only the client can complete this job");
+        }
+    }
+
     @PostMapping("/{id}/complete")
-    public void completeJob(@PathVariable Long id) {
-        Job job = jobRepository.findById(id).orElseThrow(() -> new RuntimeException("Job not found"));
-        requireJobParticipant(job);
+    public void completeJob(@PathVariable @NonNull Long id) {
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        requireJobClient(job);
         paymentService.completeJob(id);
     }
 

@@ -41,14 +41,34 @@ public class ProposalController {
     }
 
     @GetMapping("/job/{jobId}")
-    public List<Proposal> getProposalsByJob(@PathVariable Long jobId) {
+    public List<Proposal> getProposalsByJob(@PathVariable @NonNull Long jobId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        String callerEmail = com.nutzycraft.backend.security.CurrentUser.email();
+        boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(callerEmail);
+        if (!isClient && !com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Only the job owner can view its proposals");
+        }
         return proposalRepository.findByJobId(jobId);
     }
 
     @GetMapping("/{id}")
     public Proposal getProposalById(@PathVariable @NonNull Long id) {
-        return proposalRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Proposal not found"));
+        Proposal proposal = proposalRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Proposal not found"));
+        String callerEmail = com.nutzycraft.backend.security.CurrentUser.email();
+        boolean isFreelancer = proposal.getFreelancer() != null
+                && proposal.getFreelancer().getEmail().equalsIgnoreCase(callerEmail);
+        boolean isClient = proposal.getJob() != null && proposal.getJob().getClient() != null
+                && proposal.getJob().getClient().getEmail().equalsIgnoreCase(callerEmail);
+        if (!isFreelancer && !isClient && !com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "You do not have access to this proposal");
+        }
+        return proposal;
     }
 
     @PostMapping

@@ -255,8 +255,8 @@
                     if (displayName === 'Freelancer Inc') displayName = null;
                     displayName = displayName || client.contactPerson || user.fullName || 'Client';
 
-                    document.getElementById('display-name').innerHTML = `${displayName} <i class="fa-solid fa-pen" style="font-size: 0.9rem; color: #ccc; cursor: pointer;" onclick="window.location.href='client-settings.html'"></i>`;
-                    document.getElementById('display-industry').innerHTML = `${client.industry || 'General'} <i class="fa-solid fa-pen" style="font-size: 0.8rem; color: #ccc; cursor: pointer;" onclick="window.location.href='client-settings.html'"></i>`;
+                    document.getElementById('display-name').innerHTML = `${window.escapeHtml(displayName)} <i class="fa-solid fa-pen" style="font-size: 0.9rem; color: #ccc; cursor: pointer;" onclick="window.location.href='client-settings.html'"></i>`;
+                    document.getElementById('display-industry').innerHTML = `${window.escapeHtml(client.industry || 'General')} <i class="fa-solid fa-pen" style="font-size: 0.8rem; color: #ccc; cursor: pointer;" onclick="window.location.href='client-settings.html'"></i>`;
 
                     // Avatar
                     if (client.profileImage) {
@@ -278,7 +278,8 @@
                     if (websiteUrl && !websiteUrl.startsWith('http://') && !websiteUrl.startsWith('https://')) {
                         websiteUrl = 'https://' + websiteUrl;
                     }
-                    document.getElementById('display-website').innerHTML = client.website ? `<a href="${websiteUrl}" target="_blank" style="color: var(--primary);">${client.website}</a>` : 'No website';
+                    const safeWebsiteUrl = window.safeExternalUrl(websiteUrl);
+                    document.getElementById('display-website').innerHTML = client.website ? `<a href="${safeWebsiteUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--primary);">${window.escapeHtml(client.website)}</a>` : 'No website';
 
                     // Description
                     document.getElementById('display-description').innerText = client.description || 'No description provided.';

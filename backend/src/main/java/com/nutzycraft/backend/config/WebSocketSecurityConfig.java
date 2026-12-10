@@ -1,5 +1,6 @@
 package com.nutzycraft.backend.config;
 
+import com.nutzycraft.backend.security.CurrentUser;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -51,7 +52,7 @@ public class WebSocketSecurityConfig implements WebSocketMessageBrokerConfigurer
 
                 try {
                     Jwt jwt = jwtDecoder.decode(token);
-                    String email = jwt.getClaimAsString("email");
+                    String email = CurrentUser.emailFromJwt(jwt);
                     if (email == null || email.isBlank()) {
                         throw new org.springframework.messaging.MessagingException("Unauthorized: token missing email claim");
                     }

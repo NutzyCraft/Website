@@ -117,6 +117,12 @@
 
         (async function mountSignUp() {
             const clerk = await window.NeonAuth.clerkLoading;
+
+            if (clerk.session) {
+                window.location.href = 'post-auth.html';
+                return;
+            }
+
             const signUpContainer = document.getElementById('clerk-sign-up');
 
             function mount() {

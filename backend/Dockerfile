@@ -8,7 +8,9 @@ RUN mvn clean package -DskipTests
 # Run stage - Optimized for 512MB RAM
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
+USER appuser
 
 # Expose port
 EXPOSE 8080

@@ -30,15 +30,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins(
-                        "http://localhost:3000",
-                        "http://localhost:8080",
-                        "http://127.0.0.1:8080",
-                        "https://nutzy-craft.vercel.app",
-                        "https://nutzycraft.com",
-                        "https://nutzy-craft-5s0q2n36n-soesh-coorays-projects.vercel.app",
-                        "https://nutzy-craft-git-dev-soesh-coorays-projects.vercel.app",
-                        "https://www.nutzycraft.com")
+                .setAllowedOrigins(CorsConfig.ALLOWED_ORIGINS.toArray(String[]::new))
                 .withSockJS();
     }
 

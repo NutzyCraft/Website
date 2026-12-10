@@ -290,7 +290,7 @@
                         const sidebarUserEl = document.querySelector('.sidebar-user div:nth-child(2)');
                         if (sidebarUserEl) {
                             sidebarUserEl.innerHTML = `
-                                <div style="font-weight: 700; font-size: 0.9rem;">${profile.fullName}</div>
+                                <div style="font-weight: 700; font-size: 0.9rem;">${window.escapeHtml(profile.fullName)}</div>
                                 <div style="font-size: 0.8rem; color: #888;">Freelancer</div>
                             `;
                         }

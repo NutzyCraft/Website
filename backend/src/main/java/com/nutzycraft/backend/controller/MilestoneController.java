@@ -27,11 +27,18 @@ public class MilestoneController {
     private UserRepository userRepository;
 
     @GetMapping("/job/{jobId}")
-    public List<Milestone> getMilestonesByJob(@PathVariable Long jobId) {
+    public List<Milestone> getMilestonesByJob(@PathVariable @NonNull Long jobId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        requireJobParticipant(job);
         return milestoneRepository.findByJobId(jobId);
     }
 
     private void requireJobParticipant(Job job) {
+        if (com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
+            return;
+        }
         String email = com.nutzycraft.backend.security.CurrentUser.email();
         boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(email);
         boolean isFreelancer = job.getFreelancer() != null && job.getFreelancer().getEmail().equalsIgnoreCase(email);
@@ -71,9 +78,21 @@ public class MilestoneController {
     @PutMapping("/{id}/status")
     public Milestone updateStatus(@PathVariable @NonNull Long id, @RequestParam String status) {
         Milestone milestone = milestoneRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Milestone not found"));
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Milestone not found"));
         requireJobParticipant(milestone.getJob());
-        milestone.setStatus(status);
+        String normalized = status != null ? status.trim().toUpperCase() : "";
+        if (!java.util.Set.of("PENDING", "IN_PROGRESS", "COMPLETED").contains(normalized)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Invalid milestone status. Allowed: PENDING, IN_PROGRESS, COMPLETED");
+        }
+        if ("PAID".equalsIgnoreCase(milestone.getStatus())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Paid milestones cannot be modified");
+        }
+        milestone.setStatus(normalized);
         return milestoneRepository.save(milestone);
     }
 

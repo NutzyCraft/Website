@@ -135,15 +135,15 @@
 
                             tbody.innerHTML = proposals.map(p => `
                                 <tr style="border-bottom: 1px solid #f0f0f0;">
-                                    <td style="padding: 15px; font-weight: 600;">${p.job.title}</td>
+                                    <td style="padding: 15px; font-weight: 600;">${window.escapeHtml(p.job.title)}</td>
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <span style="font-size: 0.9rem;">${p.job.client.deletedAt ? 'User Deleted' : p.job.client.fullName}</span>
+                                            <span style="font-size: 0.9rem;">${window.escapeHtml(p.job.client.deletedAt ? 'User Deleted' : p.job.client.fullName)}</span>
                                         </div>
                                     </td>
                                     <td>${new Date(p.createdAt).toLocaleDateString()}</td>
-                                    <td>Rs ${p.bidAmount}</td>
-                                    <td><span class="status-badge status-${p.status === 'PENDING' ? 'active' : (p.status === 'ACCEPTED' ? 'success' : 'error')}">${p.status}</span></td>
+                                    <td>Rs ${window.escapeHtml(p.bidAmount)}</td>
+                                    <td><span class="status-badge status-${p.status === 'PENDING' ? 'active' : (p.status === 'ACCEPTED' ? 'success' : 'error')}">${window.escapeHtml(p.status)}</span></td>
                                     <td><button class="btn btn-outline" onclick="window.location.href='freelancer-view-proposal.html?id=${p.id}'" style="padding: 4px 12px; font-size: 0.8rem;">View</button></td>
                                 </tr>
                             `).join('');

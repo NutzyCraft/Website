@@ -16,7 +16,9 @@ public class FileUploadService {
     private Cloudinary cloudinary;
 
     public String uploadFile(MultipartFile file) throws IOException {
-        Map<?, ?> uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
+        Map<?, ?> uploadResult = cloudinary.uploader().upload(
+                file.getBytes(),
+                ObjectUtils.asMap("resource_type", "auto"));
         return (String) uploadResult.get("secure_url");
     }
 
@@ -25,7 +27,9 @@ public class FileUploadService {
      */
     @SuppressWarnings("unchecked")
     public Map<String, Object> uploadFileWithDetails(MultipartFile file) throws IOException {
-        return (Map<String, Object>) cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
+        return (Map<String, Object>) cloudinary.uploader().upload(
+                file.getBytes(),
+                ObjectUtils.asMap("resource_type", "auto"));
     }
 
     /**

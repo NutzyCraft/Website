@@ -13,20 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class AuthService {
-
-    /**
-     * Allowlist of emails permitted to register during early testing.
-     * Any email NOT in this set will be rejected by syncUser().
-     */
-    private static final Set<String> ALLOWED_EMAILS = Set.of(
-            "nutzycraft@gmail.com",
-            "soeshcooray@gmail.com",
-            "client@test.com",
-            "freelancer@test.com");
 
     /**
      * The only email permitted to hold the ADMIN role.

@@ -1,5 +1,6 @@
 package com.nutzycraft.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.util.List;
@@ -44,14 +45,18 @@ public class Freelancer {
     // processing manual bank transfer payouts. Never exposed to clients.
 
     /** The freelancer's local bank name (e.g., "Commercial Bank of Ceylon") */
+    @JsonIgnore
     private String bankName;
 
     /** Branch code or SWIFT/BIC for the bank branch */
+    @JsonIgnore
     private String bankBranchCode;
 
     /** Full legal account holder name as registered with the bank */
+    @JsonIgnore
     private String bankAccountName;
 
     /** Bank account number for direct bank transfer */
+    @JsonIgnore
     private String bankAccountNumber;
 }

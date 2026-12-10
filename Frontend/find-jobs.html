@@ -176,16 +176,16 @@
                                         </div>
                                         <div style="flex: 1;">
                                             <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                                <h3 style="font-size: 1.2rem; margin: 0;">${job.title}</h3>
-                                                <span style="font-weight: 700; color: var(--primary);">Rs ${job.budget}</span>
+                                                <h3 style="font-size: 1.2rem; margin: 0;">${window.escapeHtml(job.title)}</h3>
+                                                <span style="font-weight: 700; color: var(--primary);">Rs ${window.escapeHtml(job.budget)}</span>
                                             </div>
-                                            <p style="color: #666; font-size: 0.95rem; margin-bottom: 12px;">${job.description}</p>
+                                            <p style="color: #666; font-size: 0.95rem; margin-bottom: 12px;">${window.escapeHtml(job.description)}</p>
                     
                                             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
                                                 <span class="skill-tag"
-                                                    style="background: #f0f9ff; color: #0284c7; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">${job.category}</span>
+                                                    style="background: #f0f9ff; color: #0284c7; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">${window.escapeHtml(job.category)}</span>
                                                 <span class="skill-tag"
-                                                    style="background: #f0fdf4; color: #16a34a; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">${job.duration}</span>
+                                                    style="background: #f0fdf4; color: #16a34a; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">${window.escapeHtml(job.duration)}</span>
                                             </div>
                     
                                             <div

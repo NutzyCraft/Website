@@ -16,14 +16,6 @@ import java.util.UUID;
  *
  * All payments route 100% to the primary Nutzycraft merchant account.
  * There are NO sub-merchant, split-payment, or transfer_data parameters.
- *
- * PayHere checkout flow:
- *  1. Backend generates a signed hash using merchant_id + order_id + amount + currency + MD5(merchant_secret).
- *  2. Frontend receives the hash and submits a form POST to PayHere's checkout URL.
- *  3. PayHere calls our notify_url (webhook) on payment success.
- *  4. We verify the payment on the notify endpoint and record the INBOUND_PAYHERE transaction.
- *
- * PayHere docs: https://support.payhere.lk/api-&-library/payhere-checkout
  */
 @Service
 public class PayHereService {
@@ -40,57 +32,69 @@ public class PayHereService {
     @Value("${app.url:http://localhost:8080}")
     private String appUrl;
 
+    @Value("${app.frontend-url:https://nutzycraft.com}")
+    private String defaultFrontendUrl;
+
     /**
      * Generates all parameters needed for the PayHere checkout form.
-     * The hash is computed as:
-     *   MD5( merchant_id + order_id + amount_formatted + currency + MD5(merchant_secret).toUpperCase() )
-     *
-     * @param amountLkr        Amount in LKR (as a string, e.g. "1500.00")
-     * @param itemDescription  Description of the milestone/project
-     * @param milestoneId      Milestone ID for tracking (used as part of order_id)
      */
-    public Map<String, String> generateCheckoutParams(String amountLkr, String itemDescription, Long milestoneId) {
-        String orderId = "NC-" + (milestoneId != null ? milestoneId : UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-
-        // Format amount to 2 decimal places as required by PayHere
-        String formattedAmount;
-        try {
-            formattedAmount = new BigDecimal(amountLkr).setScale(2, RoundingMode.HALF_UP).toPlainString();
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid amount: " + amountLkr);
+    public Map<String, Object> generateCheckoutParams(
+            BigDecimal amountLkr,
+            String itemDescription,
+            Long milestoneId,
+            Long jobId,
+            String clientEmail,
+            String frontendOrigin) {
+        if (live && ("TEST_MERCHANT_ID".equals(merchantId) || "TEST_MERCHANT_SECRET".equals(merchantSecret))) {
+            throw new IllegalStateException("Live PayHere credentials are not configured");
+        }
+        if (amountLkr == null || amountLkr.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than zero");
         }
 
+        String shortNonce = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        String orderId = "NC-" + (milestoneId != null ? "M" + milestoneId + "-" + shortNonce : shortNonce);
+        String formattedAmount = amountLkr.setScale(2, RoundingMode.HALF_UP).toPlainString();
         String currency = "LKR";
         String hash = generateHash(orderId, formattedAmount, currency);
 
-        Map<String, String> params = new HashMap<>();
+        String returnBase = (frontendOrigin != null && !frontendOrigin.isBlank()) ? frontendOrigin : defaultFrontendUrl;
+        String jobQuery = jobId != null ? "jobId=" + jobId + "&" : "";
+
+        Map<String, Object> params = new HashMap<>();
         params.put("merchantId", merchantId);
         params.put("orderId", orderId);
         params.put("items", itemDescription);
         params.put("amount", formattedAmount);
         params.put("currency", currency);
         params.put("hash", hash);
-        params.put("returnUrl", appUrl + "/client-track-job.html?payment=success");
-        params.put("cancelUrl", appUrl + "/client-track-job.html?payment=cancelled");
+        params.put("custom1", milestoneId != null ? String.valueOf(milestoneId) : "");
+        params.put("custom2", clientEmail != null ? clientEmail : "");
+        params.put("returnUrl", returnBase + "/client-track-job.html?" + jobQuery + "payment=success");
+        params.put("cancelUrl", returnBase + "/client-track-job.html?" + jobQuery + "payment=cancelled");
         params.put("notifyUrl", appUrl + "/api/payment/payhere/notify");
-        params.put("live", String.valueOf(live));
+        params.put("live", live);
 
         return params;
     }
 
     /**
      * Verifies the PayHere notify (webhook) call to confirm a payment is genuine.
-     * PayHere sends: merchant_id, order_id, payment_id, payhere_amount, payhere_currency,
-     *               status_code, md5sig
-     *
-     * Verification hash: MD5( merchant_id + order_id + payhere_amount + payhere_currency + status_code + MD5(merchant_secret).toUpperCase() )
      */
     public boolean verifyNotification(String merchantIdReceived, String orderId, String amount,
             String currency, String statusCode, String receivedMd5Sig) {
+        if (merchantIdReceived == null || !merchantIdReceived.equals(merchantId) || receivedMd5Sig == null) {
+            return false;
+        }
+        if (live && "TEST_MERCHANT_SECRET".equals(merchantSecret)) {
+            return false;
+        }
         try {
             String secretHash = md5(merchantSecret).toUpperCase();
-            String localSig = md5(merchantIdReceived + orderId + amount + currency + statusCode + secretHash).toUpperCase();
-            return localSig.equals(receivedMd5Sig);
+            String localSig = md5(merchantId + orderId + amount + currency + statusCode + secretHash).toUpperCase();
+            return MessageDigest.isEqual(
+                    localSig.getBytes(StandardCharsets.UTF_8),
+                    receivedMd5Sig.trim().toUpperCase().getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
             return false;
         }

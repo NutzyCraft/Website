@@ -156,7 +156,7 @@
                         document.getElementById('profile-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(freelancer.user?.fullName || 'User')}&background=random&size=200`;
                     }
                     document.getElementById('profile-rate').textContent = freelancer.hourlyRate || '0';
-                    document.getElementById('profile-bio').innerHTML = (freelancer.bio || "No bio available.").replace(/\n/g, '<br>');
+                    document.getElementById('profile-bio').innerHTML = window.escapeHtml(freelancer.bio || "No bio available.").replace(/\n/g, '<br>');
 
                     // Rating
                     const rating = freelancer.rating || 0;
@@ -173,7 +173,7 @@
                     // Skills
                     const skillsContainer = document.getElementById('profile-skills');
                     if (freelancer.skills && freelancer.skills.length > 0) {
-                        skillsContainer.innerHTML = freelancer.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+                        skillsContainer.innerHTML = freelancer.skills.map(skill => `<span class="skill-tag">${window.escapeHtml(skill)}</span>`).join('');
                     } else {
                         skillsContainer.innerHTML = '<span style="color: #888; font-size: 0.9rem;">No skills listed.</span>';
                     }

@@ -271,8 +271,8 @@
                 .then(freelancer => {
                     const user = freelancer.user || {};
 
-                    document.querySelector('.profile-name').innerHTML = `${user.fullName || 'Unknown'} <i class="fa-solid fa-pen" style="font-size: 0.9rem; color: #ccc; cursor: pointer;" onclick="window.location.href='settings.html'"></i>`;
-                    document.querySelector('.profile-title').innerHTML = `${freelancer.title || 'Freelancer'} <i class="fa-solid fa-pen" style="font-size: 0.8rem; color: #ccc; cursor: pointer;" onclick="window.location.href='settings.html'"></i>`;
+                    document.querySelector('.profile-name').innerHTML = `${window.escapeHtml(user.fullName || 'Unknown')} <i class="fa-solid fa-pen" style="font-size: 0.9rem; color: #ccc; cursor: pointer;" onclick="window.location.href='settings.html'"></i>`;
+                    document.querySelector('.profile-title').innerHTML = `${window.escapeHtml(freelancer.title || 'Freelancer')} <i class="fa-solid fa-pen" style="font-size: 0.8rem; color: #ccc; cursor: pointer;" onclick="window.location.href='settings.html'"></i>`;
 
                     // Update Avatar
                     // Update Avatar with Robust Fallback
@@ -321,24 +321,24 @@
 
                     // Hourly Rate
                     const rateEl = document.querySelector('.profile-info span[style*="font-size: 1.5rem"]');
-                    if (rateEl) rateEl.innerHTML = `Rs ${freelancer.hourlyRate || 0}<span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">/hr</span>`;
+                    if (rateEl) rateEl.innerHTML = `Rs ${window.escapeHtml(freelancer.hourlyRate || 0)}<span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">/hr</span>`;
 
                     // About Me
                     const aboutSection = document.querySelector('.profile-main .profile-section:nth-child(1) p');
                     if (aboutSection) aboutSection.innerText = freelancer.bio || 'No bio provided.';
 
                     const languagesSection = document.getElementById('profile-languages');
-                    if (languagesSection) languagesSection.innerHTML = `<strong>Languages:</strong> ${freelancer.languages || 'Not specified'}`;
+                    if (languagesSection) languagesSection.innerHTML = `<strong>Languages:</strong> ${window.escapeHtml(freelancer.languages || 'Not specified')}`;
 
                     const workStyleSection = document.getElementById('profile-workstyle');
-                    if (workStyleSection) workStyleSection.innerHTML = `<strong>Work Style:</strong> ${freelancer.workStyle || 'Not specified'}`;
+                    if (workStyleSection) workStyleSection.innerHTML = `<strong>Work Style:</strong> ${window.escapeHtml(freelancer.workStyle || 'Not specified')}`;
 
                     // Skills
                     const skillsContainer = document.querySelector('.skills-tags');
                     if (skillsContainer) {
                         skillsContainer.innerHTML = '';
                         (freelancer.skills || []).forEach(skill => {
-                            skillsContainer.innerHTML += `<span class="skill-tag">${skill} <i class="fa-solid fa-xmark" style="font-size: 0.7rem; margin-left: 5px; cursor: pointer;"></i></span>`;
+                            skillsContainer.innerHTML += `<span class="skill-tag">${window.escapeHtml(skill)} <i class="fa-solid fa-xmark" style="font-size: 0.7rem; margin-left: 5px; cursor: pointer;"></i></span>`;
                         });
                         skillsContainer.innerHTML += `<span class="skill-tag" style="border: 1px dashed #ccc; background: white; color: #888; cursor: pointer;" onclick="window.location.href='settings.html'">+ Add Skill</span>`;
                     }

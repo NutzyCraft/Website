@@ -159,7 +159,7 @@
                         const sidebarUserEl = document.querySelector('.sidebar-user div:nth-child(2)');
                         if (sidebarUserEl) {
                             sidebarUserEl.innerHTML = `
-                                        <div style="font-weight: 700; font-size: 0.9rem;">${profile.fullName}</div>
+                                        <div style="font-weight: 700; font-size: 0.9rem;">${window.escapeHtml(profile.fullName)}</div>
                                         <div style="font-size: 0.8rem; color: #888;">Freelancer</div>
                                     `;
                         }
@@ -202,10 +202,11 @@
                                     if(fileName.length > 30) fileName = fileName.substring(0, 30) + "...";
                                 } catch(e) {}
                                 
+                                const safeUrl = window.safeExternalUrl(fileUrl);
                                 return `
                                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                                     <i class="fa-solid fa-file" style="color: #888;"></i>
-                                    <a href="${fileUrl}" target="_blank" style="text-decoration: none; color: var(--primary); font-weight: 600;">${fileName}</a>
+                                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: var(--primary); font-weight: 600;">${window.escapeHtml(fileName)}</a>
                                 </div>
                             `;
                             }).join('');

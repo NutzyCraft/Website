@@ -201,15 +201,20 @@ public class ChatService {
             }
         }
 
+        java.util.Set<Long> otherIds = latestMessages.keySet().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, User> otherUsersById = userRepository.findAllById(otherIds).stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
+
         List<ConversationDTO> conversations = new ArrayList<>();
         for (Map.Entry<Long, ChatMessage> entry : latestMessages.entrySet()) {
             Long otherId = entry.getKey();
             if (otherId == null) continue;
             ChatMessage lastMsg = entry.getValue();
-            
-            Optional<User> otherUserOpt = userRepository.findById(otherId);
-            if (otherUserOpt.isPresent()) {
-                User otherUser = otherUserOpt.get();
+
+            User otherUser = otherUsersById.get(otherId);
+            if (otherUser != null) {
                 conversations.add(ConversationDTO.builder()
                         .userId(otherUser.getId())
                         .name(otherUser.getFullName())

@@ -11,8 +11,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportBtn = document.getElementById('export-report-btn');
 
     if (exportBtn) {
-        exportBtn.addEventListener('click', () => {
-            window.location.href = `${API_CONFIG.BASE_URL}/api/admin/finance/export`;
+        exportBtn.addEventListener('click', async () => {
+            try {
+                const res = await fetch(`${API_CONFIG.BASE_URL}/api/admin/finance/export`);
+                if (!res.ok) throw new Error('Failed to export report');
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'finance_report.csv';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('Export failed:', err);
+                await notify.alert('Failed to export finance report: ' + err.message);
+            }
         });
     }
 

@@ -56,39 +56,9 @@ public class PageController {
         return "forward:/register.html";
     }
 
-    @GetMapping("/register-freelancer")
-    public String registerFreelancer() {
-        return "forward:/register-freelancer.html";
-    }
-
-    @GetMapping("/verify-email")
-    public String verifyEmail() {
-        return "forward:/verify-email.html";
-    }
-
-    @GetMapping("/forgot-password")
-    public String forgotPasswordPage() {
-        return "forward:/forgot-password.html";
-    }
-
-    @GetMapping("/reset-password")
-    public String resetPasswordPage() {
-        return "forward:/reset-password.html";
-    }
-
     @GetMapping("/post-job")
     public String postJob() {
         return "forward:/post-job.html";
-    }
-
-    @GetMapping("/admin-login")
-    public String adminLogin() {
-        return "forward:/admin-login.html";
-    }
-
-    @GetMapping("/admin-register")
-    public String adminRegister() {
-        return "forward:/admin-register.html";
     }
 
 }

@@ -7,4 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface DisputeRepository extends JpaRepository<Dispute, Long> {
     long countByStatus(Dispute.DisputeStatus status);
+    void deleteByClient_IdOrFreelancer_Id(Long clientId, Long freelancerId);
 }

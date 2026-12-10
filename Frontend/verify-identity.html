@@ -10,6 +10,9 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script src="clerk-auth.js"></script>
+    <script src="dashboard-guard.js" data-require-role="FREELANCER"></script>
     <script src="notify.js"></script>
     <style>
         body {
@@ -153,8 +156,31 @@
 
         document.getElementById('kyc-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            await notify.alert("Documents Submitted Successfully! Verification usually takes 24 hours.");
-            window.location.href = 'settings.html';
+            if (!fileInput.files || fileInput.files.length === 0) {
+                await notify.alert("Please upload a document image before submitting.");
+                return;
+            }
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Uploading...';
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                const res = await fetch(`${window.API_CONFIG.BASE_URL}/api/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText || 'Upload failed');
+                }
+                await notify.alert("Document uploaded and submitted for review! Verification usually takes 24 hours.");
+                window.location.href = 'settings.html';
+            } catch (err) {
+                await notify.alert("Failed to submit document: " + err.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit for Review';
+            }
         });
     </script>
 
