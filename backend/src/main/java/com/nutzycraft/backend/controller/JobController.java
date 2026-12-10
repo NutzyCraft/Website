@@ -24,18 +24,59 @@ public class JobController {
     private com.nutzycraft.backend.service.FileUploadService fileUploadService;
 
     @GetMapping
-    public List<Job> getAllJobs(@RequestParam(required = false) String search) {
+    public List<com.nutzycraft.backend.dto.JobDTO> getAllJobs(@RequestParam(required = false) String search) {
+        List<Job> jobs;
         if (search != null && !search.isEmpty()) {
-            return jobRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndStatusNot(search,
+            jobs = jobRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndStatusNot(search,
                     search, "COMPLETED");
+        } else {
+            jobs = jobRepository.findByStatusNot("COMPLETED");
         }
-        return jobRepository.findByStatusNot("COMPLETED");
+        return jobs.stream().map(this::toPublicJobDTO).toList();
     }
 
     @GetMapping("/{id}")
-    public Job getJobById(@PathVariable @NonNull Long id) {
-        return jobRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Job not found"));
+    public com.nutzycraft.backend.dto.JobDTO getJobById(@PathVariable @NonNull Long id) {
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        return toPublicJobDTO(job);
+    }
+
+    private com.nutzycraft.backend.dto.JobDTO toPublicJobDTO(Job job) {
+        com.nutzycraft.backend.dto.JobDTO dto = new com.nutzycraft.backend.dto.JobDTO();
+        dto.setId(job.getId());
+        dto.setTitle(job.getTitle());
+        dto.setDescription(job.getDescription());
+        dto.setCategory(job.getCategory());
+        dto.setBudget(job.getBudget());
+        dto.setDuration(job.getDuration());
+        dto.setStatus(job.getStatus());
+        dto.setPostedAt(job.getPostedAt());
+        dto.setCurrentStep(job.getCurrentStep());
+        dto.setTimelineLabels(job.getTimelineLabels());
+        dto.setAttachments(job.getAttachments());
+        dto.setRatingForClient(job.getRatingForClient());
+        dto.setRatingForFreelancer(job.getRatingForFreelancer());
+        dto.setReviewForClient(job.getReviewForClient());
+        dto.setReviewForFreelancer(job.getReviewForFreelancer());
+        if (job.getClient() != null) {
+            com.nutzycraft.backend.dto.UserSummaryDTO c = new com.nutzycraft.backend.dto.UserSummaryDTO();
+            c.setId(job.getClient().getId());
+            c.setFullName(job.getClient().getDisplayName());
+            c.setProfilePictureUrl(job.getClient().getProfilePictureUrl());
+            c.setDeletedAt(job.getClient().getDeletedAt());
+            dto.setClient(c);
+        }
+        if (job.getFreelancer() != null) {
+            com.nutzycraft.backend.dto.UserSummaryDTO f = new com.nutzycraft.backend.dto.UserSummaryDTO();
+            f.setId(job.getFreelancer().getId());
+            f.setFullName(job.getFreelancer().getDisplayName());
+            f.setProfilePictureUrl(job.getFreelancer().getProfilePictureUrl());
+            f.setDeletedAt(job.getFreelancer().getDeletedAt());
+            dto.setFreelancer(f);
+        }
+        return dto;
     }
 
     @Autowired

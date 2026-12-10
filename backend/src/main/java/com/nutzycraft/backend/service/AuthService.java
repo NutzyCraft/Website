@@ -64,6 +64,11 @@ public class AuthService {
         Optional<User> byProvider = userRepository.findByProviderId(providerId);
         if (byProvider.isPresent()) {
             User user = byProvider.get();
+            if (!user.isAccountActive()) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Your account has been suspended. Please contact support.");
+            }
             populateResponse(response, user, false);
             return response;
         }
@@ -72,6 +77,11 @@ public class AuthService {
         Optional<User> byEmail = userRepository.findByEmail(email);
         if (byEmail.isPresent()) {
             User user = byEmail.get();
+            if (!user.isAccountActive()) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Your account has been suspended. Please contact support.");
+            }
             // Link the Neon Auth identity to the existing local user
             user.setProviderId(providerId);
             if (name != null && !name.isBlank() && (user.getFullName() == null || user.getFullName().isBlank())) {

@@ -8,4 +8,5 @@ public class UserSummaryDTO {
     private String fullName;
     private String email;
     private String profilePictureUrl;
+    private java.time.LocalDateTime deletedAt;
 }

@@ -229,16 +229,16 @@
 
                 // Meta
                 metaDiv.innerHTML = `
-                    <div class="meta-item"><i class="fa-solid fa-globe"></i> ${data.website || 'N/A'}</div>
-                    <div class="meta-item"><i class="fa-solid fa-industry"></i> ${data.industry || 'N/A'}</div>
+                    <div class="meta-item"><i class="fa-solid fa-globe"></i> ${window.escapeHtml(data.website || 'N/A')}</div>
+                    <div class="meta-item"><i class="fa-solid fa-industry"></i> ${window.escapeHtml(data.industry || 'N/A')}</div>
                 `;
 
                 // Sidebar Details
                 detailsDiv.innerHTML = `
-                    <div style="margin-bottom: 10px;"><strong>Email:</strong> ${user.email}</div>
-                    <div style="margin-bottom: 10px;"><strong>Contact Person:</strong> ${data.contactPerson || 'N/A'}</div>
-                    <div style="margin-bottom: 10px;"><strong>Address:</strong> ${data.billingAddress || 'N/A'}</div>
-                    <div style="margin-bottom: 10px;"><strong>Phone:</strong> ${data.phoneNumber || 'N/A'}</div>
+                    <div style="margin-bottom: 10px;"><strong>Email:</strong> ${window.escapeHtml(user.email || 'N/A')}</div>
+                    <div style="margin-bottom: 10px;"><strong>Contact Person:</strong> ${window.escapeHtml(data.contactPerson || 'N/A')}</div>
+                    <div style="margin-bottom: 10px;"><strong>Address:</strong> ${window.escapeHtml(data.billingAddress || 'N/A')}</div>
+                    <div style="margin-bottom: 10px;"><strong>Phone:</strong> ${window.escapeHtml(data.phoneNumber || 'N/A')}</div>
                 `;
 
             } else { // FREELANCER
@@ -248,19 +248,20 @@
                 // Meta
                 metaDiv.innerHTML = `
                    <div style="margin-top: 15px; display: flex; align-items: center; gap: 15px;">
-                        <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">$${data.hourlyRate || 0}<span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">/hr</span></span>
+                        <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">Rs ${window.escapeHtml(data.hourlyRate || 0)}<span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">/hr</span></span>
                         <div style="display: flex; color: #ffc107;">
                             <i class="fa-solid fa-star"></i>
-                            <span style="color: var(--text-muted); margin-left: 5px; font-weight: 600;">(${data.rating || '0.0'})</span>
+                            <span style="color: var(--text-muted); margin-left: 5px; font-weight: 600;">(${window.escapeHtml(data.rating || '0.0')})</span>
                         </div>
                     </div>
                 `;
 
                 // Sidebar Details
+                const safePortfolioUrl = data.portfolioUrl ? window.safeExternalUrl(data.portfolioUrl) : '#';
                 detailsDiv.innerHTML = `
-                     <div style="margin-bottom: 10px;"><strong>Email:</strong> ${user.email}</div>
-                     <div style="margin-bottom: 10px;"><strong>Portfolio:</strong> <a href="${data.portfolioUrl}" target="_blank">${data.portfolioUrl || 'N/A'}</a></div>
-                     <div style="margin-bottom: 10px;"><strong>Experience:</strong> ${data.yearsOfExperience || 0} Years</div>
+                     <div style="margin-bottom: 10px;"><strong>Email:</strong> ${window.escapeHtml(user.email || 'N/A')}</div>
+                     <div style="margin-bottom: 10px;"><strong>Portfolio:</strong> <a href="${safePortfolioUrl}" target="_blank" rel="noopener noreferrer">${window.escapeHtml(data.portfolioUrl || 'N/A')}</a></div>
+                     <div style="margin-bottom: 10px;"><strong>Experience:</strong> ${window.escapeHtml(data.yearsOfExperience || 0)} Years</div>
                 `;
 
                 // Skills

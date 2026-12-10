@@ -19,6 +19,7 @@ public class JobDTO {
 
     // New fields
     private Integer currentStep;
+    private String timelineLabels;
     private String attachments;
     private Integer ratingForClient;
     private Integer ratingForFreelancer;

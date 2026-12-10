@@ -117,7 +117,8 @@ The application has a working core shell (Clerk authentication, job/proposal cre
 - **Issues:**
   1. **Unreachable checkout page:** No HTML or JS file in `Frontend/` links to `payment.html`, and no page ever calls `POST /api/jobs/{id}/complete`. Clients currently complete jobs only via `PUT /api/jobs/{id}/step?step=4`, which never triggers payment or queues a freelancer payout.
   2. **Missing auth on `payment.html`:** `payment.html` omits `clerk-auth.js` and `dashboard-guard.js`, so `fetch('/api/payment/payhere/initiate')` sends no `Authorization` header and fails with `401`.
-  3. **Sandbox always submits to live PayHere:** `PayHereService.generateCheckoutParams()` returns `"live": String.valueOf(live)` (the string `"false"`). In `payment.html:310`, `if (data.live)` evaluates `"false"` as **truthy** and switches the form action to `https://www.payhere.lk/pay/checkout` even in sandbox mode.
+  3. **Sandbox always submits to live PayHere:** `PayHereSe
+  rvice.generateCheckoutParams()` returns `"live": String.valueOf(live)` (the string `"false"`). In `payment.html:310`, `if (data.live)` evaluates `"false"` as **truthy** and switches the form action to `https://www.payhere.lk/pay/checkout` even in sandbox mode.
   4. **Missing webhook correlation fields:** `payment.html` does not include `custom_1` (`milestoneId`) or `custom_2` (`clientEmail`) in `#payhere-form`, even though `PaymentController.payHereNotify()` expects both.
   5. **Broken redirect URLs:** `PayHereService` sets `returnUrl` and `cancelUrl` to `appUrl + "/client-track-job.html..."` (`appUrl` is the backend API host, not the Vercel frontend origin).
   6. **Incomplete accounting in `recordInboundPayment`:** `payHereNotify` only saves `INBOUND_PAYHERE`; it never updates the milestone status or queues an `OUTBOUND_MANUAL` payout. Meanwhile `completeJob()` writes another `INBOUND_PAYHERE` row for `job.getBudget()`, risking double-counted inbound revenue.

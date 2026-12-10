@@ -87,16 +87,18 @@
                         card.className = 'portfolio-card';
                         
                         // Use a placeholder if image URL is empty
-                        const imageUrl = item.imageUrl || 'https://via.placeholder.com/800x600?text=No+Image';
+                        const imageUrl = item.imageUrl ? window.safeExternalUrl(item.imageUrl) : 'https://via.placeholder.com/800x600?text=No+Image';
+                        const safeTitle = window.escapeHtml(item.title);
+                        const safeLink = item.link ? window.safeExternalUrl(item.link) : '';
 
                         card.innerHTML = `
-                            <img src="${imageUrl}" alt="${item.title}" class="portfolio-img">
+                            <img src="${imageUrl}" alt="${safeTitle}" class="portfolio-img">
                             <div class="portfolio-content">
-                                <div class="portfolio-title">${item.title}</div>
-                                <p class="text-muted">${item.techStack || ''}</p>
+                                <div class="portfolio-title">${safeTitle}</div>
+                                <p class="text-muted">${window.escapeHtml(item.techStack || '')}</p>
                                 <br>
-                                <p style="font-size: 0.9rem;">${item.description || ''}</p>
-                                ${item.link ? `<a href="${item.link}" target="_blank" class="btn btn-secondary" style="margin-top: 1rem;">View Project</a>` : ''}
+                                <p style="font-size: 0.9rem;">${window.escapeHtml(item.description || '')}</p>
+                                ${safeLink && safeLink !== '#' ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="margin-top: 1rem;">View Project</a>` : ''}
                             </div>
                         `;
                         container.appendChild(card);

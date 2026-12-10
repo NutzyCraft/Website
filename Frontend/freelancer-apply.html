@@ -230,7 +230,7 @@
                                 li.innerHTML = `
                                     <div style="display: flex; align-items: center; gap: 10px;">
                                         <i class="fa-solid fa-file" style="color: #888;"></i>
-                                        <span style="font-size: 0.9rem; font-weight: 500;">${file.name}</span>
+                                        <span style="font-size: 0.9rem; font-weight: 500;">${window.escapeHtml(file.name)}</span>
                                     </div>
                                     <button type="button" class="btn-remove-file" style="background: none; border: none; color: #ff5252; cursor: pointer;">
                                         <i class="fa-solid fa-trash"></i>
@@ -271,7 +271,7 @@
                         const sidebarUserEl = document.querySelector('.sidebar-user div:nth-child(2)');
                         if (sidebarUserEl) {
                             sidebarUserEl.innerHTML = `
-                                        <div style="font-weight: 700; font-size: 0.9rem;">${profile.fullName}</div>
+                                        <div style="font-weight: 700; font-size: 0.9rem;">${window.escapeHtml(profile.fullName)}</div>
                                         <div style="font-size: 0.8rem; color: #888;">Freelancer</div>
                                     `;
                         }

@@ -221,7 +221,7 @@
                         const sidebarUserEl = document.querySelector('.sidebar-user div:nth-child(2)');
                         if (sidebarUserEl) {
                             sidebarUserEl.innerHTML = `
-                                <div style="font-weight: 700; font-size: 0.9rem;">${profile.fullName}</div>
+                                <div style="font-weight: 700; font-size: 0.9rem;">${window.escapeHtml(profile.fullName)}</div>
                                 <div style="font-size: 0.8rem; color: #888;">Freelancer</div>
                             `;
                         }
@@ -252,18 +252,19 @@
                             } else {
                                 ordersTableBody.innerHTML = stats.activeOrders.map(job => {
                                     const clientName = job.client.deletedAt ? 'User Deleted' : job.client.fullName;
+                                    const safeClientName = window.escapeHtml(clientName);
                                     return `
                                     <tr style="border-bottom: 1px solid #f0f0f0;">
                                         <td style="padding: 15px;">
                                             <div style="display: flex; align-items: center; gap: 10px;">
                                                 <img id="avatar-active-job-${job.id}" src="https://ui-avatars.com/api/?name=${encodeURIComponent(clientName)}&background=random"
                                                     style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
-                                                ${clientName}
+                                                ${safeClientName}
                                             </div>
                                         </td>
-                                        <td><a href="freelancer-track-job.html?jobId=${job.id}" style="color: inherit; text-decoration: none; font-weight: 600;">${job.title}</a></td>
-                                        <td style="color: #FF5252;">${job.duration}</td>
-                                        <td>Rs ${job.budget}</td>
+                                        <td><a href="freelancer-track-job.html?jobId=${job.id}" style="color: inherit; text-decoration: none; font-weight: 600;">${window.escapeHtml(job.title)}</a></td>
+                                        <td style="color: #FF5252;">${window.escapeHtml(job.duration)}</td>
+                                        <td>Rs ${window.escapeHtml(job.budget)}</td>
                                         <td><a href="freelancer-track-job.html?jobId=${job.id}" class="status-badge status-active" style="text-decoration: none;">Track</a></td>
                                     </tr>
                                 `}).join('');
@@ -293,9 +294,9 @@
                                         <img id="avatar-msg-${msg.userId}" src="https://ui-avatars.com/api/?name=${encodeURIComponent(msg.name)}&background=random" 
                                              class="message-avatar" style="object-fit:cover;">
                                         <div>
-                                            <div style="font-weight: 700; font-size: 0.95rem;">${msg.name}</div>
+                                            <div style="font-weight: 700; font-size: 0.95rem;">${window.escapeHtml(msg.name)}</div>
                                             <div style="font-size: 0.85rem; color: #888; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">
-                                                ${msg.lastMessage}
+                                                ${window.escapeHtml(msg.lastMessage)}
                                             </div>
                                         </div>
                                         <div style="font-size: 0.75rem; color: #aaa; margin-left: auto;">${new Date(msg.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
@@ -333,10 +334,10 @@
                                     div.style.borderBottom = '1px solid #f9f9f9';
                                     div.innerHTML = `
                                          <a href="freelancer-apply.html?jobId=${job.id}"
-                                             style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 5px;">${job.title}</a>
-                                         <div style="font-size: 0.8rem; color: #888;">Budget: Rs ${job.budget}</div>
+                                             style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 5px;">${window.escapeHtml(job.title)}</a>
+                                         <div style="font-size: 0.8rem; color: #888;">Budget: Rs ${window.escapeHtml(job.budget)}</div>
                                          <span class="skill-tag"
-                                             style="font-size: 0.7rem; margin-top: 5px; display: inline-block;">${job.category}</span>
+                                             style="font-size: 0.7rem; margin-top: 5px; display: inline-block;">${window.escapeHtml(job.category)}</span>
                                      `;
                                     recommendedContainer.appendChild(div);
                                 });
