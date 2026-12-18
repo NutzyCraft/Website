@@ -85,7 +85,7 @@ export function FindFreelancerPage() {
                 <div className="flex items-center justify-between border-t border-stone-100 pt-4">
                   <span className="font-heading text-base font-extrabold">Rs {f.hourlyRate ?? 0}/hr</span>
                   <Link
-                    to={`/client/freelancers/view?id=${f.id}`}
+                    to={`/client/view-freelancer?id=${f.id}`}
                     className="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-white hover:bg-primary-dark"
                   >
                     View Profile
