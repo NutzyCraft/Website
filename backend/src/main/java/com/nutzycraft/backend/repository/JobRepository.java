@@ -25,6 +25,13 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndStatusNot(String title,
             String description, String status);
 
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT j FROM Job j WHERE (LOWER(j.title) LIKE LOWER(CONCAT('%', :search, '%')) " +
+            "OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%'))) AND j.status <> :status")
+    List<Job> searchActiveJobs(
+            @org.springframework.data.repository.query.Param("search") String search,
+            @org.springframework.data.repository.query.Param("status") String status);
+
     List<Job> findByFreelancer_Email(String email);
 
     long countByClient_EmailAndFreelancerIsNotNull(String email);

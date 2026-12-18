@@ -27,8 +27,7 @@ public class JobController {
     public List<com.nutzycraft.backend.dto.JobDTO> getAllJobs(@RequestParam(required = false) String search) {
         List<Job> jobs;
         if (search != null && !search.isEmpty()) {
-            jobs = jobRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseAndStatusNot(search,
-                    search, "COMPLETED");
+            jobs = jobRepository.searchActiveJobs(search, "COMPLETED");
         } else {
             jobs = jobRepository.findByStatusNot("COMPLETED");
         }
@@ -193,6 +192,7 @@ public class JobController {
     }
 
     @PutMapping("/{id}/step")
+    @org.springframework.transaction.annotation.Transactional
     public Job updateJobStep(@PathVariable @NonNull Long id, @RequestParam Integer step) {
         Job job = jobRepository.findById(id).orElseThrow(() -> new RuntimeException("Job not found"));
         requireJobParticipant(job);
@@ -214,9 +214,9 @@ public class JobController {
                 List<com.nutzycraft.backend.entity.SharedFile> files = sharedFileRepository.findByJobId(id);
                 for (com.nutzycraft.backend.entity.SharedFile file : files) {
                     try {
-                        fileUploadService.deleteFile(file.getPublicId());
+                        fileUploadService.deletePrivateFile(file.getPublicId());
                     } catch (Exception e) {
-                        System.err.println("Failed to delete file from Cloudinary: " + file.getPublicId());
+                        System.err.println("Failed to delete file from storage: " + file.getPublicId());
                     }
                 }
                 sharedFileRepository.deleteByJobId(id);
@@ -248,14 +248,23 @@ public class JobController {
         String reviewerEmail = com.nutzycraft.backend.security.CurrentUser.email();
         Job job = jobRepository.findById(id).orElseThrow(() -> new RuntimeException("Job not found"));
 
-        if (!job.getStatus().equals("COMPLETED")) {
+        if (!"COMPLETED".equals(job.getStatus())) {
             throw new RuntimeException("Job must be COMPLETED to leave a review.");
+        }
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+        if (role == null) {
+            throw new IllegalArgumentException("Invalid Role");
         }
 
         if (role.equalsIgnoreCase("CLIENT")) {
             // Client is reviewing Freelancer
-            if (!job.getClient().getEmail().equalsIgnoreCase(reviewerEmail)) {
-                throw new RuntimeException("Unauthorized: Reviewer email does not match Job Client");
+            if (job.getClient() == null || job.getClient().getEmail() == null
+                    || !job.getClient().getEmail().equalsIgnoreCase(reviewerEmail)) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Unauthorized: Reviewer email does not match Job Client");
             }
             job.setRatingForFreelancer(rating);
             job.setReviewForFreelancer(reviewText);
@@ -275,8 +284,11 @@ public class JobController {
 
         } else if (role.equalsIgnoreCase("FREELANCER")) {
             // Freelancer is reviewing Client
-            if (!job.getFreelancer().getEmail().equalsIgnoreCase(reviewerEmail)) {
-                throw new RuntimeException("Unauthorized: Reviewer email does not match Job Freelancer");
+            if (job.getFreelancer() == null || job.getFreelancer().getEmail() == null
+                    || !job.getFreelancer().getEmail().equalsIgnoreCase(reviewerEmail)) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Unauthorized: Reviewer email does not match Job Freelancer");
             }
             job.setRatingForClient(rating);
             job.setReviewForClient(reviewText);

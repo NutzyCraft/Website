@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @RestController
@@ -30,15 +32,9 @@ public class FileUploadController {
 
     @PostMapping
     public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            return ResponseEntity.badRequest().body("File must not be empty");
-        }
-        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            return ResponseEntity.badRequest().body("File size exceeds 10MB limit");
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
-            return ResponseEntity.badRequest().body("Unsupported file type. Allowed: JPEG, PNG, GIF, WEBP, PDF, PPT/PPTX");
+        Optional<ResponseEntity<String>> validationError = validateFile(file);
+        if (validationError.isPresent()) {
+            return validationError.get();
         }
         try {
             String url = fileUploadService.uploadFile(file);
@@ -46,5 +42,46 @@ public class FileUploadController {
         } catch (IOException e) {
             return ResponseEntity.status(500).body("Upload failed");
         }
+    }
+
+    @PostMapping("/private")
+    public ResponseEntity<String> uploadPrivateFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "folder", defaultValue = "kyc") String folder) {
+        Optional<ResponseEntity<String>> validationError = validateFile(file);
+        if (validationError.isPresent()) {
+            return validationError.get();
+        }
+        String safeFolder = sanitizeFolder(folder);
+        try {
+            Map<String, Object> result = fileUploadService.uploadPrivateFile(file, safeFolder);
+            return ResponseEntity.ok((String) result.get("key"));
+        } catch (IOException e) {
+            return ResponseEntity.status(500).body("Upload failed");
+        }
+    }
+
+    private Optional<ResponseEntity<String>> validateFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return Optional.of(ResponseEntity.badRequest().body("File must not be empty"));
+        }
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            return Optional.of(ResponseEntity.badRequest().body("File size exceeds 10MB limit"));
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+            return Optional.of(ResponseEntity.badRequest()
+                    .body("Unsupported file type. Allowed: JPEG, PNG, GIF, WEBP, PDF, PPT/PPTX"));
+        }
+        return Optional.empty();
+    }
+
+    private String sanitizeFolder(String folder) {
+        if (folder == null || folder.isBlank()) {
+            return "kyc";
+        }
+        String cleaned = folder.trim().replaceAll("[^a-zA-Z0-9/_-]", "");
+        cleaned = cleaned.replaceAll("/+", "/").replaceAll("^/+|/+$", "");
+        return cleaned.isEmpty() ? "kyc" : cleaned;
     }
 }

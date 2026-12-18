@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useNotify } from '../../context/NotifyContext';
 import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { compressImageIfNeeded } from '../../lib/imageCompression';
 import type { JobDTO, Milestone, SharedFileItem } from '../../types/api';
 
 const DEFAULT_TIMELINE = ['Project Started', 'Initial Concepts', 'Revisions', 'Final Delivery'];
@@ -25,6 +26,7 @@ const ALLOWED_FILE_TYPES = new Set([
   'image/jpg',
   'image/png',
   'image/gif',
+  'image/webp',
   'application/pdf',
   'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -170,19 +172,21 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
     e.target.value = '';
 
     if (!ALLOWED_FILE_TYPES.has(file.type)) {
-      await notify.alert('Invalid file type. Allowed: JPG, PNG, GIF, PDF, PPT/PPTX.', 'error');
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      await notify.alert('File exceeds the 10MB limit.', 'error');
+      await notify.alert('Invalid file type. Allowed: JPG, PNG, GIF, WEBP, PDF, PPT/PPTX.', 'error');
       return;
     }
 
     setUploading(true);
     try {
+      const preparedFile = await compressImageIfNeeded(file);
+      if (preparedFile.size > 10 * 1024 * 1024) {
+        await notify.alert('File exceeds the 10MB limit.', 'error');
+        return;
+      }
+
       const formData = new FormData();
       formData.append('jobId', jobId);
-      formData.append('file', file);
+      formData.append('file', preparedFile);
       await apiFetch('/api/shared-files/upload', { method: 'POST', body: formData });
       queryClient.invalidateQueries({ queryKey: ['shared-files', jobId] });
     } catch (err) {
@@ -537,7 +541,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               <Upload className="h-4 w-4" /> {uploading ? 'Uploading...' : 'Upload File'}
               <input
                 type="file"
-                accept=".jpg,.jpeg,.png,.gif,.pdf,.ppt,.pptx"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.ppt,.pptx"
                 onChange={handleUploadFile}
                 disabled={uploading}
                 className="hidden"

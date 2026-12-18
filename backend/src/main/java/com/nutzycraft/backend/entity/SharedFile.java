@@ -24,10 +24,10 @@ public class SharedFile {
     private String filePath;  // Existing column - legacy file path
 
     @Column(name = "download_url")
-    private String downloadUrl;  // Cloudinary URL (new column)
+    private String downloadUrl;  // Legacy/fallback download URL
 
     @Column(name = "public_id")
-    private String publicId;  // Cloudinary public ID for deletion (new column)
+    private String publicId;  // Object storage key (S3 key) for deletion & presigned URLs
 
     @Column(name = "file_type")
     private String fileType;  // Existing column

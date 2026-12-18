@@ -96,13 +96,18 @@ public class AdminController {
         writer.println("Transaction ID,Description,User,Type,Amount,Status,Date");
 
         // Write Data
-        for (com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO trx : stats.getRecentTransactions()) {
+        List<com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO> transactions =
+                (stats != null && stats.getRecentTransactions() != null)
+                        ? stats.getRecentTransactions()
+                        : java.util.Collections.emptyList();
+        for (com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO trx : transactions) {
+            double amount = trx.getAmount() != null ? trx.getAmount() : 0.0;
             writer.printf("%d,\"%s\",\"%s\",%s,%.2f,%s,%s%n",
                     trx.getId(),
-                    trx.getDescription().replace("\"", "\"\""), // Escape quotes
-                    trx.getUserName(),
+                    escapeCsv(trx.getDescription()),
+                    escapeCsv(trx.getUserName()),
                     trx.getType(),
-                    trx.getAmount(),
+                    amount,
                     trx.getStatus(),
                     trx.getDate());
         }
@@ -127,7 +132,7 @@ public class AdminController {
             adminService.markPayoutSettled(id);
             return ResponseEntity.ok(Map.of("message", "Payout marked as settled"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
         }
     }
 
@@ -148,7 +153,7 @@ public class AdminController {
             adminService.restoreUser(id);
             return ResponseEntity.ok(Map.of("message", "User restored successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
         }
     }
 
@@ -162,7 +167,15 @@ public class AdminController {
             adminService.permanentlyDeleteUser(id);
             return ResponseEntity.ok(Map.of("message", "User permanently deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
         }
+    }
+
+    private String escapeCsv(String value) {
+        return value == null ? "" : value.replace("\"", "\"\"");
+    }
+
+    private String safeErrorMessage(Exception e) {
+        return (e.getMessage() != null && !e.getMessage().isBlank()) ? e.getMessage() : "Request failed";
     }
 }

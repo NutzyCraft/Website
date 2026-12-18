@@ -4,7 +4,7 @@ const isLocalHost =
 
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ??
-  (isLocalHost ? 'http://localhost:8081' : 'https://nutzycraft-backend-f3be771b347a.herokuapp.com');
+  (isLocalHost ? 'http://localhost:8080' : 'https://nutzycraft-backend-f3be771b347a.herokuapp.com');
 
 export const CLERK_PUBLISHABLE_KEY: string =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ??

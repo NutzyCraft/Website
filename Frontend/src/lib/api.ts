@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './config';
+import { compressImageIfNeeded } from './imageCompression';
 
 export class ApiError extends Error {
   status: number;
@@ -75,9 +76,21 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 }
 
 export async function apiUploadFile(file: File): Promise<string> {
+  const prepared = await compressImageIfNeeded(file);
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('file', prepared);
   return apiFetch<string>('/api/upload', {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+export async function apiUploadPrivateFile(file: File, folder = 'kyc'): Promise<string> {
+  const prepared = await compressImageIfNeeded(file);
+  const formData = new FormData();
+  formData.append('file', prepared);
+  formData.append('folder', folder);
+  return apiFetch<string>('/api/upload/private', {
     method: 'POST',
     body: formData,
   });

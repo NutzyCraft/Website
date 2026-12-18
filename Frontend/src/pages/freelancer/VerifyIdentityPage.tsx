@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, ShieldCheck, UploadCloud } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useNotify } from '@/context/NotifyContext';
-import { apiUploadFile } from '@/lib/api';
+import { apiUploadPrivateFile } from '@/lib/api';
 
 export function VerifyIdentityPage() {
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ export function VerifyIdentityPage() {
     }
     setSubmitting(true);
     try {
-      await apiUploadFile(file);
+      await apiUploadPrivateFile(file, 'kyc');
       await alert(
         'Document uploaded and submitted for review! Verification usually takes 24 hours.',
         'success',

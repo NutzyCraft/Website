@@ -1,7 +1,5 @@
 package com.nutzycraft.backend.service;
 
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 import com.nutzycraft.backend.entity.*;
 import com.nutzycraft.backend.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +27,7 @@ public class UserDeletionService {
     private final DisputeRepository disputeRepository;
     private final SupportMessageRepository supportMessageRepository;
     private final TransactionRepository transactionRepository;
-    private final Cloudinary cloudinary;
+    private final FileUploadService fileUploadService;
 
     /**
      * Soft deletes a user account by marking it as deleted instead of permanently removing it.
@@ -59,7 +55,7 @@ public class UserDeletionService {
     }
 
     /**
-     * Permanently deletes a user and all their associated data from PostgreSQL, MongoDB, and Cloudinary.
+     * Permanently deletes a user and all their associated data from PostgreSQL, MongoDB, and Object Storage.
      * This is a destructive operation and cannot be undone.
      * Should only be called by admins for accounts that have been soft-deleted for 30+ days.
      */
@@ -88,24 +84,24 @@ public class UserDeletionService {
     }
 
     /**
-     * Permanently deletes a user and all their associated data from PostgreSQL, MongoDB, and Cloudinary.
+     * Permanently deletes a user and all their associated data from PostgreSQL, MongoDB, and Object Storage.
      * This is a destructive operation and cannot be undone.
      */
     private void purgeUserData(User user) {
         String email = user.getEmail();
         Long userId = user.getId();
-        List<String> cloudinaryUrls = new ArrayList<>();
+        List<String> publicAssetUrls = new ArrayList<>();
 
         log.info("Starting permanent deletion for user: {} (ID: {})", email, userId);
 
         // 1. Permanently delete MongoDB chat messages
         permanentlyDeleteChatMessages(userId);
 
-        // 2. Collect Cloudinary URLs and delete PostgreSQL data based on role
+        // 2. Collect Object Storage URLs and delete PostgreSQL data based on role
         if (user.getRole() == User.Role.FREELANCER) {
-            cloudinaryUrls.addAll(deleteFreelancerData(email, userId));
+            publicAssetUrls.addAll(deleteFreelancerData(email, userId));
         } else if (user.getRole() == User.Role.CLIENT) {
-            cloudinaryUrls.addAll(deleteClientData(email, userId));
+            publicAssetUrls.addAll(deleteClientData(email, userId));
         }
 
         // 3. Clean up disputes, support messages, notifications, and detach ledger transactions
@@ -122,8 +118,8 @@ public class UserDeletionService {
         userRepository.delete(user);
         log.info("Permanently deleted user record for: {}", email);
 
-        // 5. Delete Cloudinary assets (after DB transaction commits)
-        deleteCloudinaryAssets(cloudinaryUrls);
+        // 5. Delete public Object Storage assets (after DB deletions)
+        deletePublicStorageAssets(publicAssetUrls);
 
         log.info("Permanent account deletion completed for user: {}", email);
     }
@@ -161,16 +157,16 @@ public class UserDeletionService {
     }
 
     private List<String> deleteFreelancerData(String email, Long userId) {
-        List<String> cloudinaryUrls = new ArrayList<>();
+        List<String> publicAssetUrls = new ArrayList<>();
 
         // Get freelancer profile
         freelancerRepository.findByUser_Email(email).ifPresent(freelancer -> {
-            // Collect Cloudinary URLs from freelancer
-            if (freelancer.getProfileImage() != null && freelancer.getProfileImage().contains("cloudinary")) {
-                cloudinaryUrls.add(freelancer.getProfileImage());
+            // Collect managed Object Storage URLs from freelancer
+            if (fileUploadService.isManagedPublicUrl(freelancer.getProfileImage())) {
+                publicAssetUrls.add(freelancer.getProfileImage());
             }
-            if (freelancer.getBannerImage() != null && freelancer.getBannerImage().contains("cloudinary")) {
-                cloudinaryUrls.add(freelancer.getBannerImage());
+            if (fileUploadService.isManagedPublicUrl(freelancer.getBannerImage())) {
+                publicAssetUrls.add(freelancer.getBannerImage());
             }
 
             // Delete proposals by this freelancer
@@ -195,29 +191,29 @@ public class UserDeletionService {
             log.info("Deleted freelancer profile for: {}", email);
         });
 
-        return cloudinaryUrls;
+        return publicAssetUrls;
     }
 
     private List<String> deleteClientData(String email, Long userId) {
-        List<String> cloudinaryUrls = new ArrayList<>();
+        List<String> publicAssetUrls = new ArrayList<>();
 
         // Get client profile
         clientRepository.findByUser_Email(email).ifPresent(client -> {
-            // Collect Cloudinary URLs from client
-            if (client.getProfileImage() != null && client.getProfileImage().contains("cloudinary")) {
-                cloudinaryUrls.add(client.getProfileImage());
+            // Collect managed Object Storage URLs from client
+            if (fileUploadService.isManagedPublicUrl(client.getProfileImage())) {
+                publicAssetUrls.add(client.getProfileImage());
             }
 
             // Delete jobs created by this client
             List<Job> jobs = jobRepository.findByClient_Email(email);
             for (Job job : jobs) {
-                // Collect any Cloudinary attachments from jobs (comma-separated URLs)
+                // Collect any managed Object Storage attachments from jobs (comma-separated URLs)
                 if (job.getAttachments() != null && !job.getAttachments().isEmpty()) {
                     String[] attachmentUrls = job.getAttachments().split(",");
                     for (String attachment : attachmentUrls) {
                         String trimmed = attachment.trim();
-                        if (trimmed.contains("cloudinary")) {
-                            cloudinaryUrls.add(trimmed);
+                        if (fileUploadService.isManagedPublicUrl(trimmed)) {
+                            publicAssetUrls.add(trimmed);
                         }
                     }
                 }
@@ -227,7 +223,7 @@ public class UserDeletionService {
                 for (SharedFile sf : sharedFiles) {
                     if (sf.getPublicId() != null) {
                         try {
-                            cloudinary.uploader().destroy(sf.getPublicId(), ObjectUtils.emptyMap());
+                            fileUploadService.deletePrivateFile(sf.getPublicId());
                         } catch (Exception ignored) {
                         }
                     }
@@ -254,7 +250,7 @@ public class UserDeletionService {
             log.info("Deleted client profile for: {}", email);
         });
 
-        return cloudinaryUrls;
+        return publicAssetUrls;
     }
 
     private void deleteNotifications(Long userId) {
@@ -269,49 +265,15 @@ public class UserDeletionService {
         }
     }
 
-    private void deleteCloudinaryAssets(List<String> urls) {
+    private void deletePublicStorageAssets(List<String> urls) {
         for (String url : urls) {
             try {
-                String publicId = extractPublicId(url);
-                if (publicId != null) {
-                    cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-                    log.info("Deleted Cloudinary asset: {}", publicId);
-                }
+                fileUploadService.deletePublicFileByUrl(url);
+                log.info("Deleted Object Storage asset: {}", url);
             } catch (Exception e) {
-                log.error("Error deleting Cloudinary asset {}: {}", url, e.getMessage());
+                log.error("Error deleting Object Storage asset {}: {}", url, e.getMessage());
                 // Continue with other deletions
             }
         }
-    }
-
-    /**
-     * Extracts the public_id from a Cloudinary URL.
-     * Example URL: https://res.cloudinary.com/defxqfmyu/image/upload/v1234567890/sample.jpg
-     * Returns: sample (without extension)
-     */
-    private String extractPublicId(String url) {
-        if (url == null || url.isEmpty()) return null;
-        
-        try {
-            // Pattern to match Cloudinary URL and extract public_id
-            // Format: .../upload/v{version}/{public_id}.{ext}
-            Pattern pattern = Pattern.compile(".*/upload/v\\d+/(.+?)(?:\\.[^.]+)?$");
-            Matcher matcher = pattern.matcher(url);
-            
-            if (matcher.find()) {
-                return matcher.group(1);
-            }
-            
-            // Alternative pattern without version
-            Pattern pattern2 = Pattern.compile(".*/upload/(.+?)(?:\\.[^.]+)?$");
-            Matcher matcher2 = pattern2.matcher(url);
-            if (matcher2.find()) {
-                return matcher2.group(1);
-            }
-        } catch (Exception e) {
-            log.error("Error extracting public_id from URL {}: {}", url, e.getMessage());
-        }
-        
-        return null;
     }
 }
