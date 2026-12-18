@@ -11,13 +11,20 @@ const NAV_LINKS = [
   { label: 'Contact Us', to: '/contact' },
 ];
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export function PublicLayout({
+  children,
+  hideHeader = false,
+}: {
+  children: React.ReactNode;
+  hideHeader?: boolean;
+}) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-4 z-50 mx-auto w-[95%] max-w-7xl">
+      {!hideHeader && (
+        <header className="sticky top-4 z-50 mx-auto w-[95%] max-w-7xl">
         <nav className={`glass-panel ${mobileOpen ? 'rounded-3xl' : 'rounded-full'} px-7 py-5 shadow-lg`}>
           <div className="flex items-center justify-between gap-4">
             <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-text-main">
@@ -99,6 +106,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           )}
         </nav>
       </header>
+      )}
 
       <main className="flex-1">{children}</main>
 
