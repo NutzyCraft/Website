@@ -119,4 +119,29 @@ public class AdminDTOs {
         private String subject;
         private String message;
     }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class AdminKycDTO {
+        private Long freelancerId;
+        private Long userId;
+        private String freelancerName;
+        private String freelancerEmail;
+        private String title;
+        private String kycStatus;
+        private String documentType;
+        private String documentNumber;
+        private String documentUrl;
+        private String submittedAt;
+        private String reviewedAt;
+        private String rejectionReason;
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class RejectKycRequest {
+        private String reason;
+    }
 }

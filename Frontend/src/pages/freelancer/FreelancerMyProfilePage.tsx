@@ -1,19 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Briefcase, Edit3, Globe, Layers, Loader2, Sparkles, Star } from 'lucide-react';
+import { Edit3, Globe, Layers, Loader2, Lock, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
+import { KycStatusBanner, normalizeKycStatus } from '@/components/freelancer/KycStatusBanner';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
-import type { FreelancerMyProfileDTO, PortfolioItem } from '@/types/api';
+import type { FreelancerMyProfileDTO } from '@/types/api';
 
 export function FreelancerMyProfilePage() {
   const { data: freelancer, isLoading } = useQuery<FreelancerMyProfileDTO>({
     queryKey: ['freelancer', 'me'],
     queryFn: () => apiFetch<FreelancerMyProfileDTO>('/api/freelancers/me'),
-  });
-
-  const { data: portfolio = [] } = useQuery<PortfolioItem[]>({
-    queryKey: ['portfolio'],
-    queryFn: () => apiFetch<PortfolioItem[]>('/api/portfolio'),
   });
 
   const fullName = freelancer?.user?.fullName || 'Freelancer';
@@ -45,6 +42,12 @@ export function FreelancerMyProfilePage() {
         <div className="glass-panel p-8 text-center text-brown/70">Freelancer profile not found.</div>
       ) : (
         <div className="space-y-6 max-w-5xl">
+          <KycStatusBanner
+            status={freelancer.kycStatus}
+            rejectionReason={freelancer.kycRejectionReason}
+            dismissed={freelancer.kycBannerDismissed}
+          />
+
           {/* Header Banner & Avatar */}
           <div className="glass-panel overflow-hidden">
             <div className="h-44 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
@@ -58,7 +61,18 @@ export function FreelancerMyProfilePage() {
                   className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md bg-white"
                 />
                 <div className="pt-10 sm:pt-0">
-                  <h2 className="text-2xl font-extrabold text-brown-dark">{fullName}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-2xl font-extrabold text-brown-dark">{fullName}</h2>
+                    {normalizeKycStatus(freelancer.kycStatus) === 'APPROVED' ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                        <ShieldCheck className="w-3.5 h-3.5" /> Verified &amp; Public
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+                        <Lock className="w-3 h-3" /> Not Public Yet
+                      </span>
+                    )}
+                  </div>
                   <p className="text-sm font-bold text-caramel">{freelancer.title || 'Independent Freelancer'}</p>
                   <div className="flex flex-wrap items-center gap-4 mt-2 text-xs font-bold text-brown/70">
                     <span className="inline-flex items-center gap-1">
@@ -105,35 +119,7 @@ export function FreelancerMyProfilePage() {
                 </div>
               </div>
 
-              <div className="glass-panel p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-extrabold text-brown-dark flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-caramel" /> Featured Platform Portfolio
-                  </h3>
-                  <Link to="/portfolio" className="text-xs font-bold text-caramel hover:underline">
-                    Full Showcase
-                  </Link>
-                </div>
-                {portfolio.length === 0 ? (
-                  <p className="text-sm text-brown/60">No portfolio items available.</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {portfolio.slice(0, 4).map((item, idx) => (
-                      <div key={idx} className="rounded-xl border border-brown/10 bg-white/75 p-4 space-y-2">
-                        {item.imageUrl && safeExternalUrl(item.imageUrl) && (
-                          <img
-                            src={safeExternalUrl(item.imageUrl)}
-                            alt={item.title}
-                            className="w-full h-32 object-cover rounded-lg"
-                          />
-                        )}
-                        <h4 className="font-extrabold text-sm text-brown-dark">{item.title}</h4>
-                        {item.description && <p className="text-xs text-brown/65 line-clamp-2">{item.description}</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <FreelancerPortfolioSection mode="owner" title="My Portfolio" />
             </div>
 
             {/* Right Sidebar */}

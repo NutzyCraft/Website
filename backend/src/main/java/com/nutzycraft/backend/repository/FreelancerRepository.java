@@ -12,4 +12,8 @@ public interface FreelancerRepository extends JpaRepository<Freelancer, Long> {
     java.util.Optional<Freelancer> findByUser_Email(String email);
 
     java.util.Optional<Freelancer> findByUser_Id(Long id);
+
+    List<Freelancer> findByKycStatusIsNotNullAndKycStatusNotIgnoreCase(String kycStatus);
+
+    long countByKycStatusIgnoreCase(String kycStatus);
 }

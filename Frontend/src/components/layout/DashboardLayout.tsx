@@ -7,12 +7,14 @@ import {
   FileText,
   Headset,
   LayoutDashboard,
+  Lock,
   LogOut,
   Menu,
   MessageSquare,
   PlusCircle,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   SlidersHorizontal,
   Trash2,
   TrendingUp,
@@ -23,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch, avatarFallback } from '../../lib/api';
-import type { UserProfileDTO, UserRole } from '../../types/api';
+import type { FreelancerMyProfileDTO, UserProfileDTO, UserRole } from '../../types/api';
 
 interface NavItem {
   label: string;
@@ -58,6 +60,7 @@ const FREELANCER_NAV: NavItem[] = [
 const ADMIN_NAV: NavItem[] = [
   { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
   { label: 'Users', to: '/admin/users', icon: Users },
+  { label: 'KYC Verification', to: '/admin/kyc', icon: ShieldCheck },
   { label: 'Deleted Users', to: '/admin/deleted-users', icon: Trash2 },
   { label: 'Job Tracking', to: '/admin/jobs', icon: Briefcase },
   { label: 'Finance', to: '/admin/finance', icon: TrendingUp },
@@ -92,6 +95,18 @@ export function DashboardLayout({
     staleTime: 60_000,
   });
 
+  const { data: freelancerProfile } = useQuery<FreelancerMyProfileDTO>({
+    queryKey: ['freelancer', 'me'],
+    queryFn: () => apiFetch<FreelancerMyProfileDTO>('/api/freelancers/me'),
+    enabled: role === 'FREELANCER' && Boolean(email),
+    staleTime: 60_000,
+  });
+
+  const isFreelancerLocked =
+    role === 'FREELANCER' &&
+    freelancerProfile !== undefined &&
+    !(freelancerProfile.kycVerified || freelancerProfile.kycStatus === 'APPROVED');
+
   const navItems = role === 'ADMIN' ? ADMIN_NAV : role === 'FREELANCER' ? FREELANCER_NAV : CLIENT_NAV;
   const displayName = profile?.fullName || backendUser?.fullName || (role === 'ADMIN' ? 'Super Admin' : 'User');
   const displaySubtitle =
@@ -124,6 +139,9 @@ export function DashboardLayout({
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = location.pathname === item.to || location.pathname.startsWith(item.to + '/');
+          const locked =
+            isFreelancerLocked &&
+            (item.to === '/freelancer/find-jobs' || item.to === '/freelancer/proposals');
           return (
             <li key={item.to}>
               <Link
@@ -138,7 +156,8 @@ export function DashboardLayout({
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {locked && <Lock className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white/80' : 'text-amber-600'}`} />}
               </Link>
             </li>
           );

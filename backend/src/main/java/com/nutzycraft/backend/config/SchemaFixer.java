@@ -23,6 +23,16 @@ public class SchemaFixer implements CommandLineRunner {
             jdbcTemplate.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS profile_image TEXT");
             jdbcTemplate.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS banner_image TEXT");
 
+            // Add KYC verification columns to freelancers
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_status VARCHAR(32) DEFAULT 'NOT_SUBMITTED'");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_document_type VARCHAR(100)");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_document_number VARCHAR(100)");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_document_key TEXT");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_submitted_at TIMESTAMP");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_reviewed_at TIMESTAMP");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_rejection_reason TEXT");
+            jdbcTemplate.execute("ALTER TABLE freelancers ADD COLUMN IF NOT EXISTS kyc_banner_dismissed BOOLEAN DEFAULT false");
+
             // Drop legacy password column since Clerk handles passwords now
             jdbcTemplate.execute("ALTER TABLE users DROP COLUMN IF EXISTS password");
 

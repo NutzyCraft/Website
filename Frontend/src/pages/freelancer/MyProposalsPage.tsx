@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { FileText, Loader2, ArrowRight, Compass } from 'lucide-react';
+import { FileText, Loader2, ArrowRight, Compass, ShieldCheck } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { KycLockedGate, KycStatusBanner } from '@/components/freelancer/KycStatusBanner';
 import { apiFetch, formatCurrencyLkr } from '@/lib/api';
-import type { Proposal } from '@/types/api';
+import type { FreelancerMyProfileDTO, Proposal } from '@/types/api';
 
 function badgeStyle(status: string) {
   const s = (status || '').toUpperCase();
@@ -13,6 +14,13 @@ function badgeStyle(status: string) {
 }
 
 export function MyProposalsPage() {
+  const { data: profile, isLoading: loadingProfile } = useQuery<FreelancerMyProfileDTO>({
+    queryKey: ['freelancer', 'me'],
+    queryFn: () => apiFetch<FreelancerMyProfileDTO>('/api/freelancers/me'),
+  });
+
+  const isKycVerified = Boolean(profile?.kycVerified || profile?.kycStatus === 'APPROVED');
+
   const { data: proposals = [], isLoading } = useQuery<Proposal[]>({
     queryKey: ['proposals', 'mine'],
     queryFn: () => apiFetch<Proposal[]>('/api/proposals/my-proposals'),
@@ -24,18 +32,33 @@ export function MyProposalsPage() {
       title="My Proposals"
       subtitle="Track the status of your submitted bids and active contracts"
       actions={
-        <Link
-          to="/freelancer/find-jobs"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark"
-        >
-          <Compass className="w-4 h-4" /> Browse Jobs
-        </Link>
+        loadingProfile || isKycVerified ? (
+          <Link
+            to="/freelancer/find-jobs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark"
+          >
+            <Compass className="w-4 h-4" /> Browse Jobs
+          </Link>
+        ) : (
+          <Link
+            to="/freelancer/verify-identity"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700"
+          >
+            <ShieldCheck className="w-4 h-4" /> Verify Identity
+          </Link>
+        )
       }
     >
-      {isLoading ? (
+      {loadingProfile || isLoading ? (
         <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
           <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading proposals...
         </div>
+      ) : !isKycVerified && proposals.length === 0 ? (
+        <KycLockedGate
+          status={profile?.kycStatus}
+          rejectionReason={profile?.kycRejectionReason}
+          feature="submitting proposals and applying for jobs"
+        />
       ) : proposals.length === 0 ? (
         <div className="glass-panel p-12 text-center space-y-3 text-brown/65">
           <FileText className="w-10 h-10 text-caramel mx-auto opacity-75" />
@@ -49,6 +72,9 @@ export function MyProposalsPage() {
         </div>
       ) : (
         <div className="space-y-4">
+          {!isKycVerified && (
+            <KycStatusBanner status={profile?.kycStatus} rejectionReason={profile?.kycRejectionReason} />
+          )}
           {proposals.map((p) => (
             <div
               key={p.id}

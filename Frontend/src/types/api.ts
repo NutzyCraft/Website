@@ -26,6 +26,8 @@ export interface UserProfileDTO {
   profileImage?: string | null;
 }
 
+export type KycStatus = 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export interface FreelancerDTO {
   id: number;
   title?: string | null;
@@ -37,6 +39,7 @@ export interface FreelancerDTO {
   languages?: string | null;
   workStyle?: string | null;
   rating?: number | null;
+  kycVerified?: boolean;
   user?: UserSummaryDTO | null;
 }
 
@@ -45,6 +48,13 @@ export interface FreelancerMyProfileDTO extends FreelancerDTO {
   bankBranchCode?: string | null;
   bankAccountName?: string | null;
   bankAccountNumber?: string | null;
+  kycStatus?: KycStatus;
+  kycDocumentType?: string | null;
+  kycDocumentNumber?: string | null;
+  kycSubmittedAt?: string | null;
+  kycReviewedAt?: string | null;
+  kycRejectionReason?: string | null;
+  kycBannerDismissed?: boolean;
 }
 
 export interface ClientPublicDTO {
@@ -189,6 +199,17 @@ export interface PortfolioItem {
   link?: string | null;
 }
 
+export interface FreelancerPortfolioItem {
+  id: number;
+  title: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  projectUrl?: string | null;
+  techStack?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ClientDashboardDTO {
   activeJobs: number;
   totalHires: number;
@@ -206,6 +227,12 @@ export interface FreelancerStatsDTO {
   activeOrders: JobDTO[];
   recentMessages: ConversationDTO[];
   recommendedJobs: JobDTO[];
+  kycStatus?: KycStatus;
+  kycVerified?: boolean;
+  kycRejectionReason?: string | null;
+  kycSubmittedAt?: string | null;
+  kycReviewedAt?: string | null;
+  kycBannerDismissed?: boolean;
 }
 
 export interface AdminUserDTO {
@@ -233,8 +260,24 @@ export interface DashboardStatsDTO {
   activeJobs: number;
   revenue: number;
   openDisputes: number;
+  pendingKycCount?: number;
   recentUsers: AdminUserDTO[];
   recentActivities: NotificationDTO[];
+}
+
+export interface AdminKycDTO {
+  freelancerId: number;
+  userId?: number | null;
+  freelancerName: string;
+  freelancerEmail?: string | null;
+  title?: string | null;
+  kycStatus: KycStatus;
+  documentType?: string | null;
+  documentNumber?: string | null;
+  documentUrl?: string | null;
+  submittedAt?: string | null;
+  reviewedAt?: string | null;
+  rejectionReason?: string | null;
 }
 
 export interface AdminTransactionItemDTO {

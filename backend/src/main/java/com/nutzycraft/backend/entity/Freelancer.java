@@ -59,4 +59,60 @@ public class Freelancer {
     /** Bank account number for direct bank transfer */
     @JsonIgnore
     private String bankAccountNumber;
+
+    // ─── Identity Verification (KYC) Details ──────────────────────────────────
+    // Profiles only go public and freelancers can only submit proposals once
+    // kycStatus is APPROVED by an admin.
+
+    public static final String KYC_NOT_SUBMITTED = "NOT_SUBMITTED";
+    public static final String KYC_PENDING = "PENDING";
+    public static final String KYC_APPROVED = "APPROVED";
+    public static final String KYC_REJECTED = "REJECTED";
+
+    @JsonIgnore
+    @Column(name = "kyc_status", length = 32)
+    private String kycStatus = KYC_NOT_SUBMITTED;
+
+    @JsonIgnore
+    @Column(name = "kyc_document_type", length = 100)
+    private String kycDocumentType;
+
+    @JsonIgnore
+    @Column(name = "kyc_document_number", length = 100)
+    private String kycDocumentNumber;
+
+    @JsonIgnore
+    @Column(name = "kyc_document_key", columnDefinition = "TEXT")
+    private String kycDocumentKey;
+
+    @JsonIgnore
+    @Column(name = "kyc_submitted_at")
+    private java.time.LocalDateTime kycSubmittedAt;
+
+    @JsonIgnore
+    @Column(name = "kyc_reviewed_at")
+    private java.time.LocalDateTime kycReviewedAt;
+
+    @JsonIgnore
+    @Column(name = "kyc_rejection_reason", columnDefinition = "TEXT")
+    private String kycRejectionReason;
+
+    @JsonIgnore
+    @Column(name = "kyc_banner_dismissed")
+    private Boolean kycBannerDismissed = false;
+
+    public boolean isKycBannerDismissed() {
+        return Boolean.TRUE.equals(kycBannerDismissed);
+    }
+
+    public String getEffectiveKycStatus() {
+        if (kycStatus == null || kycStatus.isBlank()) {
+            return KYC_NOT_SUBMITTED;
+        }
+        return kycStatus.trim().toUpperCase();
+    }
+
+    public boolean isKycApproved() {
+        return KYC_APPROVED.equals(getEffectiveKycStatus());
+    }
 }

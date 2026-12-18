@@ -35,6 +35,26 @@ public class AdminController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/kyc")
+    public ResponseEntity<List<com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO>> getKycSubmissions(
+            @RequestParam(required = false) String status) {
+        return ResponseEntity.ok(adminService.getKycSubmissions(status));
+    }
+
+    @PutMapping("/kyc/{freelancerId}/approve")
+    public ResponseEntity<com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO> approveKyc(
+            @PathVariable @NonNull Long freelancerId) {
+        return ResponseEntity.ok(adminService.approveKyc(freelancerId));
+    }
+
+    @PutMapping("/kyc/{freelancerId}/reject")
+    public ResponseEntity<com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO> rejectKyc(
+            @PathVariable @NonNull Long freelancerId,
+            @RequestBody(required = false) com.nutzycraft.backend.dto.AdminDTOs.RejectKycRequest request) {
+        String reason = request != null ? request.getReason() : null;
+        return ResponseEntity.ok(adminService.rejectKyc(freelancerId, reason));
+    }
+
     @GetMapping("/jobs")
     public ResponseEntity<List<AdminJobDTO>> getAllJobs() {
         return ResponseEntity.ok(adminService.getAllJobs());

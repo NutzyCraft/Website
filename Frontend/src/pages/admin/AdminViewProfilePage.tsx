@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Globe, Info, Loader2, Sparkles, User } from 'lucide-react';
+import { ArrowLeft, Globe, Info, Loader2, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
 import type { ClientPublicDTO, FreelancerDTO } from '@/types/api';
@@ -88,6 +89,18 @@ export function AdminViewProfilePage() {
                   <span className="px-2.5 py-0.5 rounded-full bg-brown text-white text-[11px] font-extrabold">
                     {role}
                   </span>
+                  {isFreelancer && freelancer && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        freelancer.kycVerified
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      <ShieldCheck className="w-3 h-3" />
+                      {freelancer.kycVerified ? 'KYC Verified' : 'Unverified'}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm font-bold text-caramel">{subtitle}</p>
               </div>
@@ -169,6 +182,10 @@ export function AdminViewProfilePage() {
               )}
             </div>
           </div>
+
+          {isFreelancer && freelancer && (
+            <FreelancerPortfolioSection mode="viewer" freelancerId={freelancer.id} title="Portfolio" />
+          )}
         </div>
       )}
     </DashboardLayout>

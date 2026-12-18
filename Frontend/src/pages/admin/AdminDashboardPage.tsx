@@ -6,6 +6,7 @@ import {
   DollarSign,
   Loader2,
   ShieldAlert,
+  ShieldCheck,
   Users,
   ArrowRight,
 } from 'lucide-react';
@@ -64,6 +65,17 @@ export function AdminDashboardPage() {
                   Manage Users
                 </Link>
                 <Link
+                  to="/admin/kyc"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" /> KYC Verification
+                  {(data?.pendingKycCount ?? 0) > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-white text-emerald-800 text-[10px] font-extrabold">
+                      {data?.pendingKycCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
                   to="/admin/jobs"
                   className="px-3.5 py-1.5 rounded-xl bg-white border border-brown/15 text-xs font-bold text-brown-dark hover:border-caramel"
                 >
@@ -89,6 +101,31 @@ export function AdminDashboardPage() {
               className="w-40 sm:w-48 h-auto object-contain shrink-0 drop-shadow-sm"
             />
           </div>
+
+          {/* Pending KYC Alert */}
+          {(data?.pendingKycCount ?? 0) > 0 && (
+            <Link
+              to="/admin/kyc"
+              className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 hover:border-amber-300 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-amber-900">
+                    {data?.pendingKycCount} Freelancer KYC Verification{(data?.pendingKycCount ?? 0) === 1 ? '' : 's'} Pending
+                  </h3>
+                  <p className="text-xs text-amber-800/85">
+                    Review submitted identity documents so approved freelancers can go public and apply for jobs.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-900">
+                Review Queue <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+          )}
 
           {/* KPI Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

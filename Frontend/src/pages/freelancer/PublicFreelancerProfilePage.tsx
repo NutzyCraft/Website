@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Globe, Layers, Loader2, MessageSquare, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Globe, Layers, Loader2, Lock, MessageSquare, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { useAuth } from '@/context/AuthContext';
 import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
@@ -9,7 +10,7 @@ import type { FreelancerDTO } from '@/types/api';
 export function PublicFreelancerProfilePage() {
   const { id: paramId } = useParams();
   const [searchParams] = useSearchParams();
-  const { backendUser } = useAuth();
+  const { backendUser, isLoaded, isSignedIn, isSyncing } = useAuth();
 
   const id = paramId || searchParams.get('id') || '';
   const userId = searchParams.get('userId') || '';
@@ -33,10 +34,16 @@ export function PublicFreelancerProfilePage() {
   const msgBase = backendUser?.role === 'CLIENT' ? '/client/messages' : '/freelancer/messages';
 
   return (
-    <PublicLayout>
+    <PublicLayout hideHeader>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         <Link
-          to={backendUser?.role === 'CLIENT' ? '/client/find-freelancer' : '/'}
+          to={
+            backendUser?.role === 'CLIENT'
+              ? '/client/find-freelancer'
+              : backendUser?.role === 'FREELANCER'
+                ? '/freelancer/my-profile'
+                : '/'
+          }
           className="inline-flex items-center gap-1.5 text-sm font-bold text-brown/75 hover:text-brown-dark mb-6"
         >
           <ArrowLeft className="w-4 h-4" /> Back
@@ -50,6 +57,14 @@ export function PublicFreelancerProfilePage() {
           <div className="glass-panel p-10 text-center text-brown/70">Freelancer profile could not be loaded.</div>
         ) : (
           <div className="space-y-6">
+            {!freelancer.kycVerified && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 flex items-center gap-3 text-xs font-semibold text-amber-900">
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  Preview only — this profile is not public to clients until identity verification (KYC) is approved by an admin.
+                </span>
+              </div>
+            )}
             <div className="glass-panel overflow-hidden">
               <div className="h-48 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
                 {banner && <img src={banner} alt="Banner" className="w-full h-full object-cover" />}
@@ -62,7 +77,14 @@ export function PublicFreelancerProfilePage() {
                     className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md bg-white"
                   />
                   <div>
-                    <h1 className="text-2xl font-extrabold text-brown-dark">{fullName}</h1>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-2xl font-extrabold text-brown-dark">{fullName}</h1>
+                      {freelancer.kycVerified && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm font-bold text-caramel">{freelancer.title || 'Freelancer'}</p>
                     <div className="flex items-center gap-4 mt-2 text-xs font-bold text-brown/70">
                       <span className="inline-flex items-center gap-1">
@@ -129,6 +151,14 @@ export function PublicFreelancerProfilePage() {
                 )}
               </div>
             </div>
+
+            <FreelancerPortfolioSection
+              mode="viewer"
+              freelancerId={freelancer.id}
+              isAuthChecking={!isLoaded || isSyncing}
+              requireAuthPrompt={isLoaded && !isSyncing && (!isSignedIn || !backendUser)}
+              title="Portfolio"
+            />
           </div>
         )}
       </div>

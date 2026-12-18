@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Briefcase, Clock, Loader2, Search, Tag } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { KycLockedGate } from '@/components/freelancer/KycStatusBanner';
 import { apiFetch, formatCurrencyLkr } from '@/lib/api';
-import type { JobDTO } from '@/types/api';
+import type { FreelancerMyProfileDTO, JobDTO } from '@/types/api';
 
 const CATEGORIES = ['All', 'Web Development', 'Mobile App', 'UI/UX Design', 'Graphics & Branding', 'Video & Animation', 'Writing & Content'];
 
@@ -12,9 +13,17 @@ export function FindJobsPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
+  const { data: profile, isLoading: loadingProfile } = useQuery<FreelancerMyProfileDTO>({
+    queryKey: ['freelancer', 'me'],
+    queryFn: () => apiFetch<FreelancerMyProfileDTO>('/api/freelancers/me'),
+  });
+
+  const isKycVerified = Boolean(profile?.kycVerified || profile?.kycStatus === 'APPROVED');
+
   const { data: jobs = [], isLoading } = useQuery<JobDTO[]>({
     queryKey: ['jobs', 'open'],
     queryFn: () => apiFetch<JobDTO[]>('/api/jobs'),
+    enabled: isKycVerified,
   });
 
   const filtered = useMemo(() => {
@@ -37,6 +46,17 @@ export function FindJobsPage() {
       title="Browse Open Jobs"
       subtitle="Find high-value freelance projects posted by verified clients"
     >
+      {loadingProfile ? (
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Checking verification status...
+        </div>
+      ) : !isKycVerified ? (
+        <KycLockedGate
+          status={profile?.kycStatus}
+          rejectionReason={profile?.kycRejectionReason}
+          feature="browsing and applying for jobs"
+        />
+      ) : (
       <div className="space-y-6">
         {/* Search & Filter Bar */}
         <div className="glass-panel p-4 sm:p-5 space-y-4">
@@ -121,6 +141,7 @@ export function FindJobsPage() {
           </div>
         )}
       </div>
+      )}
     </DashboardLayout>
   );
 }

@@ -3,10 +3,11 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Paperclip, Send, UploadCloud, Wallet, X } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { KycLockedGate } from '@/components/freelancer/KycStatusBanner';
 import { useAuth } from '@/context/AuthContext';
 import { useNotify } from '@/context/NotifyContext';
 import { apiFetch, apiUploadFile, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
-import type { JobDTO } from '@/types/api';
+import type { FreelancerMyProfileDTO, JobDTO } from '@/types/api';
 
 export function FreelancerApplyPage() {
   const [searchParams] = useSearchParams();
@@ -22,10 +23,17 @@ export function FreelancerApplyPage() {
   const [coverLetter, setCoverLetter] = useState('');
   const [files, setFiles] = useState<File[]>([]);
 
+  const { data: profile, isLoading: loadingProfile } = useQuery<FreelancerMyProfileDTO>({
+    queryKey: ['freelancer', 'me'],
+    queryFn: () => apiFetch<FreelancerMyProfileDTO>('/api/freelancers/me'),
+  });
+
+  const isKycVerified = Boolean(profile?.kycVerified || profile?.kycStatus === 'APPROVED');
+
   const { data: job, isLoading } = useQuery<JobDTO>({
     queryKey: ['job', jobId],
     queryFn: () => apiFetch<JobDTO>(`/api/jobs/${jobId}`),
-    enabled: Boolean(jobId),
+    enabled: Boolean(jobId) && isKycVerified,
   });
 
   const submitMutation = useMutation({
@@ -78,7 +86,17 @@ export function FreelancerApplyPage() {
       title="Submit Proposal"
       subtitle={job ? `Applying for "${job.title}"` : 'Submit your bid and cover letter'}
     >
-      {!jobId ? (
+      {loadingProfile ? (
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Checking verification status...
+        </div>
+      ) : !isKycVerified ? (
+        <KycLockedGate
+          status={profile?.kycStatus}
+          rejectionReason={profile?.kycRejectionReason}
+          feature="applying for jobs and submitting proposals"
+        />
+      ) : !jobId ? (
         <div className="glass-panel p-8 text-center text-brown/70">
           No job specified.{' '}
           <Link to="/freelancer/find-jobs" className="text-caramel font-bold hover:underline">

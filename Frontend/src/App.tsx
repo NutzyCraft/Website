@@ -57,6 +57,7 @@ import { VerifyIdentityPage } from '@/pages/freelancer/VerifyIdentityPage';
 // Admin Pages
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
+import { AdminKycPage } from '@/pages/admin/AdminKycPage';
 import { AdminDeletedUsersPage } from '@/pages/admin/AdminDeletedUsersPage';
 import { AdminJobsPage } from '@/pages/admin/AdminJobsPage';
 import { AdminTrackJobPage } from '@/pages/admin/AdminTrackJobPage';
@@ -335,6 +336,14 @@ export function App() {
         element={
           <RoleGuard requiredRole="ADMIN">
             <AdminUsersPage />
+          </RoleGuard>
+        }
+      />
+      <Route
+        path="/admin/kyc"
+        element={
+          <RoleGuard requiredRole="ADMIN">
+            <AdminKycPage />
           </RoleGuard>
         }
       />

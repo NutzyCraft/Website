@@ -1,7 +1,9 @@
 package com.nutzycraft.backend.controller;
 
+import com.nutzycraft.backend.entity.Freelancer;
 import com.nutzycraft.backend.entity.Job;
 import com.nutzycraft.backend.entity.Proposal;
+import com.nutzycraft.backend.repository.FreelancerRepository;
 import com.nutzycraft.backend.repository.JobRepository;
 
 import com.nutzycraft.backend.service.ChatService;
@@ -35,6 +37,9 @@ public class DashboardController {
 
     @Autowired
     private TransactionRepository transactionRepository;
+
+    @Autowired
+    private FreelancerRepository freelancerRepository;
 
     @GetMapping("/client")
     public ClientDashboardDTO getClientDashboard() {
@@ -106,6 +111,8 @@ public class DashboardController {
                 .map(this::mapToJobDTO)
                 .toList();
 
+        Freelancer freelancerProfile = freelancerRepository.findByUser_Email(email).orElse(null);
+
         FreelancerStatsDTO stats = new FreelancerStatsDTO();
         stats.setActiveJobs(activeJobsVal > 0 ? activeJobsVal : activeProposals);
         stats.setCompletedJobs(completedJobsVal);
@@ -114,6 +121,18 @@ public class DashboardController {
         stats.setActiveOrders(activeOrders);
         stats.setRecentMessages(messages);
         stats.setRecommendedJobs(recommended);
+        stats.setKycStatus(freelancerProfile != null
+                ? freelancerProfile.getEffectiveKycStatus()
+                : Freelancer.KYC_NOT_SUBMITTED);
+        stats.setKycVerified(freelancerProfile != null && freelancerProfile.isKycApproved());
+        stats.setKycRejectionReason(freelancerProfile != null ? freelancerProfile.getKycRejectionReason() : null);
+        stats.setKycSubmittedAt(freelancerProfile != null && freelancerProfile.getKycSubmittedAt() != null
+                ? freelancerProfile.getKycSubmittedAt().toString()
+                : null);
+        stats.setKycReviewedAt(freelancerProfile != null && freelancerProfile.getKycReviewedAt() != null
+                ? freelancerProfile.getKycReviewedAt().toString()
+                : null);
+        stats.setKycBannerDismissed(freelancerProfile != null && freelancerProfile.isKycBannerDismissed());
 
         return stats;
     }
@@ -137,6 +156,12 @@ public class DashboardController {
         private List<JobDTO> activeOrders;
         private List<ConversationDTO> recentMessages;
         private List<JobDTO> recommendedJobs;
+        private String kycStatus;
+        private boolean kycVerified;
+        private String kycRejectionReason;
+        private String kycSubmittedAt;
+        private String kycReviewedAt;
+        private boolean kycBannerDismissed;
     }
 
     private JobDTO mapToJobDTO(Job job) {

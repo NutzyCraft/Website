@@ -69,6 +69,15 @@ public class SecurityConfig {
                         .requestMatchers("/ws/**").permitAll()
                         // Protected user-scoped endpoints under /api/jobs and /api/freelancers
                         .requestMatchers(HttpMethod.GET, "/api/jobs/my-jobs", "/api/freelancers/me").authenticated()
+                        // Personal freelancer portfolio & KYC submission endpoints require sign-in
+                        .requestMatchers(
+                                "/api/freelancers/me/kyc",
+                                "/api/freelancers/me/kyc/**",
+                                "/api/freelancers/me/portfolio",
+                                "/api/freelancers/me/portfolio/**",
+                                "/api/freelancers/*/portfolio",
+                                "/api/freelancers/user/*/portfolio"
+                        ).authenticated()
                         // Public API endpoints that should remain accessible
                         .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/*", "/api/jobs/search/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/freelancers", "/api/freelancers/*", "/api/freelancers/user/*", "/api/freelancers/search/**").permitAll()

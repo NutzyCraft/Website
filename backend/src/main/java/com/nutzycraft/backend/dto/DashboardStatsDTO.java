@@ -12,6 +12,7 @@ public class DashboardStatsDTO {
     private long activeJobs;
     private double revenue;
     private long openDisputes;
+    private long pendingKycCount;
     private java.util.List<AdminUserDTO> recentUsers;
     private java.util.List<AdminDTOs.NotificationDTO> recentActivities;
 }

@@ -18,6 +18,7 @@ public class UserDeletionService {
 
     private final UserRepository userRepository;
     private final FreelancerRepository freelancerRepository;
+    private final FreelancerPortfolioItemRepository freelancerPortfolioItemRepository;
     private final ClientRepository clientRepository;
     private final JobRepository jobRepository;
     private final ProposalRepository proposalRepository;
@@ -167,6 +168,26 @@ public class UserDeletionService {
             }
             if (fileUploadService.isManagedPublicUrl(freelancer.getBannerImage())) {
                 publicAssetUrls.add(freelancer.getBannerImage());
+            }
+            if (freelancer.getKycDocumentKey() != null && !freelancer.getKycDocumentKey().isBlank()) {
+                try {
+                    fileUploadService.deletePrivateFile(freelancer.getKycDocumentKey());
+                } catch (Exception e) {
+                    log.warn("Failed to delete KYC document for freelancer {}: {}", email, e.getMessage());
+                }
+            }
+
+            // Collect managed Object Storage URLs and delete portfolio items
+            List<FreelancerPortfolioItem> portfolioItems =
+                    freelancerPortfolioItemRepository.findByFreelancer_IdOrderByCreatedAtDescIdDesc(freelancer.getId());
+            if (!portfolioItems.isEmpty()) {
+                for (FreelancerPortfolioItem item : portfolioItems) {
+                    if (fileUploadService.isManagedPublicUrl(item.getImageUrl())) {
+                        publicAssetUrls.add(item.getImageUrl());
+                    }
+                }
+                freelancerPortfolioItemRepository.deleteByFreelancer_Id(freelancer.getId());
+                log.info("Deleted {} portfolio items for freelancer: {}", portfolioItems.size(), email);
             }
 
             // Delete proposals by this freelancer

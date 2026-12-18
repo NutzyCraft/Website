@@ -52,6 +52,9 @@ public class AdminService {
     @Autowired
     private UserDeletionService userDeletionService;
 
+    @Autowired
+    private FileUploadService fileUploadService;
+
     public DashboardStatsDTO getDashboardStats() {
         long totalUsers = userRepository.count();
         long activeJobs = jobRepository.countByStatus("IN_PROGRESS");
@@ -72,11 +75,14 @@ public class AdminService {
         List<com.nutzycraft.backend.dto.AdminDTOs.NotificationDTO> recentActivities = getNotifications().stream()
                 .limit(10).collect(Collectors.toList());
 
+        long pendingKycCount = freelancerRepository.countByKycStatusIgnoreCase(Freelancer.KYC_PENDING);
+
         return new DashboardStatsDTO(
                 totalUsers,
                 activeJobs,
                 revenue != null ? revenue : 0.0,
                 openDisputes,
+                pendingKycCount,
                 recentUsers,
                 recentActivities);
     }
@@ -407,5 +413,121 @@ public class AdminService {
         
         // Call the permanent deletion service
         userDeletionService.permanentlyDeleteUserAccount(user.getEmail());
+    }
+
+    // ─── Identity Verification (KYC) Management ──────────────────────────────
+
+    public List<com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO> getKycSubmissions(String statusFilter) {
+        List<Freelancer> submitted = freelancerRepository
+                .findByKycStatusIsNotNullAndKycStatusNotIgnoreCase(Freelancer.KYC_NOT_SUBMITTED);
+
+        String normalizedFilter = (statusFilter != null && !statusFilter.isBlank()
+                && !"ALL".equalsIgnoreCase(statusFilter))
+                ? statusFilter.trim().toUpperCase()
+                : null;
+
+        return submitted.stream()
+                .filter(f -> normalizedFilter == null || normalizedFilter.equals(f.getEffectiveKycStatus()))
+                .sorted((a, b) -> {
+                    int rankA = Freelancer.KYC_PENDING.equals(a.getEffectiveKycStatus()) ? 0 : 1;
+                    int rankB = Freelancer.KYC_PENDING.equals(b.getEffectiveKycStatus()) ? 0 : 1;
+                    if (rankA != rankB) {
+                        return Integer.compare(rankA, rankB);
+                    }
+                    LocalDateTime timeA = a.getKycSubmittedAt();
+                    LocalDateTime timeB = b.getKycSubmittedAt();
+                    if (timeA == null && timeB == null) return 0;
+                    if (timeA == null) return 1;
+                    if (timeB == null) return -1;
+                    return timeB.compareTo(timeA);
+                })
+                .map(this::convertToAdminKycDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO approveKyc(@NonNull Long freelancerId) {
+        Freelancer freelancer = freelancerRepository.findById(freelancerId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Freelancer not found"));
+
+        if (Freelancer.KYC_NOT_SUBMITTED.equals(freelancer.getEffectiveKycStatus())) {
+            throw new IllegalArgumentException("This freelancer has not submitted KYC documents yet.");
+        }
+
+        freelancer.setKycStatus(Freelancer.KYC_APPROVED);
+        freelancer.setKycReviewedAt(LocalDateTime.now());
+        freelancer.setKycRejectionReason(null);
+        freelancer.setKycBannerDismissed(false);
+        Freelancer saved = freelancerRepository.save(freelancer);
+
+        if (saved.getUser() != null) {
+            com.nutzycraft.backend.entity.Notification notification = new com.nutzycraft.backend.entity.Notification();
+            notification.setRecipient(saved.getUser());
+            notification.setTitle("Identity Verified!");
+            notification.setMessage("Your identity verification has been approved. Your profile is now public and you can apply for jobs and submit proposals.");
+            notification.setType("SUCCESS");
+            notification.setLink("/freelancer/dashboard");
+            notificationRepository.save(notification);
+        }
+
+        return convertToAdminKycDTO(saved);
+    }
+
+    @Transactional
+    public com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO rejectKyc(@NonNull Long freelancerId, String reason) {
+        Freelancer freelancer = freelancerRepository.findById(freelancerId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Freelancer not found"));
+
+        if (Freelancer.KYC_NOT_SUBMITTED.equals(freelancer.getEffectiveKycStatus())) {
+            throw new IllegalArgumentException("This freelancer has not submitted KYC documents yet.");
+        }
+
+        String cleanedReason = (reason != null && !reason.isBlank()) ? reason.trim() : null;
+        freelancer.setKycStatus(Freelancer.KYC_REJECTED);
+        freelancer.setKycReviewedAt(LocalDateTime.now());
+        freelancer.setKycRejectionReason(cleanedReason);
+        Freelancer saved = freelancerRepository.save(freelancer);
+
+        if (saved.getUser() != null) {
+            com.nutzycraft.backend.entity.Notification notification = new com.nutzycraft.backend.entity.Notification();
+            notification.setRecipient(saved.getUser());
+            notification.setTitle("Identity Verification Needs Update");
+            notification.setMessage(cleanedReason != null
+                    ? "Your identity verification was not approved: " + cleanedReason + ". Please resubmit your document."
+                    : "Your identity verification was not approved. Please resubmit a clear copy of your government ID.");
+            notification.setType("WARNING");
+            notification.setLink("/freelancer/verify-identity");
+            notificationRepository.save(notification);
+        }
+
+        return convertToAdminKycDTO(saved);
+    }
+
+    private com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO convertToAdminKycDTO(Freelancer f) {
+        String documentUrl = null;
+        if (f.getKycDocumentKey() != null && !f.getKycDocumentKey().isBlank()) {
+            try {
+                documentUrl = fileUploadService.generatePresignedGetUrl(f.getKycDocumentKey());
+            } catch (Exception e) {
+                documentUrl = null;
+            }
+        }
+        User u = f.getUser();
+        return new com.nutzycraft.backend.dto.AdminDTOs.AdminKycDTO(
+                f.getId(),
+                u != null ? u.getId() : null,
+                u != null ? u.getFullName() : "Freelancer",
+                u != null ? u.getEmail() : null,
+                f.getTitle(),
+                f.getEffectiveKycStatus(),
+                f.getKycDocumentType(),
+                f.getKycDocumentNumber(),
+                documentUrl,
+                f.getKycSubmittedAt() != null ? f.getKycSubmittedAt().toString() : null,
+                f.getKycReviewedAt() != null ? f.getKycReviewedAt().toString() : null,
+                f.getKycRejectionReason()
+        );
     }
 }

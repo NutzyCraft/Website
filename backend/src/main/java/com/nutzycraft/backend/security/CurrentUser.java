@@ -53,6 +53,17 @@ public final class CurrentUser {
     }
 
     /**
+     * @return the email claim of the authenticated Clerk session token, or null if anonymous.
+     */
+    public static String optionalEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+            return emailFromJwt(jwt);
+        }
+        return null;
+    }
+
+    /**
      * @return true if the current authenticated user holds ROLE_ADMIN.
      */
     public static boolean isAdmin() {

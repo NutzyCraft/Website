@@ -1,8 +1,10 @@
 package com.nutzycraft.backend.controller;
 
+import com.nutzycraft.backend.entity.Freelancer;
 import com.nutzycraft.backend.entity.Job;
 import com.nutzycraft.backend.entity.Proposal;
 import com.nutzycraft.backend.entity.User;
+import com.nutzycraft.backend.repository.FreelancerRepository;
 import com.nutzycraft.backend.repository.JobRepository;
 import com.nutzycraft.backend.repository.ProposalRepository;
 import com.nutzycraft.backend.repository.UserRepository;
@@ -31,6 +33,9 @@ public class ProposalController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private FreelancerRepository freelancerRepository;
 
     @Autowired
     private EmailNotificationService emailNotificationService;
@@ -83,6 +88,14 @@ public class ProposalController {
         if (freelancer.getRole() != User.Role.FREELANCER) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.FORBIDDEN, "Only freelancers can submit proposals");
+        }
+
+        // Block unverified freelancers from applying to jobs or submitting proposals
+        Freelancer freelancerProfile = freelancerRepository.findByUser_Email(freelancer.getEmail()).orElse(null);
+        if (freelancerProfile == null || !freelancerProfile.isKycApproved()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Your identity must be approved by an admin before you can apply for jobs or submit proposals.");
         }
 
         // request.getJobId() is checked for null above

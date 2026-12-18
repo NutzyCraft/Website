@@ -2,27 +2,50 @@ package com.nutzycraft.backend.controller;
 
 import com.nutzycraft.backend.dto.FreelancerDTO;
 import com.nutzycraft.backend.entity.Freelancer;
+import com.nutzycraft.backend.entity.Notification;
 import com.nutzycraft.backend.entity.User;
 import com.nutzycraft.backend.repository.FreelancerRepository;
+import com.nutzycraft.backend.repository.NotificationRepository;
+import com.nutzycraft.backend.repository.UserRepository;
 import com.nutzycraft.backend.security.CurrentUser;
+import com.nutzycraft.backend.service.FileUploadService;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/freelancers")
+@Slf4j
 public class FreelancerController {
+
+    private static final int MAX_KYC_FIELD_LENGTH = 100;
 
     @Autowired
     private FreelancerRepository freelancerRepository;
 
-    // List all or search (public-safe DTO without bank details or email)
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private NotificationRepository notificationRepository;
+
+    @Autowired
+    private FileUploadService fileUploadService;
+
+    @Value("${app.admin.email}")
+    private String adminEmail;
+
+    // List all or search (ONLY admin-approved KYC freelancers are publicly listed)
     @GetMapping
     public List<FreelancerDTO> getFreelancers(@RequestParam(required = false) String query) {
         List<Freelancer> results;
@@ -36,15 +59,17 @@ public class FreelancerController {
             results = freelancerRepository.findAll();
         }
         return results.stream()
+                .filter(Freelancer::isKycApproved)
                 .map(f -> FreelancerDTO.fromEntity(f, false))
                 .collect(Collectors.toList());
     }
 
-    // Get specific public profile (email only exposed to ADMIN)
+    // Get specific profile (only public once KYC is APPROVED; owner and ADMIN can always view)
     @GetMapping("/{id}")
     public FreelancerDTO getFreelancer(@PathVariable Long id) {
         Freelancer freelancer = freelancerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Freelancer not found"));
+        ensureVisibleProfile(freelancer);
         return FreelancerDTO.fromEntity(freelancer, CurrentUser.isAdmin());
     }
 
@@ -53,7 +78,26 @@ public class FreelancerController {
         Freelancer freelancer = freelancerRepository.findByUser_Id(userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Freelancer profile not found for user id: " + userId));
+        ensureVisibleProfile(freelancer);
         return FreelancerDTO.fromEntity(freelancer, CurrentUser.isAdmin());
+    }
+
+    private void ensureVisibleProfile(Freelancer freelancer) {
+        if (freelancer.isKycApproved() || isOwnerOrAdmin(freelancer)) {
+            return;
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Freelancer profile is not publicly available");
+    }
+
+    private boolean isOwnerOrAdmin(Freelancer freelancer) {
+        if (CurrentUser.isAdmin()) {
+            return true;
+        }
+        String email = CurrentUser.optionalEmail();
+        return email != null
+                && freelancer.getUser() != null
+                && freelancer.getUser().getEmail() != null
+                && freelancer.getUser().getEmail().equalsIgnoreCase(email);
     }
 
     @GetMapping("/me")
@@ -61,6 +105,83 @@ public class FreelancerController {
         Freelancer freelancer = freelancerRepository.findByUser_Email(CurrentUser.email())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Freelancer not found"));
         return FreelancerMyProfileDTO.fromEntity(freelancer);
+    }
+
+    @PostMapping("/me/kyc")
+    public FreelancerMyProfileDTO submitKyc(@RequestBody KycSubmitRequest request) {
+        Freelancer existing = freelancerRepository.findByUser_Email(CurrentUser.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Freelancer not found"));
+
+        if (existing.isKycApproved()) {
+            throw new IllegalArgumentException("Your identity is already verified.");
+        }
+        if (request == null) {
+            throw new IllegalArgumentException("KYC submission details are required.");
+        }
+
+        String docType = request.getDocumentType() != null ? request.getDocumentType().trim() : "";
+        String docNumber = request.getDocumentNumber() != null ? request.getDocumentNumber().trim() : "";
+        String docKey = request.getDocumentKey() != null ? request.getDocumentKey().trim() : "";
+
+        if (docType.isEmpty() || docType.length() > MAX_KYC_FIELD_LENGTH) {
+            throw new IllegalArgumentException("Please select a valid document type.");
+        }
+        if (docNumber.isEmpty() || docNumber.length() > MAX_KYC_FIELD_LENGTH) {
+            throw new IllegalArgumentException("Please enter a valid document number.");
+        }
+        if (docKey.isEmpty()
+                || !docKey.startsWith("kyc/")
+                || docKey.contains("..")
+                || docKey.contains("\\")
+                || docKey.length() > 512) {
+            throw new IllegalArgumentException("Invalid document upload reference.");
+        }
+
+        String previousKey = existing.getKycDocumentKey();
+
+        existing.setKycStatus(Freelancer.KYC_PENDING);
+        existing.setKycDocumentType(docType);
+        existing.setKycDocumentNumber(docNumber);
+        existing.setKycDocumentKey(docKey);
+        existing.setKycSubmittedAt(LocalDateTime.now());
+        existing.setKycReviewedAt(null);
+        existing.setKycRejectionReason(null);
+
+        Freelancer saved = freelancerRepository.save(existing);
+
+        if (previousKey != null && !previousKey.isBlank() && !Objects.equals(previousKey, docKey)) {
+            try {
+                fileUploadService.deletePrivateFile(previousKey);
+            } catch (Exception e) {
+                log.warn("Failed to delete replaced KYC document {}: {}", previousKey, e.getMessage());
+            }
+        }
+
+        // Notify admin of new KYC submission
+        if (adminEmail != null && !adminEmail.isBlank()) {
+            userRepository.findByEmail(adminEmail.trim()).ifPresent(adminUser -> {
+                String freelancerName = (saved.getUser() != null && saved.getUser().getFullName() != null)
+                        ? saved.getUser().getFullName()
+                        : "A freelancer";
+                Notification notification = new Notification();
+                notification.setRecipient(adminUser);
+                notification.setTitle("New KYC Verification Submitted");
+                notification.setMessage(freelancerName + " submitted " + docType + " for identity verification.");
+                notification.setType("INFO");
+                notification.setLink("/admin/kyc");
+                notificationRepository.save(notification);
+            });
+        }
+
+        return FreelancerMyProfileDTO.fromEntity(saved);
+    }
+
+    @PutMapping("/me/kyc/dismiss-banner")
+    public FreelancerMyProfileDTO dismissKycBanner() {
+        Freelancer existing = freelancerRepository.findByUser_Email(CurrentUser.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Freelancer not found"));
+        existing.setKycBannerDismissed(true);
+        return FreelancerMyProfileDTO.fromEntity(freelancerRepository.save(existing));
     }
 
     @PutMapping("/me")
@@ -115,6 +236,13 @@ public class FreelancerController {
     }
 
     @Data
+    public static class KycSubmitRequest {
+        private String documentType;
+        private String documentNumber;
+        private String documentKey;
+    }
+
+    @Data
     public static class FreelancerUpdateRequest {
         private String title;
         private String bio;
@@ -152,6 +280,14 @@ public class FreelancerController {
         private String bankBranchCode;
         private String bankAccountName;
         private String bankAccountNumber;
+        private String kycStatus;
+        private boolean kycVerified;
+        private String kycDocumentType;
+        private String kycDocumentNumber;
+        private LocalDateTime kycSubmittedAt;
+        private LocalDateTime kycReviewedAt;
+        private String kycRejectionReason;
+        private boolean kycBannerDismissed;
         private com.nutzycraft.backend.dto.UserSummaryDTO user;
 
         public static FreelancerMyProfileDTO fromEntity(Freelancer f) {
@@ -170,6 +306,14 @@ public class FreelancerController {
             dto.setBankBranchCode(f.getBankBranchCode());
             dto.setBankAccountName(f.getBankAccountName());
             dto.setBankAccountNumber(f.getBankAccountNumber());
+            dto.setKycStatus(f.getEffectiveKycStatus());
+            dto.setKycVerified(f.isKycApproved());
+            dto.setKycDocumentType(f.getKycDocumentType());
+            dto.setKycDocumentNumber(f.getKycDocumentNumber());
+            dto.setKycSubmittedAt(f.getKycSubmittedAt());
+            dto.setKycReviewedAt(f.getKycReviewedAt());
+            dto.setKycRejectionReason(f.getKycRejectionReason());
+            dto.setKycBannerDismissed(f.isKycBannerDismissed());
             if (f.getUser() != null) {
                 com.nutzycraft.backend.dto.UserSummaryDTO u = new com.nutzycraft.backend.dto.UserSummaryDTO();
                 u.setId(f.getUser().getId());

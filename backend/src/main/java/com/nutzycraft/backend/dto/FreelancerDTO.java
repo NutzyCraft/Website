@@ -17,6 +17,7 @@ public class FreelancerDTO {
     private String languages;
     private String workStyle;
     private Double rating;
+    private boolean kycVerified;
     private UserSummaryDTO user;
 
     public static FreelancerDTO fromEntity(Freelancer freelancer, boolean includeEmail) {
@@ -31,6 +32,7 @@ public class FreelancerDTO {
         dto.setLanguages(freelancer.getLanguages());
         dto.setWorkStyle(freelancer.getWorkStyle());
         dto.setRating(freelancer.getRating());
+        dto.setKycVerified(freelancer.isKycApproved());
 
         User u = freelancer.getUser();
         if (u != null) {

@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { KycStatusBanner, normalizeKycStatus } from '@/components/freelancer/KycStatusBanner';
 import { useAuth } from '@/context/AuthContext';
 import { useNotify } from '@/context/NotifyContext';
 import { apiFetch, apiUploadFile, avatarFallback, safeExternalUrl } from '@/lib/api';
@@ -143,6 +144,7 @@ export function FreelancerSettingsPage() {
   };
 
   const displayName = fullName || backendUser?.fullName || 'Freelancer';
+  const kycStatus = normalizeKycStatus(profile?.kycStatus);
 
   return (
     <DashboardLayout
@@ -152,9 +154,24 @@ export function FreelancerSettingsPage() {
       actions={
         <Link
           to="/freelancer/verify-identity"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold ${
+            kycStatus === 'APPROVED'
+              ? 'bg-emerald-600 hover:bg-emerald-700'
+              : kycStatus === 'PENDING'
+                ? 'bg-amber-600 hover:bg-amber-700'
+                : kycStatus === 'REJECTED'
+                  ? 'bg-red-600 hover:bg-red-700'
+                  : 'bg-brown hover:bg-brown-dark'
+          }`}
         >
-          <ShieldCheck className="w-4 h-4" /> Verify Identity (KYC)
+          <ShieldCheck className="w-4 h-4" />
+          {kycStatus === 'APPROVED'
+            ? 'Identity Verified'
+            : kycStatus === 'PENDING'
+              ? 'KYC Under Review'
+              : kycStatus === 'REJECTED'
+                ? 'Resubmit KYC'
+                : 'Verify Identity (KYC)'}
         </Link>
       }
     >
@@ -170,36 +187,47 @@ export function FreelancerSettingsPage() {
           }}
           className="space-y-6 max-w-4xl"
         >
+          <KycStatusBanner
+            status={profile?.kycStatus}
+            rejectionReason={profile?.kycRejectionReason}
+            dismissed={profile?.kycBannerDismissed}
+          />
+
           {/* Banner & Avatar */}
           <div className="glass-panel overflow-hidden">
             <div className="relative h-44 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
               {bannerImage && safeExternalUrl(bannerImage) && (
                 <img src={safeExternalUrl(bannerImage)} alt="Cover Banner" className="w-full h-full object-cover" />
               )}
-              <div className="absolute bottom-3 right-3 z-10 flex gap-2">
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-brown shadow hover:bg-white">
-                  {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
-                  Upload Banner
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = '';
-                      if (f) handleUpload(f, 'banner');
-                    }}
-                  />
-                </label>
-                {bannerImage && (
-                  <button
-                    type="button"
-                    onClick={() => setBannerImage('')}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-red-600 shadow hover:bg-white"
-                  >
-                    Remove
-                  </button>
-                )}
+              <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-1.5">
+                <div className="flex gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-brown shadow hover:bg-white">
+                    {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+                    Upload Banner
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) handleUpload(f, 'banner');
+                      }}
+                    />
+                  </label>
+                  {bannerImage && (
+                    <button
+                      type="button"
+                      onClick={() => setBannerImage('')}
+                      className="px-2.5 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-red-600 shadow hover:bg-white"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <span className="px-2.5 py-0.5 rounded-lg bg-white/85 backdrop-blur-sm text-[11px] font-medium text-brown/80 shadow-sm">
+                  Recommended: 1500 × 300 px (5:1)
+                </span>
               </div>
             </div>
 

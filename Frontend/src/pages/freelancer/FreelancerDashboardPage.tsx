@@ -6,12 +6,15 @@ import {
   Compass,
   FolderKanban,
   Loader2,
+  Lock,
   MessageSquare,
+  ShieldCheck,
   Star,
   Wallet,
   ArrowRight,
 } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { KycStatusBanner, normalizeKycStatus } from '@/components/freelancer/KycStatusBanner';
 import { useAuth } from '@/context/AuthContext';
 import { apiFetch, avatarFallback, formatCurrencyLkr } from '@/lib/api';
 import type { FreelancerStatsDTO } from '@/types/api';
@@ -24,18 +27,30 @@ export function FreelancerDashboardPage() {
     queryFn: () => apiFetch<FreelancerStatsDTO>('/api/dashboard/freelancer'),
   });
 
+  const kycStatus = normalizeKycStatus(data?.kycStatus);
+  const isKycVerified = Boolean(data?.kycVerified || kycStatus === 'APPROVED');
+
   return (
     <DashboardLayout
       role="FREELANCER"
       title={`Welcome back, ${backendUser?.fullName?.split(' ')[0] || 'Freelancer'}!`}
       subtitle="Track your active contracts, earnings, and newly posted opportunities"
       actions={
-        <Link
-          to="/freelancer/find-jobs"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark shadow-sm"
-        >
-          <Compass className="w-4 h-4" /> Browse Jobs
-        </Link>
+        isLoading || isKycVerified ? (
+          <Link
+            to="/freelancer/find-jobs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark shadow-sm"
+          >
+            <Compass className="w-4 h-4" /> Browse Jobs
+          </Link>
+        ) : (
+          <Link
+            to="/freelancer/verify-identity"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow-sm"
+          >
+            <ShieldCheck className="w-4 h-4" /> {kycStatus === 'PENDING' ? 'KYC Under Review' : 'Verify Identity'}
+          </Link>
+        )
       }
     >
       {isLoading ? (
@@ -48,6 +63,13 @@ export function FreelancerDashboardPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Identity Verification Status */}
+          <KycStatusBanner
+            status={data?.kycStatus}
+            rejectionReason={data?.kycRejectionReason}
+            dismissed={data?.kycBannerDismissed}
+          />
+
           {/* Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div className="glass-card p-5 flex items-center gap-4">
@@ -178,12 +200,32 @@ export function FreelancerDashboardPage() {
           {/* Recommended Jobs */}
           <div className="glass-panel p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-extrabold text-brown-dark">Recommended Open Jobs</h2>
-              <Link to="/freelancer/find-jobs" className="text-xs font-bold text-caramel hover:underline">
-                See All Jobs
-              </Link>
+              <h2 className="text-lg font-extrabold text-brown-dark flex items-center gap-2">
+                {!isKycVerified && <Lock className="w-4 h-4 text-brown/50" />}
+                Recommended Open Jobs
+              </h2>
+              {isKycVerified && (
+                <Link to="/freelancer/find-jobs" className="text-xs font-bold text-caramel hover:underline">
+                  See All Jobs
+                </Link>
+              )}
             </div>
-            {!data?.recommendedJobs?.length ? (
+            {!isKycVerified ? (
+              <div className="rounded-xl border border-dashed border-brown/20 bg-white/60 p-8 text-center space-y-2">
+                <Lock className="w-7 h-7 text-caramel mx-auto" />
+                <p className="text-sm font-extrabold text-brown-dark">Job applications are locked until verified</p>
+                <p className="text-xs text-brown/65 max-w-md mx-auto">
+                  Complete your identity verification (KYC) and wait for admin approval to browse jobs, submit proposals, and make your profile public.
+                </p>
+                <Link
+                  to="/freelancer/verify-identity"
+                  className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {kycStatus === 'PENDING' ? 'View KYC Status' : 'Verify Identity'}
+                </Link>
+              </div>
+            ) : !data?.recommendedJobs?.length ? (
               <p className="text-sm text-brown/60 py-6 text-center">No open jobs available right now.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
