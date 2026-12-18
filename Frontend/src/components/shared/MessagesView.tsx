@@ -116,6 +116,10 @@ export function MessagesView() {
             });
             queryClient.invalidateQueries({ queryKey: ['conversations'] });
 
+            if (msg.sender.email !== email) {
+              queryClient.invalidateQueries({ queryKey: ['notifications'] });
+            }
+
             if (selectedIdRef.current === otherId && msg.sender.email !== email) {
               apiFetch<void>(`/api/messages/${otherId}/read`, { method: 'POST' }).catch(() => {});
             }
