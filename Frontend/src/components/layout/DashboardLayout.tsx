@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch, avatarFallback } from '../../lib/api';
-import type { FreelancerMyProfileDTO, UserProfileDTO, UserRole } from '../../types/api';
+import type { FreelancerMyProfileDTO, NotificationDTO, UserProfileDTO, UserRole } from '../../types/api';
 
 interface NavItem {
   label: string;
@@ -84,9 +84,24 @@ export function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('nutzycraft_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const location = useLocation();
   const { backendUser, clerkEmail } = useAuth();
   const email = backendUser?.email || clerkEmail || '';
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nutzycraft_sidebar_collapsed', String(desktopCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [desktopCollapsed]);
 
   const { data: profile } = useQuery({
     queryKey: ['user-profile', email],
@@ -101,6 +116,16 @@ export function DashboardLayout({
     enabled: role === 'FREELANCER' && Boolean(email),
     staleTime: 60_000,
   });
+
+  const { data: notifications = [] } = useQuery<NotificationDTO[]>({
+    queryKey: ['notifications'],
+    queryFn: () => apiFetch<NotificationDTO[]>('/api/notifications'),
+    enabled: (role === 'CLIENT' || role === 'FREELANCER') && Boolean(email),
+    refetchInterval: 15_000,
+    staleTime: 10_000,
+  });
+
+  const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
   const isFreelancerLocked =
     role === 'FREELANCER' &&
@@ -119,35 +144,56 @@ export function DashboardLayout({
           : 'Client';
   const avatarSrc = profile?.profileImage || avatarFallback(displayName);
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col px-4 py-6">
-      <div className="mb-8 flex items-center justify-between px-2">
-        <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-text-main">
-          <img src="/logo.jpg" alt="Logo" className="h-11 w-11 rounded-full object-cover" />
-          <span>NutzyCraft</span>
-        </Link>
+  const renderSidebarContent = (collapsed: boolean) => (
+    <div className={`flex h-full flex-col py-6 ${collapsed ? 'px-2.5' : 'px-4'}`}>
+      <div className={`mb-8 flex items-center ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
+        {!collapsed && (
+          <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-text-main">
+            <img src="/logo.jpg" alt="Logo" className="h-11 w-11 rounded-full object-cover shrink-0" />
+            <span className="truncate">NutzyCraft</span>
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={() => setDesktopCollapsed((prev) => !prev)}
+          className="hidden cursor-pointer rounded-xl p-2 text-text-main hover:bg-stone-100 lg:inline-flex"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          <Menu className="h-5 w-5" />
+        </button>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
           className="rounded-lg p-1.5 text-text-muted hover:bg-stone-100 lg:hidden"
+          aria-label="Close navigation"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <ul className="flex flex-1 flex-col gap-1.5 overflow-y-auto">
+      <ul className="no-scrollbar flex flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = location.pathname === item.to || location.pathname.startsWith(item.to + '/');
           const locked =
             isFreelancerLocked &&
             (item.to === '/freelancer/find-jobs' || item.to === '/freelancer/proposals');
+          const showNotifBadge =
+            unreadNotificationsCount > 0 &&
+            (item.to === '/client/notifications' || item.to === '/freelancer/notifications');
+          const badgeLabel = unreadNotificationsCount > 99 ? '99+' : String(unreadNotificationsCount);
           return (
             <li key={item.to}>
               <Link
                 to={item.to}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3.5 rounded-2xl px-4 py-3.5 font-heading text-base font-bold transition ${
+                title={collapsed ? (showNotifBadge ? `${item.label} (${badgeLabel})` : item.label) : undefined}
+                aria-label={item.label}
+                className={`relative flex items-center rounded-2xl font-heading text-base font-bold transition ${
+                  collapsed ? 'mx-auto h-12 w-12 justify-center p-0' : 'gap-3.5 px-4 py-3.5'
+                } ${
                   active
                     ? role === 'ADMIN'
                       ? 'bg-admin text-white shadow-md'
@@ -156,27 +202,63 @@ export function DashboardLayout({
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                {locked && <Lock className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white/80' : 'text-amber-600'}`} />}
+                {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                {showNotifBadge &&
+                  (collapsed ? (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white shadow-sm ring-2 ring-white">
+                      {badgeLabel}
+                    </span>
+                  ) : (
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-extrabold leading-none text-white shadow-sm">
+                      {badgeLabel}
+                    </span>
+                  ))}
+                {locked &&
+                  (collapsed ? (
+                    <Lock
+                      className={`absolute right-1.5 top-1.5 h-3 w-3 ${active ? 'text-white/85' : 'text-amber-600'}`}
+                    />
+                  ) : (
+                    <Lock className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white/80' : 'text-amber-600'}`} />
+                  ))}
               </Link>
             </li>
           );
         })}
       </ul>
 
-      <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#F9F7F5] p-3.5">
+      <div
+        className={`mt-6 flex items-center rounded-2xl bg-[#F9F7F5] ${
+          collapsed ? 'flex-col gap-2 p-2.5' : 'gap-3 p-3.5'
+        }`}
+      >
         {role === 'ADMIN' && !profile?.profileImage ? (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin font-bold text-white">
+          <div
+            title={collapsed ? `${displayName} (${displaySubtitle})` : undefined}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin font-bold text-white"
+          >
             A
           </div>
         ) : (
-          <img src={avatarSrc} alt={displayName} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+          <img
+            src={avatarSrc}
+            alt={displayName}
+            title={collapsed ? `${displayName} (${displaySubtitle})` : undefined}
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
+          />
         )}
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-bold text-text-main">{displayName}</div>
-          <div className="truncate text-xs text-text-muted">{displaySubtitle}</div>
-        </div>
-        <Link to="/logout" title="Log Out" className="rounded-lg p-1.5 text-text-muted hover:bg-white hover:text-red-500">
+        {!collapsed && (
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-bold text-text-main">{displayName}</div>
+            <div className="truncate text-xs text-text-muted">{displaySubtitle}</div>
+          </div>
+        )}
+        <Link
+          to="/logout"
+          title="Log Out"
+          aria-label="Log Out"
+          className="rounded-lg p-1.5 text-text-muted hover:bg-white hover:text-red-500"
+        >
           <LogOut className="h-4 w-4" />
         </Link>
       </div>
@@ -186,27 +268,35 @@ export function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-bg-dashboard">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-stone-200/70 bg-white shadow-xs lg:block">
-        {sidebarContent}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-stone-200/70 bg-white shadow-xs transition-[width] duration-300 ease-in-out lg:block ${
+          desktopCollapsed ? 'w-20' : 'w-72'
+        }`}
+      >
+        {renderSidebarContent(desktopCollapsed)}
       </aside>
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-black/30" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-72 bg-white shadow-xl">{sidebarContent}</aside>
+          <aside className="relative z-10 w-72 bg-white shadow-xl">{renderSidebarContent(false)}</aside>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-72 min-w-0">
+      <main
+        className={`flex-1 min-w-0 transition-[margin] duration-300 ease-in-out ${
+          desktopCollapsed ? 'lg:ml-20' : 'lg:ml-72'
+        }`}
+      >
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-8">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="rounded-xl border border-stone-200 bg-white p-2.5 text-text-main shadow-xs lg:hidden"
+                className="cursor-pointer rounded-xl border border-stone-200 bg-white p-2.5 text-text-main shadow-xs hover:bg-stone-50 lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-5 w-5" />
