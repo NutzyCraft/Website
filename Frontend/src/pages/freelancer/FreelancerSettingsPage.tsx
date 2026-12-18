@@ -176,7 +176,7 @@ export function FreelancerSettingsPage() {
               {bannerImage && safeExternalUrl(bannerImage) && (
                 <img src={safeExternalUrl(bannerImage)} alt="Cover Banner" className="w-full h-full object-cover" />
               )}
-              <div className="absolute bottom-3 right-3 flex gap-2">
+              <div className="absolute bottom-3 right-3 z-10 flex gap-2">
                 <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-brown shadow hover:bg-white">
                   {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
                   Upload Banner
@@ -186,6 +186,7 @@ export function FreelancerSettingsPage() {
                     className="hidden"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
+                      e.target.value = '';
                       if (f) handleUpload(f, 'banner');
                     }}
                   />
@@ -218,6 +219,7 @@ export function FreelancerSettingsPage() {
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
+                        e.target.value = '';
                         if (f) handleUpload(f, 'avatar');
                       }}
                     />
