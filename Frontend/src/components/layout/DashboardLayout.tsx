@@ -149,10 +149,10 @@ export function DashboardLayout({
     <div className={`flex h-full flex-col py-6 ${collapsed ? 'px-2.5' : 'px-4'}`}>
       <div className={`mb-8 flex items-center ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
         {!collapsed && (
-          <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-fg">
+          <div className="flex items-center gap-3 font-heading text-2xl font-extrabold text-fg">
             <img src="/logo.jpg" alt="Logo" className="h-11 w-11 rounded-full object-cover shrink-0" />
             <span className="truncate">NutzyCraft</span>
-          </Link>
+          </div>
         )}
         <button
           type="button"
