@@ -81,12 +81,12 @@ export function SupportView({ role }: { role: 'CLIENT' | 'FREELANCER' }) {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left font-bold text-text-main"
+                  className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left font-bold text-fg"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown className={`h-4 w-4 transition ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {isOpen && <div className="border-t border-stone-100 px-5 py-3.5 text-sm text-text-muted">{faq.a}</div>}
+                {isOpen && <div className="border-t border-line-subtle px-5 py-3.5 text-sm text-fg-muted">{faq.a}</div>}
               </div>
             );
           })}
@@ -94,12 +94,12 @@ export function SupportView({ role }: { role: 'CLIENT' | 'FREELANCER' }) {
       </div>
 
       <div className="space-y-6">
-        <div className="rounded-3xl bg-primary p-6 text-white shadow-md">
-          <h3 className="font-heading text-lg font-extrabold text-white">Need Urgent Help?</h3>
-          <p className="mt-1 mb-4 text-sm text-white/90">Our support team is available to assist you.</p>
+        <div className="rounded-3xl bg-brand p-6 text-on-brand shadow-md">
+          <h3 className="font-heading text-lg font-extrabold text-on-brand">Need Urgent Help?</h3>
+          <p className="mt-1 mb-4 text-sm text-on-brand/90">Our support team is available to assist you.</p>
           <a
             href="mailto:info@nutzycraft.com"
-            className="block w-full rounded-full bg-white py-2.5 text-center font-heading text-sm font-bold text-text-main hover:bg-stone-50"
+            className="block w-full rounded-full bg-surface py-2.5 text-center font-heading text-sm font-bold text-fg hover:bg-surface-sunken"
           >
             Email Support
           </a>
@@ -115,7 +115,7 @@ export function SupportView({ role }: { role: 'CLIENT' | 'FREELANCER' }) {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Payment or Account Issue"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+              className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </div>
           <div>
@@ -126,13 +126,13 @@ export function SupportView({ role }: { role: 'CLIENT' | 'FREELANCER' }) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Describe your issue..."
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+              className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
             />
           </div>
           <button
             type="submit"
             disabled={submitMutation.isPending}
-            className="w-full cursor-pointer rounded-full bg-primary py-3 font-heading text-sm font-bold text-white transition hover:bg-primary-dark disabled:opacity-50"
+            className="w-full cursor-pointer rounded-full bg-brand py-3 font-heading text-sm font-bold text-on-brand transition hover:bg-brand-strong disabled:opacity-50"
           >
             {submitMutation.isPending ? 'Sending...' : 'Send Message'}
           </button>

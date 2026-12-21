@@ -176,13 +176,13 @@ export function MessagesView() {
   return (
     <div className="glass-card grid h-[calc(100vh-190px)] min-h-[500px] grid-cols-1 overflow-hidden md:grid-cols-[320px_1fr]">
       {/* Conversations List */}
-      <div className="flex flex-col border-b border-stone-200/70 bg-white/70 md:border-r md:border-b-0">
-        <div className="border-b border-stone-100 px-5 py-4">
+      <div className="flex flex-col border-b border-line/70 bg-surface/70 md:border-r md:border-b-0">
+        <div className="border-b border-line-subtle px-5 py-4">
           <h2 className="font-heading text-lg font-extrabold">Conversations</h2>
         </div>
         <div className="flex-1 overflow-y-auto">
           {conversations.length === 0 ? (
-            <div className="p-6 text-center text-sm text-text-muted">No messages yet.</div>
+            <div className="p-6 text-center text-sm text-fg-muted">No messages yet.</div>
           ) : (
             conversations.map((c) => {
               const active = selectedUserId === c.userId;
@@ -194,17 +194,17 @@ export function MessagesView() {
                     setSelectedUserId(c.userId);
                     setSelectedUserName(c.name);
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-3.5 border-b border-stone-100 px-5 py-3.5 text-left transition ${
-                    active ? 'bg-sky-50' : 'hover:bg-stone-50'
+                  className={`flex w-full cursor-pointer items-center gap-3.5 border-b border-line-subtle px-5 py-3.5 text-left transition ${
+                    active ? 'bg-info-50' : 'hover:bg-surface-sunken'
                   }`}
                 >
                   <AvatarImg userId={c.userId} name={c.name} className="h-10 w-10 shrink-0 rounded-full object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="mb-0.5 flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-bold text-text-main">{c.name}</span>
-                      <span className="shrink-0 text-xs text-stone-400">{formatMsgTime(c.lastMessageTime)}</span>
+                      <span className="truncate text-sm font-bold text-fg">{c.name}</span>
+                      <span className="shrink-0 text-xs text-fg-subtle">{formatMsgTime(c.lastMessageTime)}</span>
                     </div>
-                    <p className="truncate text-xs text-text-muted">{c.lastMessage}</p>
+                    <p className="truncate text-xs text-fg-muted">{c.lastMessage}</p>
                   </div>
                 </button>
               );
@@ -214,18 +214,18 @@ export function MessagesView() {
       </div>
 
       {/* Chat Pane */}
-      <div className="flex min-h-0 flex-col bg-[#fffdfb]">
+      <div className="flex min-h-0 flex-col bg-surface-raised">
         {selectedUserId ? (
           <>
-            <div className="flex items-center gap-3.5 border-b border-stone-100 bg-white px-6 py-4">
+            <div className="flex items-center gap-3.5 border-b border-line-subtle bg-surface px-6 py-4">
               <AvatarImg
                 userId={selectedUserId}
                 name={selectedUserName}
                 className="h-10 w-10 rounded-full object-cover"
               />
               <div>
-                <div className="font-heading font-bold text-text-main">{selectedUserName}</div>
-                <div className={`text-xs font-semibold ${presence?.online ? 'text-emerald-600' : 'text-stone-400'}`}>
+                <div className="font-heading font-bold text-fg">{selectedUserName}</div>
+                <div className={`text-xs font-semibold ${presence?.online ? 'text-success-600' : 'text-fg-subtle'}`}>
                   {presence?.online ? 'Online' : formatLastSeen(presence?.lastSeenSecondsAgo ?? null)}
                 </div>
               </div>
@@ -246,8 +246,8 @@ export function MessagesView() {
                     <div
                       className={`max-w-[72%] px-4 py-3 text-sm shadow-xs ${
                         isMine
-                          ? 'rounded-2xl rounded-br-xs bg-primary text-white'
-                          : 'rounded-2xl rounded-bl-xs border border-stone-200 bg-white text-text-main'
+                          ? 'rounded-2xl rounded-br-xs bg-brand text-on-brand'
+                          : 'rounded-2xl rounded-bl-xs border border-line bg-surface text-fg'
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{msg.content}</p>
@@ -255,7 +255,7 @@ export function MessagesView() {
                         <span>{formatMsgTime(msg.timestamp)}</span>
                         {isMine &&
                           (msg.read ? (
-                            <CheckCheck className="h-3.5 w-3.5 text-sky-200" />
+                            <CheckCheck className="h-3.5 w-3.5 text-info-200" />
                           ) : (
                             <Check className="h-3.5 w-3.5" />
                           ))}
@@ -267,25 +267,25 @@ export function MessagesView() {
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-stone-100 bg-white p-4">
+            <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-line-subtle bg-surface p-4">
               <input
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Type your message..."
-                className="flex-1 rounded-full border border-stone-200 px-5 py-2.5 text-sm outline-none focus:border-primary"
+                className="flex-1 rounded-full border border-line px-5 py-2.5 text-sm outline-none focus:border-brand"
               />
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-dark disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-on-brand transition hover:bg-brand-strong disabled:opacity-50"
               >
                 <Send className="h-4 w-4" /> Send
               </button>
             </form>
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-text-muted">
+          <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-fg-muted">
             Select a conversation from the left to start messaging.
           </div>
         )}

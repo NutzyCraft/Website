@@ -34,7 +34,7 @@ export function ClientJobProposalsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-200 bg-stone-50/70 text-xs uppercase text-text-muted">
+              <tr className="border-b border-line bg-surface-sunken/70 text-xs uppercase text-fg-muted">
                 <th className="px-5 py-4">Freelancer</th>
                 <th className="px-4 py-4">Bid Amount</th>
                 <th className="px-4 py-4">Delivery</th>
@@ -47,25 +47,25 @@ export function ClientJobProposalsPage() {
             <tbody>
               {!jobId ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-text-muted">
+                  <td colSpan={7} className="py-10 text-center text-fg-muted">
                     No Job ID provided.
                   </td>
                 </tr>
               ) : isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-text-muted">
+                  <td colSpan={7} className="py-10 text-center text-fg-muted">
                     Loading proposals...
                   </td>
                 </tr>
               ) : isError ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-red-500">
+                  <td colSpan={7} className="py-10 text-center text-danger-500">
                     Error: {error instanceof Error ? error.message : 'Failed to load proposals'}
                   </td>
                 </tr>
               ) : proposals.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-text-muted">
+                  <td colSpan={7} className="py-10 text-center text-fg-muted">
                     No proposals received yet.
                   </td>
                 </tr>
@@ -76,7 +76,7 @@ export function ClientJobProposalsPage() {
                     ? p.attachments.split(',').map((s) => s.trim()).filter(Boolean)
                     : [];
                   return (
-                    <tr key={p.id} className="border-b border-stone-100">
+                    <tr key={p.id} className="border-b border-line-subtle">
                       <td className="px-5 py-4">
                         <Link
                           to={`/client/freelancers/view?userId=${p.freelancer.id}`}
@@ -88,22 +88,22 @@ export function ClientJobProposalsPage() {
                             className="h-9 w-9 rounded-full object-cover"
                           />
                           <div>
-                            <div className="font-bold text-primary">{name}</div>
-                            {p.freelancer.email && <div className="text-xs text-stone-400">{p.freelancer.email}</div>}
+                            <div className="font-bold text-brand">{name}</div>
+                            {p.freelancer.email && <div className="text-xs text-fg-subtle">{p.freelancer.email}</div>}
                           </div>
                         </Link>
                       </td>
                       <td className="px-4 py-4 font-bold">Rs {p.bidAmount}</td>
                       <td className="px-4 py-4">{p.deliveryTime}</td>
-                      <td className="max-w-xs px-4 py-4 text-text-muted">
+                      <td className="max-w-xs px-4 py-4 text-fg-muted">
                         {p.coverLetter.length > 100 ? `${p.coverLetter.slice(0, 100)}...` : p.coverLetter}
                       </td>
-                      <td className="px-4 py-4 text-xs text-stone-500">
+                      <td className="px-4 py-4 text-xs text-fg-tertiary">
                         {new Date(p.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-4">
                         {attachments.length === 0 ? (
-                          <span className="text-xs text-stone-400">None</span>
+                          <span className="text-xs text-fg-subtle">None</span>
                         ) : (
                           <div className="space-y-1">
                             {attachments.map((url, idx) => (
@@ -112,7 +112,7 @@ export function ClientJobProposalsPage() {
                                 href={safeExternalUrl(url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                                className="flex items-center gap-1 text-xs font-bold text-brand hover:underline"
                               >
                                 <Paperclip className="h-3.5 w-3.5" /> File {idx + 1}
                               </a>
@@ -124,16 +124,16 @@ export function ClientJobProposalsPage() {
                         <div className="flex items-center gap-2">
                           <Link
                             to={`/client/messages?userId=${p.freelancer.id}&name=${encodeURIComponent(name)}`}
-                            className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white"
+                            className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand"
                           >
                             Contact
                           </Link>
                           {p.status === 'ACCEPTED' ? (
-                            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                            <span className="rounded-full bg-success-100 px-3 py-1 text-xs font-bold text-success-700">
                               Hired
                             </span>
                           ) : p.status === 'DECLINED' ? (
-                            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-500">
+                            <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-bold text-fg-tertiary">
                               Declined
                             </span>
                           ) : (
@@ -144,7 +144,7 @@ export function ClientJobProposalsPage() {
                                   acceptMutation.mutate(p.id);
                                 }
                               }}
-                              className="cursor-pointer rounded-full border border-primary px-3.5 py-1.5 text-xs font-bold text-text-main hover:bg-primary hover:text-white"
+                              className="cursor-pointer rounded-full border border-brand px-3.5 py-1.5 text-xs font-bold text-fg hover:bg-brand hover:text-on-brand"
                             >
                               Hire
                             </button>

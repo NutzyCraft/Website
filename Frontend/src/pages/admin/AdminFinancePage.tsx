@@ -55,67 +55,67 @@ export function AdminFinancePage() {
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-brown/20 bg-white/85 text-xs font-bold text-brown-dark hover:bg-white cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line-warm/20 bg-surface/85 text-xs font-bold text-fg-strong hover:bg-surface cursor-pointer"
         >
           <Download className="w-4 h-4" /> Export CSV Report
         </button>
       }
     >
       {isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading financial telemetry...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading financial telemetry...
         </div>
       ) : (
         <div className="space-y-6">
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="glass-card p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-success-100 text-success-700 flex items-center justify-center shrink-0">
                 <DollarSign className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-brown/60 uppercase">Total Revenue</p>
-                <p className="text-xl font-extrabold text-brown-dark">{formatCurrencyLkr(finance?.totalRevenue)}</p>
-                <p className="text-[11px] text-emerald-700">Inbound via PayHere</p>
+                <p className="text-xs font-bold text-fg/60 uppercase">Total Revenue</p>
+                <p className="text-xl font-extrabold text-fg-strong">{formatCurrencyLkr(finance?.totalRevenue)}</p>
+                <p className="text-[11px] text-success-700">Inbound via PayHere</p>
               </div>
             </div>
 
             <div className="glass-card p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-warning-100 text-warning-700 flex items-center justify-center shrink-0">
                 <Wallet className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-brown/60 uppercase">Pending Payouts</p>
-                <p className="text-xl font-extrabold text-brown-dark">{formatCurrencyLkr(finance?.pendingPayouts)}</p>
-                <p className="text-[11px] text-amber-700">Awaiting manual transfer</p>
+                <p className="text-xs font-bold text-fg/60 uppercase">Pending Payouts</p>
+                <p className="text-xl font-extrabold text-fg-strong">{formatCurrencyLkr(finance?.pendingPayouts)}</p>
+                <p className="text-[11px] text-warning-700">Awaiting manual transfer</p>
               </div>
             </div>
 
             <div className="glass-card p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-tag-orange-100 text-tag-orange-700 flex items-center justify-center shrink-0">
                 <Percent className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-brown/60 uppercase">Net Margin</p>
-                <p className="text-xl font-extrabold text-brown-dark">
+                <p className="text-xs font-bold text-fg/60 uppercase">Net Margin</p>
+                <p className="text-xl font-extrabold text-fg-strong">
                   {formatCurrencyLkr(finance?.commissionEarnings)}
                 </p>
-                <p className="text-[11px] text-brown/60">Agency commission</p>
+                <p className="text-[11px] text-fg/60">Agency commission</p>
               </div>
             </div>
           </div>
 
           {/* Pending Payouts Queue */}
           <div className="glass-panel overflow-hidden">
-            <div className="px-6 py-4 border-b border-brown/10 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-6 py-4 border-b border-line-warm/10 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-extrabold text-brown-dark">Pending Subcontractor Payouts</h3>
-                <p className="text-xs text-brown/60">
+                <h3 className="text-base font-extrabold text-fg-strong">Pending Subcontractor Payouts</h3>
+                <p className="text-xs text-fg/60">
                   Transfer funds via banking portal, then click &ldquo;Mark as Paid&rdquo;.
                 </p>
               </div>
               {queue.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-100 text-warning-800 text-xs font-extrabold">
                   <Clock className="w-3.5 h-3.5" /> {queue.length} Pending
                 </span>
               )}
@@ -123,7 +123,7 @@ export function AdminFinancePage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-cream/60 text-xs font-extrabold text-brown/70 uppercase">
+                <thead className="bg-canvas/60 text-xs font-extrabold text-fg/70 uppercase">
                   <tr>
                     <th className="px-6 py-3">Subcontractor</th>
                     <th className="px-6 py-3">Bank Details</th>
@@ -133,33 +133,33 @@ export function AdminFinancePage() {
                     <th className="px-6 py-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-brown/10">
+                <tbody className="divide-y divide-line-warm/10">
                   {queue.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-6 py-8 text-center text-brown/60">
+                      <td colSpan={6} className="px-6 py-8 text-center text-fg/60">
                         No pending payouts queued.
                       </td>
                     </tr>
                   ) : (
                     queue.map((p) => (
-                      <tr key={p.transactionId} className="hover:bg-white/60">
+                      <tr key={p.transactionId} className="hover:bg-surface/60">
                         <td className="px-6 py-3.5">
-                          <div className="font-extrabold text-brown-dark">{p.freelancerName}</div>
-                          <div className="text-xs text-brown/60">{p.freelancerEmail}</div>
+                          <div className="font-extrabold text-fg-strong">{p.freelancerName}</div>
+                          <div className="text-xs text-fg/60">{p.freelancerEmail}</div>
                         </td>
-                        <td className="px-6 py-3.5 text-xs text-brown/80">
+                        <td className="px-6 py-3.5 text-xs text-fg/80">
                           <div className="font-bold">{p.bankName || 'Not provided'}</div>
                           <div>
                             {p.bankAccountNumber || '—'} ({p.bankBranchCode || '—'})
                           </div>
-                          <div className="text-brown/55">{p.bankAccountName}</div>
+                          <div className="text-fg/55">{p.bankAccountName}</div>
                         </td>
-                        <td className="px-6 py-3.5 font-extrabold text-emerald-700 whitespace-nowrap">
+                        <td className="px-6 py-3.5 font-extrabold text-success-700 whitespace-nowrap">
                           {formatCurrencyLkr(p.amount)}
                         </td>
-                        <td className="px-6 py-3.5 text-xs text-brown/75">{p.milestoneDescription}</td>
+                        <td className="px-6 py-3.5 text-xs text-fg/75">{p.milestoneDescription}</td>
                         <td className="px-6 py-3.5">
-                          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-warning-100 text-warning-800 text-xs font-extrabold">
                             {p.status}
                           </span>
                         </td>
@@ -168,7 +168,7 @@ export function AdminFinancePage() {
                             type="button"
                             disabled={settleMutation.isPending}
                             onClick={() => handleSettle(p)}
-                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Paid
                           </button>
@@ -183,12 +183,12 @@ export function AdminFinancePage() {
 
           {/* All Transactions */}
           <div className="glass-panel overflow-hidden">
-            <div className="px-6 py-4 border-b border-brown/10">
-              <h3 className="text-base font-extrabold text-brown-dark">All Transactions</h3>
+            <div className="px-6 py-4 border-b border-line-warm/10">
+              <h3 className="text-base font-extrabold text-fg-strong">All Transactions</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-cream/60 text-xs font-extrabold text-brown/70 uppercase">
+                <thead className="bg-canvas/60 text-xs font-extrabold text-fg/70 uppercase">
                   <tr>
                     <th className="px-6 py-3">ID</th>
                     <th className="px-6 py-3">Description</th>
@@ -197,28 +197,28 @@ export function AdminFinancePage() {
                     <th className="px-6 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-brown/10">
+                <tbody className="divide-y divide-line-warm/10">
                   {txs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-brown/60">
+                      <td colSpan={5} className="px-6 py-8 text-center text-fg/60">
                         No transactions recorded yet.
                       </td>
                     </tr>
                   ) : (
                     txs.map((t) => (
-                      <tr key={t.id} className="hover:bg-white/60">
-                        <td className="px-6 py-3.5 text-xs font-bold text-brown/65">#{t.id}</td>
-                        <td className="px-6 py-3.5 font-bold text-brown-dark">{t.description}</td>
-                        <td className="px-6 py-3.5 text-xs text-brown/70">
+                      <tr key={t.id} className="hover:bg-surface/60">
+                        <td className="px-6 py-3.5 text-xs font-bold text-fg/65">#{t.id}</td>
+                        <td className="px-6 py-3.5 font-bold text-fg-strong">{t.description}</td>
+                        <td className="px-6 py-3.5 text-xs text-fg/70">
                           {t.date ? new Date(t.date).toLocaleDateString() : '—'}
                         </td>
-                        <td className="px-6 py-3.5 font-extrabold text-brown-dark">{formatCurrencyLkr(t.amount)}</td>
+                        <td className="px-6 py-3.5 font-extrabold text-fg-strong">{formatCurrencyLkr(t.amount)}</td>
                         <td className="px-6 py-3.5">
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
                               t.status === 'SETTLED' || t.status === 'RECEIVED'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-success-100 text-success-800'
+                                : 'bg-warning-100 text-warning-800'
                             }`}
                           >
                             {t.status}

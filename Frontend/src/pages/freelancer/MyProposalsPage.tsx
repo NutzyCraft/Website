@@ -8,9 +8,9 @@ import type { FreelancerMyProfileDTO, Proposal } from '@/types/api';
 
 function badgeStyle(status: string) {
   const s = (status || '').toUpperCase();
-  if (s === 'ACCEPTED') return 'bg-emerald-100 text-emerald-800';
-  if (s === 'DECLINED' || s === 'REJECTED') return 'bg-red-100 text-red-700';
-  return 'bg-amber-100 text-amber-800';
+  if (s === 'ACCEPTED') return 'bg-success-100 text-success-800';
+  if (s === 'DECLINED' || s === 'REJECTED') return 'bg-danger-100 text-danger-700';
+  return 'bg-warning-100 text-warning-800';
 }
 
 export function MyProposalsPage() {
@@ -35,14 +35,14 @@ export function MyProposalsPage() {
         loadingProfile || isKycVerified ? (
           <Link
             to="/freelancer/find-jobs"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover"
           >
             <Compass className="w-4 h-4" /> Browse Jobs
           </Link>
         ) : (
           <Link
             to="/freelancer/verify-identity"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-warning-600 text-on-brand text-sm font-bold hover:bg-warning-solid-hover"
           >
             <ShieldCheck className="w-4 h-4" /> Verify Identity
           </Link>
@@ -50,8 +50,8 @@ export function MyProposalsPage() {
       }
     >
       {loadingProfile || isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading proposals...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading proposals...
         </div>
       ) : !isKycVerified && proposals.length === 0 ? (
         <KycLockedGate
@@ -60,12 +60,12 @@ export function MyProposalsPage() {
           feature="submitting proposals and applying for jobs"
         />
       ) : proposals.length === 0 ? (
-        <div className="glass-panel p-12 text-center space-y-3 text-brown/65">
-          <FileText className="w-10 h-10 text-caramel mx-auto opacity-75" />
+        <div className="glass-panel p-12 text-center space-y-3 text-fg/65">
+          <FileText className="w-10 h-10 text-brand-strong mx-auto opacity-75" />
           <p className="font-bold">You have not submitted any proposals yet.</p>
           <Link
             to="/freelancer/find-jobs"
-            className="inline-block px-5 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark"
+            className="inline-block px-5 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover"
           >
             Find Jobs to Apply
           </Link>
@@ -85,14 +85,14 @@ export function MyProposalsPage() {
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${badgeStyle(p.status)}`}>
                     {p.status || 'PENDING'}
                   </span>
-                  <span className="text-xs text-brown/55">
+                  <span className="text-xs text-fg/55">
                     Submitted {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '—'}
                   </span>
                 </div>
-                <h3 className="text-base font-extrabold text-brown-dark">{p.job?.title || 'Project'}</h3>
-                <p className="text-xs text-brown/65 line-clamp-2">{p.coverLetter}</p>
-                <div className="text-xs font-bold text-brown/80 pt-1">
-                  Your Bid: <span className="text-emerald-700">{formatCurrencyLkr(p.bidAmount)}</span> &bull; Delivery:{' '}
+                <h3 className="text-base font-extrabold text-fg-strong">{p.job?.title || 'Project'}</h3>
+                <p className="text-xs text-fg/65 line-clamp-2">{p.coverLetter}</p>
+                <div className="text-xs font-bold text-fg/80 pt-1">
+                  Your Bid: <span className="text-success-700">{formatCurrencyLkr(p.bidAmount)}</span> &bull; Delivery:{' '}
                   {p.deliveryTime}
                 </div>
               </div>
@@ -101,14 +101,14 @@ export function MyProposalsPage() {
                 {p.status?.toUpperCase() === 'ACCEPTED' && p.job?.id && (
                   <Link
                     to={`/freelancer/track-job?jobId=${p.job.id}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover"
                   >
                     Open Workspace <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
                 <Link
                   to={`/freelancer/proposals/${p.id}`}
-                  className="px-4 py-2 rounded-xl border border-brown/20 bg-white/85 text-xs font-bold text-brown-dark hover:bg-white"
+                  className="px-4 py-2 rounded-xl border border-line-warm/20 bg-surface/85 text-xs font-bold text-fg-strong hover:bg-surface"
                 >
                   View Details
                 </Link>

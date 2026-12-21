@@ -23,15 +23,15 @@ export function RegisterPage() {
         <div className="glass-card p-6 sm:p-8">
           <div className="mb-6 text-center">
             <h1 className="font-heading text-2xl font-extrabold">Create Your Account</h1>
-            <p className="mt-1 text-sm text-text-muted">Join Sri Lanka&apos;s smart freelance ecosystem</p>
+            <p className="mt-1 text-sm text-fg-muted">Join Sri Lanka&apos;s smart freelance ecosystem</p>
           </div>
 
           <div className="mb-6">
-            <label className="mb-2 block text-sm font-bold text-text-main">I want to join as a...</label>
+            <label className="mb-2 block text-sm font-bold text-fg">I want to join as a...</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as 'CLIENT' | 'FREELANCER' | '')}
-              className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold outline-none focus:border-primary"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand"
             >
               <option value="" disabled>
                 Select your role
@@ -42,7 +42,7 @@ export function RegisterPage() {
           </div>
 
           {!role ? (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm font-semibold text-amber-800">
+            <div className="rounded-2xl border border-warning-200 bg-warning-50 p-5 text-center text-sm font-semibold text-warning-800">
               Please select whether you want to hire or work as a freelancer to continue.
             </div>
           ) : (
@@ -62,11 +62,11 @@ export function RegisterPage() {
           <div className="mt-6 space-y-2 text-center text-sm">
             <p>
               Already have an account?{' '}
-              <Link to="/login" className="font-bold text-primary hover:underline">
+              <Link to="/login" className="font-bold text-brand hover:underline">
                 Log In
               </Link>
             </p>
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-primary">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-brand">
               <ArrowLeft className="h-3.5 w-3.5" /> Return to Home Page
             </Link>
           </div>

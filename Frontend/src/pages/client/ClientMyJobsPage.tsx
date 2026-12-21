@@ -19,7 +19,7 @@ export function ClientMyJobsPage() {
       actions={
         <Link
           to="/client/post-job"
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-heading text-sm font-bold text-white"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-heading text-sm font-bold text-on-brand"
         >
           <PlusCircle className="h-4 w-4" /> Post a Job
         </Link>
@@ -29,7 +29,7 @@ export function ClientMyJobsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-200 bg-stone-50/70 text-xs uppercase text-text-muted">
+              <tr className="border-b border-line bg-surface-sunken/70 text-xs uppercase text-fg-muted">
                 <th className="px-5 py-4">Job Title</th>
                 <th className="px-4 py-4">Posted</th>
                 <th className="px-4 py-4">Proposals</th>
@@ -40,32 +40,32 @@ export function ClientMyJobsPage() {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-text-muted">
+                  <td colSpan={5} className="py-10 text-center text-fg-muted">
                     Loading jobs...
                   </td>
                 </tr>
               ) : isError ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-red-500">
+                  <td colSpan={5} className="py-10 text-center text-danger-500">
                     Failed to load jobs.
                   </td>
                 </tr>
               ) : jobs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-text-muted">
+                  <td colSpan={5} className="py-10 text-center text-fg-muted">
                     No jobs posted yet.
                   </td>
                 </tr>
               ) : (
                 jobs.map((job) => (
-                  <tr key={job.id} className="border-b border-stone-100">
+                  <tr key={job.id} className="border-b border-line-subtle">
                     <td className="px-5 py-4 font-bold">{job.title}</td>
-                    <td className="px-4 py-4 text-text-muted">
+                    <td className="px-4 py-4 text-fg-muted">
                       {job.postedAt ? new Date(job.postedAt).toLocaleDateString() : '-'}
                     </td>
                     <td className="px-4 py-4 font-semibold">{job.proposalCount}</td>
                     <td className="px-4 py-4">
-                      <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
+                      <span className="rounded-full bg-info-100 px-3 py-1 text-xs font-bold text-info-800">
                         {job.status || 'OPEN'}
                       </span>
                     </td>
@@ -73,13 +73,13 @@ export function ClientMyJobsPage() {
                       <div className="flex flex-wrap gap-2">
                         <Link
                           to={`/client/jobs/proposals?jobId=${job.id}`}
-                          className="rounded-full border border-stone-300 px-3.5 py-1.5 text-xs font-bold text-text-main hover:border-primary"
+                          className="rounded-full border border-line-strong px-3.5 py-1.5 text-xs font-bold text-fg hover:border-brand"
                         >
                           View Proposals
                         </Link>
                         <Link
                           to={`/client/jobs/track?jobId=${job.id}`}
-                          className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white hover:bg-primary-dark"
+                          className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
                         >
                           Track
                         </Link>

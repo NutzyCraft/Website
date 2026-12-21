@@ -154,14 +154,14 @@ export function FreelancerSettingsPage() {
       actions={
         <Link
           to="/freelancer/verify-identity"
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold ${
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-brand text-xs font-bold ${
             kycStatus === 'APPROVED'
-              ? 'bg-emerald-600 hover:bg-emerald-700'
+              ? 'bg-success-600 hover:bg-success-solid-hover'
               : kycStatus === 'PENDING'
-                ? 'bg-amber-600 hover:bg-amber-700'
+                ? 'bg-warning-600 hover:bg-warning-solid-hover'
                 : kycStatus === 'REJECTED'
-                  ? 'bg-red-600 hover:bg-red-700'
-                  : 'bg-brown hover:bg-brown-dark'
+                  ? 'bg-danger-600 hover:bg-danger-solid-hover'
+                  : 'bg-brand-ink hover:bg-brand-ink-hover'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -176,8 +176,8 @@ export function FreelancerSettingsPage() {
       }
     >
       {isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading settings...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading settings...
         </div>
       ) : (
         <form
@@ -195,13 +195,13 @@ export function FreelancerSettingsPage() {
 
           {/* Banner & Avatar */}
           <div className="glass-panel overflow-hidden">
-            <div className="relative h-44 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
+            <div className="relative h-44 bg-gradient-to-r from-info-100 via-brand-strong/20 to-warning-100">
               {bannerImage && safeExternalUrl(bannerImage) && (
                 <img src={safeExternalUrl(bannerImage)} alt="Cover Banner" className="w-full h-full object-cover" />
               )}
               <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-1.5">
                 <div className="flex gap-2">
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-brown shadow hover:bg-white">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface/90 text-xs font-bold text-fg shadow hover:bg-surface">
                     {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
                     Upload Banner
                     <input
@@ -219,13 +219,13 @@ export function FreelancerSettingsPage() {
                     <button
                       type="button"
                       onClick={() => setBannerImage('')}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/90 text-xs font-bold text-red-600 shadow hover:bg-white"
+                      className="px-2.5 py-1.5 rounded-xl bg-surface/90 text-xs font-bold text-danger-600 shadow hover:bg-surface"
                     >
                       Remove
                     </button>
                   )}
                 </div>
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/85 backdrop-blur-sm text-[11px] font-medium text-brown/80 shadow-sm">
+                <span className="px-2.5 py-0.5 rounded-lg bg-surface/85 backdrop-blur-sm text-[11px] font-medium text-fg/80 shadow-sm">
                   Recommended: 1500 × 300 px (5:1)
                 </span>
               </div>
@@ -237,9 +237,9 @@ export function FreelancerSettingsPage() {
                   <img
                     src={safeExternalUrl(profileImage) || avatarFallback(displayName, 96)}
                     alt={displayName}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-line-glass shadow-md bg-surface"
                   />
-                  <label className="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brown text-white flex items-center justify-center shadow hover:bg-brown-dark">
+                  <label className="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-ink text-on-brand flex items-center justify-center shadow hover:bg-brand-ink-hover">
                     {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
                     <input
                       type="file"
@@ -254,8 +254,8 @@ export function FreelancerSettingsPage() {
                   </label>
                 </div>
                 <div className="pt-8">
-                  <h2 className="text-lg font-extrabold text-brown-dark">{displayName}</h2>
-                  <p className="text-xs text-brown/65">{backendUser?.email}</p>
+                  <h2 className="text-lg font-extrabold text-fg-strong">{displayName}</h2>
+                  <p className="text-xs text-fg/65">{backendUser?.email}</p>
                 </div>
               </div>
 
@@ -263,7 +263,7 @@ export function FreelancerSettingsPage() {
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="text-xs font-bold text-red-600 hover:underline mt-6 cursor-pointer"
+                  className="text-xs font-bold text-danger-600 hover:underline mt-6 cursor-pointer"
                 >
                   Remove Photo
                 </button>
@@ -273,33 +273,33 @@ export function FreelancerSettingsPage() {
 
           {/* Profile Info */}
           <div className="glass-panel p-6 sm:p-8 space-y-5">
-            <h3 className="text-base font-extrabold text-brown-dark border-b border-brown/10 pb-3">
+            <h3 className="text-base font-extrabold text-fg-strong border-b border-line-warm/10 pb-3">
               Professional Profile
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Full Name</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Full Name</label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Professional Title</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Professional Title</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Full-Stack React & Spring Boot Developer"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Hourly Rate (LKR)</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Hourly Rate (LKR)</label>
                 <input
                   type="number"
                   min="0"
@@ -307,49 +307,49 @@ export function FreelancerSettingsPage() {
                   value={hourlyRate}
                   onChange={(e) => setHourlyRate(e.target.value)}
                   placeholder="e.g., 3500"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Skills (comma separated)</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Skills (comma separated)</label>
                 <input
                   type="text"
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
                   placeholder="React, TypeScript, Spring Boot, UI/UX"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Languages</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Languages</label>
                 <input
                   type="text"
                   value={languages}
                   onChange={(e) => setLanguages(e.target.value)}
                   placeholder="English (Fluent), Sinhala (Native)"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Work Style</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Work Style</label>
                 <input
                   type="text"
                   value={workStyle}
                   onChange={(e) => setWorkStyle(e.target.value)}
                   placeholder="Solo & Agile Team"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-brown-dark mb-1.5">Bio / Summary</label>
+              <label className="block text-sm font-bold text-fg-strong mb-1.5">Bio / Summary</label>
               <textarea
                 rows={4}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Highlight your expertise, achievements, and how you work with clients..."
-                className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
               />
             </div>
           </div>
@@ -357,53 +357,53 @@ export function FreelancerSettingsPage() {
           {/* Bank Details */}
           <div className="glass-panel p-6 sm:p-8 space-y-5">
             <div>
-              <h3 className="text-base font-extrabold text-brown-dark flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-caramel" /> Payout Bank Account Details
+              <h3 className="text-base font-extrabold text-fg-strong flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-brand-strong" /> Payout Bank Account Details
               </h3>
-              <p className="text-xs text-brown/65 mt-1">
+              <p className="text-xs text-fg/65 mt-1">
                 Used only by NutzyCraft admins when processing your manual bank transfer payouts.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Bank Name</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Bank Name</label>
                 <input
                   type="text"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
                   placeholder="e.g., Commercial Bank of Ceylon"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Branch Code / SWIFT</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Branch Code / SWIFT</label>
                 <input
                   type="text"
                   value={bankBranchCode}
                   onChange={(e) => setBankBranchCode(e.target.value)}
                   placeholder="e.g., 001 / CCEYLKLX"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Account Holder Name</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Account Holder Name</label>
                 <input
                   type="text"
                   value={bankAccountName}
                   onChange={(e) => setBankAccountName(e.target.value)}
                   placeholder="Full legal name on bank account"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Account Number</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Account Number</label>
                 <input
                   type="text"
                   value={bankAccountNumber}
                   onChange={(e) => setBankAccountNumber(e.target.value)}
                   placeholder="Bank account number"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
             </div>
@@ -412,7 +412,7 @@ export function FreelancerSettingsPage() {
               <button
                 type="submit"
                 disabled={saveMutation.isPending}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark disabled:opacity-60 shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover disabled:opacity-60 shadow-sm cursor-pointer"
               >
                 {saveMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 Save Changes
@@ -421,12 +421,12 @@ export function FreelancerSettingsPage() {
           </div>
 
           {/* Danger Zone */}
-          <div className="glass-panel p-6 border-red-200 bg-red-50/40 flex flex-wrap items-center justify-between gap-4">
+          <div className="glass-panel p-6 border-danger-200 bg-danger-50/40 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-danger-600 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-extrabold text-red-800">Delete Account</h4>
-                <p className="text-xs text-red-700/80">
+                <h4 className="text-sm font-extrabold text-danger-800">Delete Account</h4>
+                <p className="text-xs text-danger-700/80">
                   Permanently remove your freelancer profile, proposals, and files.
                 </p>
               </div>
@@ -434,7 +434,7 @@ export function FreelancerSettingsPage() {
             <button
               type="button"
               onClick={handleDeleteAccount}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger-600 text-on-brand text-xs font-bold hover:bg-danger-solid-hover cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" /> Delete Account
             </button>

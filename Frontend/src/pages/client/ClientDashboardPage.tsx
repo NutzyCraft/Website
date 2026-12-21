@@ -16,10 +16,10 @@ export function ClientDashboardPage() {
   });
 
   const stats = [
-    { label: 'Active Jobs', value: data?.activeJobs ?? 0, icon: Briefcase, color: 'bg-sky-100 text-sky-700' },
-    { label: 'Total Hires', value: data?.totalHires ?? 0, icon: Users, color: 'bg-emerald-100 text-emerald-700' },
-    { label: 'Total Spent', value: `Rs ${data?.totalSpent ?? 0}`, icon: Wallet, color: 'bg-amber-100 text-amber-800' },
-    { label: 'Total Jobs', value: data?.jobViews ?? 0, icon: Eye, color: 'bg-purple-100 text-purple-700' },
+    { label: 'Active Jobs', value: data?.activeJobs ?? 0, icon: Briefcase, color: 'bg-info-100 text-info-700' },
+    { label: 'Total Hires', value: data?.totalHires ?? 0, icon: Users, color: 'bg-success-100 text-success-700' },
+    { label: 'Total Spent', value: `Rs ${data?.totalSpent ?? 0}`, icon: Wallet, color: 'bg-warning-100 text-warning-800' },
+    { label: 'Total Jobs', value: data?.jobViews ?? 0, icon: Eye, color: 'bg-tag-purple-100 text-tag-purple-700' },
   ];
 
   return (
@@ -30,7 +30,7 @@ export function ClientDashboardPage() {
       actions={
         <Link
           to="/client/post-job"
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-heading text-sm font-bold text-white shadow-sm hover:bg-primary-dark"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-heading text-sm font-bold text-on-brand shadow-sm hover:bg-brand-strong"
         >
           <PlusCircle className="h-4 w-4" /> Post a Job
         </Link>
@@ -45,8 +45,8 @@ export function ClientDashboardPage() {
                 <Icon className="h-6 w-6" />
               </div>
               <div>
-                <div className="text-xs font-bold uppercase text-text-muted">{s.label}</div>
-                <div className="font-heading text-2xl font-extrabold text-text-main">
+                <div className="text-xs font-bold uppercase text-fg-muted">{s.label}</div>
+                <div className="font-heading text-2xl font-extrabold text-fg">
                   {isLoading ? '...' : s.value}
                 </div>
               </div>
@@ -59,14 +59,14 @@ export function ClientDashboardPage() {
         <div className="glass-card overflow-hidden p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-heading text-lg font-extrabold">Active Projects</h2>
-            <Link to="/client/jobs" className="text-xs font-bold text-primary hover:underline">
+            <Link to="/client/jobs" className="text-xs font-bold text-brand hover:underline">
               View All →
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-xs uppercase text-text-muted">
+                <tr className="border-b border-line text-xs uppercase text-fg-muted">
                   <th className="py-3 pr-4">Project</th>
                   <th className="py-3 pr-4">Freelancer</th>
                   <th className="py-3 pr-4">Status</th>
@@ -77,7 +77,7 @@ export function ClientDashboardPage() {
               <tbody>
                 {!data?.activeProjects?.length ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-text-muted">
+                    <td colSpan={5} className="py-8 text-center text-fg-muted">
                       No active projects found.
                     </td>
                   </tr>
@@ -85,7 +85,7 @@ export function ClientDashboardPage() {
                   data.activeProjects.map((job) => {
                     const freelancerName = job.freelancer?.fullName || 'Not Assigned';
                     return (
-                      <tr key={job.id} className="border-b border-stone-100">
+                      <tr key={job.id} className="border-b border-line-subtle">
                         <td className="py-3.5 pr-4 font-bold">{job.title}</td>
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function ClientDashboardPage() {
                           </div>
                         </td>
                         <td className="py-3.5 pr-4">
-                          <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800">
+                          <span className="rounded-full bg-info-100 px-2.5 py-1 text-xs font-bold text-info-800">
                             {job.status.replace('_', ' ')}
                           </span>
                         </td>
@@ -106,7 +106,7 @@ export function ClientDashboardPage() {
                         <td className="py-3.5">
                           <Link
                             to={`/client/jobs/track?jobId=${job.id}`}
-                            className="rounded-full border border-primary px-3 py-1 text-xs font-bold text-text-main hover:bg-primary hover:text-white"
+                            className="rounded-full border border-brand px-3 py-1 text-xs font-bold text-fg hover:bg-brand hover:text-on-brand"
                           >
                             Track
                           </Link>
@@ -123,24 +123,24 @@ export function ClientDashboardPage() {
         <div className="glass-card p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-heading text-lg font-extrabold">Recent Messages</h2>
-            <Link to="/client/messages" className="text-xs font-bold text-primary hover:underline">
+            <Link to="/client/messages" className="text-xs font-bold text-brand hover:underline">
               Open Inbox →
             </Link>
           </div>
           {!data?.recentMessages?.length ? (
-            <p className="py-8 text-center text-sm text-text-muted">No recent messages.</p>
+            <p className="py-8 text-center text-sm text-fg-muted">No recent messages.</p>
           ) : (
             <div className="space-y-3">
               {data.recentMessages.map((msg) => (
                 <Link
                   key={msg.userId}
                   to={`/client/messages?userId=${msg.userId}&name=${encodeURIComponent(msg.name)}`}
-                  className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-stone-50"
+                  className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-surface-sunken"
                 >
                   <img src={avatarFallback(msg.name, 64)} alt={msg.name} className="h-10 w-10 rounded-full object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{msg.name}</div>
-                    <div className="truncate text-xs text-text-muted">{msg.lastMessage}</div>
+                    <div className="truncate text-xs text-fg-muted">{msg.lastMessage}</div>
                   </div>
                 </Link>
               ))}

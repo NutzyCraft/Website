@@ -34,17 +34,17 @@ export function NotificationsView() {
           type="button"
           onClick={() => markAllMutation.mutate()}
           disabled={markAllMutation.isPending}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-bold text-text-main hover:border-primary"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-fg hover:border-brand"
         >
-          <CheckCheck className="h-4 w-4 text-primary" /> Mark All Read
+          <CheckCheck className="h-4 w-4 text-brand" /> Mark All Read
         </button>
       </div>
 
       <div className="glass-card overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-text-muted">Loading notifications...</div>
+          <div className="p-8 text-center text-sm text-fg-muted">Loading notifications...</div>
         ) : notifications.length === 0 ? (
-          <div className="p-8 text-center text-sm text-text-muted">No new notifications.</div>
+          <div className="p-8 text-center text-sm text-fg-muted">No new notifications.</div>
         ) : (
           notifications.map((n) => {
             const Icon =
@@ -65,34 +65,34 @@ export function NotificationsView() {
                 onClick={() => {
                   if (!n.read) markReadMutation.mutate(n.id);
                 }}
-                className={`flex items-start gap-4 border-b border-stone-100 p-5 transition ${
-                  n.read ? 'bg-white' : 'bg-[#FFF9F5]'
+                className={`flex items-start gap-4 border-b border-line-subtle p-5 transition ${
+                  n.read ? 'bg-surface' : 'bg-surface-highlight'
                 }`}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-info-100 text-info-700">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 font-bold text-text-main">
+                  <div className="flex items-center gap-2 font-bold text-fg">
                     <span>{n.title}</span>
-                    {!n.read && <span className="h-2 w-2 rounded-full bg-primary" />}
+                    {!n.read && <span className="h-2 w-2 rounded-full bg-brand" />}
                   </div>
-                  <p className="mt-0.5 text-sm text-text-muted">{n.message}</p>
-                  {dateStr && <div className="mt-1 text-xs text-stone-400">{dateStr}</div>}
+                  <p className="mt-0.5 text-sm text-fg-muted">{n.message}</p>
+                  {dateStr && <div className="mt-1 text-xs text-fg-subtle">{dateStr}</div>}
                   {target &&
                     (isExternal ? (
                       <a
                         href={target}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2.5 inline-block rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-white"
+                        className="mt-2.5 inline-block rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand"
                       >
                         View Details
                       </a>
                     ) : (
                       <Link
                         to={target}
-                        className="mt-2.5 inline-block rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-white"
+                        className="mt-2.5 inline-block rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand"
                       >
                         View Details
                       </Link>

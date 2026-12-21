@@ -32,20 +32,20 @@ function statusBadge(status: string) {
   const s = (status || '').toUpperCase();
   if (s === 'APPROVED') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-100 text-success-800 text-[11px] font-extrabold">
         <ShieldCheck className="w-3.5 h-3.5" /> Approved
       </span>
     );
   }
   if (s === 'REJECTED') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-extrabold">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger-100 text-danger-700 text-[11px] font-extrabold">
         <ShieldAlert className="w-3.5 h-3.5" /> Rejected
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-100 text-warning-800 text-[11px] font-extrabold">
       <Clock className="w-3.5 h-3.5" /> Pending Review
     </span>
   );
@@ -166,14 +166,14 @@ export function AdminKycPage() {
                 onClick={() => setActiveTab(tab.key)}
                 className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-admin text-white shadow-xs'
-                    : 'bg-white/80 text-brown-dark border border-brown/15 hover:bg-white'
+                    ? 'bg-admin text-on-brand shadow-xs'
+                    : 'bg-surface/80 text-fg-strong border border-line-warm/15 hover:bg-surface'
                 }`}
               >
                 {tab.label}
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                    active ? 'bg-white/20 text-white' : 'bg-cream text-brown/75'
+                    active ? 'bg-surface/20 text-on-brand' : 'bg-canvas text-fg/75'
                   }`}
                 >
                   {counts[tab.key]}
@@ -184,16 +184,16 @@ export function AdminKycPage() {
         </div>
 
         {isLoading ? (
-          <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading KYC submissions...
+          <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading KYC submissions...
           </div>
         ) : error ? (
-          <div className="glass-panel p-8 text-center text-red-600 font-semibold">
+          <div className="glass-panel p-8 text-center text-danger-600 font-semibold">
             Failed to load KYC submissions.
           </div>
         ) : filtered.length === 0 ? (
-          <div className="glass-panel p-12 text-center space-y-2 text-brown/65">
-            <ShieldCheck className="w-10 h-10 text-caramel mx-auto opacity-70" />
+          <div className="glass-panel p-12 text-center space-y-2 text-fg/65">
+            <ShieldCheck className="w-10 h-10 text-brand-strong mx-auto opacity-70" />
             <p className="font-bold text-sm">
               {activeTab === 'PENDING'
                 ? 'No pending KYC verifications right now.'
@@ -207,10 +207,10 @@ export function AdminKycPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="text-base font-extrabold text-brown-dark">{item.freelancerName}</h3>
+                      <h3 className="text-base font-extrabold text-fg-strong">{item.freelancerName}</h3>
                       {statusBadge(item.kycStatus)}
                     </div>
-                    <p className="text-xs text-brown/65">
+                    <p className="text-xs text-fg/65">
                       {item.freelancerEmail || 'No email'}
                       {item.title ? ` • ${item.title}` : ''}
                     </p>
@@ -219,32 +219,32 @@ export function AdminKycPage() {
                   {item.userId && (
                     <Link
                       to={`/admin/view-profile?userId=${item.userId}&role=FREELANCER`}
-                      className="text-xs font-bold text-caramel hover:underline"
+                      className="text-xs font-bold text-brand-strong hover:underline"
                     >
                       Inspect Profile &rarr;
                     </Link>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-cream/70 border border-brown/10 rounded-xl p-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-canvas/70 border border-line-warm/10 rounded-xl p-3.5">
                   <div>
-                    <span className="block text-[10px] font-bold uppercase text-brown/50">Document Type</span>
-                    <span className="font-bold text-brown-dark">{item.documentType || '—'}</span>
+                    <span className="block text-[10px] font-bold uppercase text-fg/50">Document Type</span>
+                    <span className="font-bold text-fg-strong">{item.documentType || '—'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold uppercase text-brown/50">Document Number</span>
-                    <span className="font-bold text-brown-dark break-all">{item.documentNumber || '—'}</span>
+                    <span className="block text-[10px] font-bold uppercase text-fg/50">Document Number</span>
+                    <span className="font-bold text-fg-strong break-all">{item.documentNumber || '—'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold uppercase text-brown/50">Submitted</span>
-                    <span className="font-bold text-brown-dark">
+                    <span className="block text-[10px] font-bold uppercase text-fg/50">Submitted</span>
+                    <span className="font-bold text-fg-strong">
                       {item.submittedAt ? new Date(item.submittedAt).toLocaleString() : '—'}
                     </span>
                   </div>
                 </div>
 
                 {item.kycStatus === 'REJECTED' && item.rejectionReason && (
-                  <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                  <div className="text-xs text-danger-700 bg-danger-50 border border-danger-200 rounded-xl px-3.5 py-2.5">
                     <strong>Rejection Reason:</strong> {item.rejectionReason}
                   </div>
                 )}
@@ -254,7 +254,7 @@ export function AdminKycPage() {
                     type="button"
                     disabled={!item.documentUrl}
                     onClick={() => setPreviewItem(item)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-brown/20 bg-white text-xs font-bold text-brown-dark hover:bg-cream disabled:opacity-50"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-line-warm/20 bg-surface text-xs font-bold text-fg-strong hover:bg-canvas disabled:opacity-50"
                   >
                     <Eye className="w-3.5 h-3.5" /> View Document
                   </button>
@@ -264,7 +264,7 @@ export function AdminKycPage() {
                       type="button"
                       disabled={rejectMutation.isPending || approveMutation.isPending}
                       onClick={() => handleReject(item)}
-                      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger-50 border border-danger-200 text-xs font-bold text-danger-700 hover:bg-danger-100 disabled:opacity-50"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>
@@ -275,7 +275,7 @@ export function AdminKycPage() {
                       type="button"
                       disabled={approveMutation.isPending || rejectMutation.isPending}
                       onClick={() => handleApprove(item)}
-                      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                     </button>
@@ -291,19 +291,19 @@ export function AdminKycPage() {
       {previewItem &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-brown-dark/50 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-ink-hover/50 backdrop-blur-xs p-4"
             onClick={() => setPreviewItem(null)}
           >
             <div
-              className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-white/90 shadow-2xl"
+              className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface border border-line-glass/90 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-brown/10">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line-warm/10">
                 <div>
-                  <h3 className="text-base font-extrabold text-brown-dark flex items-center gap-2">
+                  <h3 className="text-base font-extrabold text-fg-strong flex items-center gap-2">
                     {previewItem.freelancerName} {statusBadge(previewItem.kycStatus)}
                   </h3>
-                  <p className="text-xs text-brown/65">
+                  <p className="text-xs text-fg/65">
                     {previewItem.documentType} &bull; #{previewItem.documentNumber}
                   </p>
                 </div>
@@ -313,7 +313,7 @@ export function AdminKycPage() {
                       href={previewItem.documentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cream text-xs font-bold text-brown-dark hover:bg-brown/10"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-canvas text-xs font-bold text-fg-strong hover:bg-brand-ink/10"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> Open
                     </a>
@@ -322,25 +322,25 @@ export function AdminKycPage() {
                     type="button"
                     aria-label="Close document preview"
                     onClick={() => setPreviewItem(null)}
-                    className="cursor-pointer w-8 h-8 rounded-full bg-cream text-brown-dark flex items-center justify-center hover:bg-brown/10"
+                    className="cursor-pointer w-8 h-8 rounded-full bg-canvas text-fg-strong flex items-center justify-center hover:bg-brand-ink/10"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="p-6 bg-cream/40 flex items-center justify-center min-h-[260px]">
+              <div className="p-6 bg-canvas/40 flex items-center justify-center min-h-[260px]">
                 {!previewItem.documentUrl ? (
-                  <p className="text-sm text-brown/65">Document preview URL is unavailable.</p>
+                  <p className="text-sm text-fg/65">Document preview URL is unavailable.</p>
                 ) : isPdfUrl(previewItem.documentUrl) ? (
                   <div className="text-center space-y-3 py-6">
-                    <FileText className="w-12 h-12 text-caramel mx-auto" />
-                    <p className="text-sm font-bold text-brown-dark">PDF Document</p>
+                    <FileText className="w-12 h-12 text-brand-strong mx-auto" />
+                    <p className="text-sm font-bold text-fg-strong">PDF Document</p>
                     <a
                       href={previewItem.documentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> Open PDF in New Tab
                     </a>
@@ -354,13 +354,13 @@ export function AdminKycPage() {
                 )}
               </div>
 
-              <div className="px-6 py-4 border-t border-brown/10 flex flex-wrap items-center justify-end gap-2.5">
+              <div className="px-6 py-4 border-t border-line-warm/10 flex flex-wrap items-center justify-end gap-2.5">
                 {previewItem.kycStatus !== 'REJECTED' && (
                   <button
                     type="button"
                     disabled={rejectMutation.isPending || approveMutation.isPending}
                     onClick={() => handleReject(previewItem)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger-50 border border-danger-200 text-xs font-bold text-danger-700 hover:bg-danger-100 disabled:opacity-50"
                   >
                     <XCircle className="w-3.5 h-3.5" /> Reject
                   </button>
@@ -370,7 +370,7 @@ export function AdminKycPage() {
                     type="button"
                     disabled={approveMutation.isPending || rejectMutation.isPending}
                     onClick={() => handleApprove(previewItem)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                   </button>

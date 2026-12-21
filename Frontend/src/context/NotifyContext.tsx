@@ -42,17 +42,17 @@ function inferType(msg: string, explicit?: NotifyType): NotifyType {
 }
 
 function TypeIcon({ type }: { type: NotifyType }) {
-  if (type === 'success') return <CheckCircle2 className="h-7 w-7 text-white" />;
-  if (type === 'error') return <AlertCircle className="h-7 w-7 text-white" />;
-  if (type === 'warning') return <AlertTriangle className="h-7 w-7 text-white" />;
-  return <Info className="h-7 w-7 text-white" />;
+  if (type === 'success') return <CheckCircle2 className="h-7 w-7 text-on-brand" />;
+  if (type === 'error') return <AlertCircle className="h-7 w-7 text-on-brand" />;
+  if (type === 'warning') return <AlertTriangle className="h-7 w-7 text-on-brand" />;
+  return <Info className="h-7 w-7 text-on-brand" />;
 }
 
 const ICON_BG: Record<NotifyType, string> = {
-  success: 'bg-[#b7d9ae]',
-  error: 'bg-[#ff9aa2]',
-  info: 'bg-[#a8d0e6]',
-  warning: 'bg-[#d4b69d]',
+  success: 'bg-brand-tint-green',
+  error: 'bg-brand-tint-coral',
+  info: 'bg-brand-secondary',
+  warning: 'bg-brand',
 };
 
 export function NotifyProvider({ children }: { children: React.ReactNode }) {
@@ -111,18 +111,18 @@ export function NotifyProvider({ children }: { children: React.ReactNode }) {
 
       {modal && (
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#5d4037]/35 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-scrim-warm/35 backdrop-blur-xs p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               closeModal(modal.mode === 'confirm' ? false : modal.mode === 'prompt' ? null : undefined);
             }
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border-2 border-white bg-[#fffdfb] p-7 text-center shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl border-2 border-line-glass bg-surface-raised p-7 text-center shadow-2xl">
             <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${ICON_BG[modal.type]}`}>
               <TypeIcon type={modal.type} />
             </div>
-            <p className="mb-5 whitespace-pre-wrap break-words text-base font-medium text-text-main">
+            <p className="mb-5 whitespace-pre-wrap break-words text-base font-medium text-fg">
               {modal.message}
             </p>
             {modal.mode === 'prompt' && (
@@ -135,7 +135,7 @@ export function NotifyProvider({ children }: { children: React.ReactNode }) {
                   if (e.key === 'Enter') closeModal(promptValue);
                   if (e.key === 'Escape') closeModal(null);
                 }}
-                className="mb-5 w-full rounded-xl border-2 border-stone-200 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="mb-5 w-full rounded-xl border-2 border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               />
             )}
             <div className="flex justify-center gap-3">
@@ -143,7 +143,7 @@ export function NotifyProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => closeModal(modal.mode === 'confirm' ? false : null)}
-                  className="cursor-pointer rounded-full border-2 border-stone-200 px-6 py-2.5 font-heading text-sm font-bold text-text-muted transition hover:border-primary hover:text-primary"
+                  className="cursor-pointer rounded-full border-2 border-line px-6 py-2.5 font-heading text-sm font-bold text-fg-muted transition hover:border-brand hover:text-brand"
                 >
                   Cancel
                 </button>
@@ -151,7 +151,7 @@ export function NotifyProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => closeModal(modal.mode === 'confirm' ? true : modal.mode === 'prompt' ? promptValue : undefined)}
-                className="cursor-pointer rounded-full bg-primary px-7 py-2.5 font-heading text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-primary-dark"
+                className="cursor-pointer rounded-full bg-brand px-7 py-2.5 font-heading text-sm font-bold text-on-brand shadow-md transition hover:-translate-y-0.5 hover:bg-brand-strong"
               >
                 OK
               </button>
@@ -165,7 +165,7 @@ export function NotifyProvider({ children }: { children: React.ReactNode }) {
           {toasts.map((t) => (
             <div
               key={t.id}
-              className="flex items-center gap-2.5 rounded-2xl border border-white bg-[#fffdfb] px-4 py-3 text-sm font-semibold text-text-main shadow-lg"
+              className="flex items-center gap-2.5 rounded-2xl border border-line-glass bg-surface-raised px-4 py-3 text-sm font-semibold text-fg shadow-lg"
             >
               <span className={`flex h-7 w-7 items-center justify-center rounded-full ${ICON_BG[t.type]}`}>
                 <TypeIcon type={t.type} />

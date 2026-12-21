@@ -29,8 +29,8 @@ export function LegalPage() {
               onClick={() => setTab(key)}
               className={`cursor-pointer rounded-full px-6 py-2.5 font-heading text-sm font-bold transition ${
                 tab === key
-                  ? 'bg-primary text-white shadow-md'
-                  : 'border border-stone-200 bg-white text-text-main hover:border-primary'
+                  ? 'bg-brand text-on-brand shadow-md'
+                  : 'border border-line bg-surface text-fg hover:border-brand'
               }`}
             >
               {label}
@@ -38,7 +38,7 @@ export function LegalPage() {
           ))}
         </div>
 
-        <div className="glass-card space-y-4 p-8 text-sm leading-relaxed text-text-muted">
+        <div className="glass-card space-y-4 p-8 text-sm leading-relaxed text-fg-muted">
           {tab === 'terms' && (
             <>
               <h2 className="font-heading text-2xl font-extrabold">Terms and Conditions</h2>

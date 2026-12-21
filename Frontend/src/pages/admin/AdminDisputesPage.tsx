@@ -38,18 +38,18 @@ export function AdminDisputesPage() {
     >
       <div className="glass-panel overflow-hidden">
         {isLoading ? (
-          <div className="p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading disputes...
+          <div className="p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading disputes...
           </div>
         ) : disputes.length === 0 ? (
-          <div className="p-12 text-center text-brown/65 space-y-2">
-            <ShieldAlert className="w-10 h-10 text-emerald-500 mx-auto" />
+          <div className="p-12 text-center text-fg/65 space-y-2">
+            <ShieldAlert className="w-10 h-10 text-success-500 mx-auto" />
             <p className="font-bold">No disputes on record.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-cream/60 text-xs font-extrabold text-brown/70 uppercase">
+              <thead className="bg-canvas/60 text-xs font-extrabold text-fg/70 uppercase">
                 <tr>
                   <th className="px-6 py-3.5">ID</th>
                   <th className="px-6 py-3.5">Client</th>
@@ -60,20 +60,20 @@ export function AdminDisputesPage() {
                   <th className="px-6 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-brown/10">
+              <tbody className="divide-y divide-line-warm/10">
                 {disputes.map((d) => (
-                  <tr key={d.id} className="hover:bg-white/60">
-                    <td className="px-6 py-3.5 text-xs font-bold text-brown/65">#{d.id}</td>
-                    <td className="px-6 py-3.5 font-bold text-brown-dark">{d.clientName}</td>
-                    <td className="px-6 py-3.5 font-bold text-brown-dark">{d.freelancerName}</td>
-                    <td className="px-6 py-3.5 text-xs text-brown/80 max-w-md">{d.issue}</td>
-                    <td className="px-6 py-3.5 text-xs text-brown/70">
+                  <tr key={d.id} className="hover:bg-surface/60">
+                    <td className="px-6 py-3.5 text-xs font-bold text-fg/65">#{d.id}</td>
+                    <td className="px-6 py-3.5 font-bold text-fg-strong">{d.clientName}</td>
+                    <td className="px-6 py-3.5 font-bold text-fg-strong">{d.freelancerName}</td>
+                    <td className="px-6 py-3.5 text-xs text-fg/80 max-w-md">{d.issue}</td>
+                    <td className="px-6 py-3.5 text-xs text-fg/70">
                       {d.date ? new Date(d.date).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-6 py-3.5">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
-                          d.status === 'RESOLVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'
+                          d.status === 'RESOLVED' ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-700'
                         }`}
                       >
                         {d.status}
@@ -85,12 +85,12 @@ export function AdminDisputesPage() {
                           type="button"
                           disabled={resolveMutation.isPending}
                           onClick={() => handleResolve(d)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" /> Resolve
                         </button>
                       ) : (
-                        <span className="text-xs font-bold text-brown/45">Closed</span>
+                        <span className="text-xs font-bold text-fg/45">Closed</span>
                       )}
                     </td>
                   </tr>

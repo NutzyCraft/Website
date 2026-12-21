@@ -234,10 +234,10 @@ export function FreelancerPortfolioSection({
   return (
     <div className={`glass-panel p-6 ${className}`.trim()}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h3 className="text-base font-extrabold text-brown-dark flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-caramel" /> {title}
+        <h3 className="text-base font-extrabold text-fg-strong flex items-center gap-2">
+          <Briefcase className="w-4 h-4 text-brand-strong" /> {title}
           {!isAuthChecking && !requireAuthPrompt && !isLoading && items.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-cream border border-brown/10 text-[11px] font-bold text-brown/70">
+            <span className="px-2 py-0.5 rounded-full bg-canvas border border-line-warm/10 text-[11px] font-bold text-fg/70">
               {items.length}
             </span>
           )}
@@ -246,7 +246,7 @@ export function FreelancerPortfolioSection({
           <button
             type="button"
             onClick={openAddModal}
-            className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark transition-colors shadow-xs"
+            className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover transition-colors shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" /> Add Project
           </button>
@@ -254,50 +254,50 @@ export function FreelancerPortfolioSection({
       </div>
 
       {isAuthChecking ? (
-        <div className="py-10 flex items-center justify-center gap-2 text-sm text-brown/65 font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-caramel" /> Loading portfolio...
+        <div className="py-10 flex items-center justify-center gap-2 text-sm text-fg/65 font-semibold">
+          <Loader2 className="w-4 h-4 animate-spin text-brand-strong" /> Loading portfolio...
         </div>
       ) : requireAuthPrompt ? (
-        <div className="rounded-2xl border border-brown/10 bg-white/70 p-8 text-center space-y-3">
-          <div className="mx-auto w-11 h-11 rounded-full bg-cream flex items-center justify-center border border-brown/10">
-            <Lock className="w-5 h-5 text-caramel" />
+        <div className="rounded-2xl border border-line-warm/10 bg-surface/70 p-8 text-center space-y-3">
+          <div className="mx-auto w-11 h-11 rounded-full bg-canvas flex items-center justify-center border border-line-warm/10">
+            <Lock className="w-5 h-5 text-brand-strong" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-extrabold text-brown-dark">Sign in to view this freelancer&apos;s portfolio</p>
-            <p className="text-xs text-brown/65 max-w-md mx-auto">
+            <p className="text-sm font-extrabold text-fg-strong">Sign in to view this freelancer&apos;s portfolio</p>
+            <p className="text-xs text-fg/65 max-w-md mx-auto">
               Portfolio projects are only visible to signed-in NutzyCraft members.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Link
               to="/login"
-              className="px-4 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark"
+              className="px-4 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover"
             >
               Sign In
             </Link>
             <Link
               to="/register"
-              className="px-4 py-2 rounded-xl border border-brown/20 bg-white text-xs font-bold text-brown-dark hover:bg-cream"
+              className="px-4 py-2 rounded-xl border border-line-warm/20 bg-surface text-xs font-bold text-fg-strong hover:bg-canvas"
             >
               Create Account
             </Link>
           </div>
         </div>
       ) : isLoading ? (
-        <div className="py-10 flex items-center justify-center gap-2 text-sm text-brown/65 font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-caramel" /> Loading portfolio...
+        <div className="py-10 flex items-center justify-center gap-2 text-sm text-fg/65 font-semibold">
+          <Loader2 className="w-4 h-4 animate-spin text-brand-strong" /> Loading portfolio...
         </div>
       ) : isError ? (
-        <p className="text-sm text-red-600 font-semibold py-4">Failed to load portfolio items.</p>
+        <p className="text-sm text-danger-600 font-semibold py-4">Failed to load portfolio items.</p>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-brown/20 bg-white/50 p-8 text-center space-y-3">
-          <Briefcase className="w-8 h-8 text-caramel/70 mx-auto" />
+        <div className="rounded-2xl border border-dashed border-line-warm/20 bg-surface/50 p-8 text-center space-y-3">
+          <Briefcase className="w-8 h-8 text-brand-strong/70 mx-auto" />
           <div className="space-y-1">
-            <p className="text-sm font-bold text-brown-dark">
+            <p className="text-sm font-bold text-fg-strong">
               {isOwner ? 'Showcase your best work to clients' : 'No portfolio projects added yet.'}
             </p>
             {isOwner && (
-              <p className="text-xs text-brown/65 max-w-md mx-auto">
+              <p className="text-xs text-fg/65 max-w-md mx-auto">
                 Add past projects with images, descriptions, tech tags, and live links so clients can see what you build.
               </p>
             )}
@@ -306,7 +306,7 @@ export function FreelancerPortfolioSection({
             <button
               type="button"
               onClick={openAddModal}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover"
             >
               <Plus className="w-3.5 h-3.5" /> Add Your First Project
             </button>
@@ -329,9 +329,9 @@ export function FreelancerPortfolioSection({
                     setSelectedItem(item);
                   }
                 }}
-                className="group relative rounded-2xl border border-brown/10 bg-white/80 overflow-hidden cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all text-left flex flex-col focus:outline-none focus:ring-2 focus:ring-caramel/60"
+                className="group relative rounded-2xl border border-line-warm/10 bg-surface/80 overflow-hidden cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all text-left flex flex-col focus:outline-none focus:ring-2 focus:ring-brand-strong/60"
               >
-                <div className="relative aspect-[16/10] w-full bg-gradient-to-br from-sky-50 via-caramel/15 to-amber-50 overflow-hidden">
+                <div className="relative aspect-[16/10] w-full bg-gradient-to-br from-info-50 via-brand-strong/15 to-warning-50 overflow-hidden">
                   {safeImg !== '#' ? (
                     <img
                       src={safeImg}
@@ -340,7 +340,7 @@ export function FreelancerPortfolioSection({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Briefcase className="w-8 h-8 text-caramel/50" />
+                      <Briefcase className="w-8 h-8 text-brand-strong/50" />
                     </div>
                   )}
 
@@ -354,7 +354,7 @@ export function FreelancerPortfolioSection({
                         title="Edit project"
                         aria-label={`Edit ${item.title}`}
                         onClick={() => openEditModal(item)}
-                        className="cursor-pointer w-8 h-8 rounded-lg bg-white/95 text-brown shadow-sm flex items-center justify-center hover:bg-white hover:text-brown-dark"
+                        className="cursor-pointer w-8 h-8 rounded-lg bg-surface/95 text-fg shadow-sm flex items-center justify-center hover:bg-surface hover:text-fg-strong"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -364,7 +364,7 @@ export function FreelancerPortfolioSection({
                         aria-label={`Delete ${item.title}`}
                         disabled={deleteMutation.isPending}
                         onClick={() => handleDelete(item)}
-                        className="cursor-pointer w-8 h-8 rounded-lg bg-white/95 text-red-600 shadow-sm flex items-center justify-center hover:bg-red-50 disabled:opacity-50"
+                        className="cursor-pointer w-8 h-8 rounded-lg bg-surface/95 text-danger-600 shadow-sm flex items-center justify-center hover:bg-danger-50 disabled:opacity-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -374,26 +374,26 @@ export function FreelancerPortfolioSection({
 
                 <div className="p-4 flex-1 flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-extrabold text-sm text-brown-dark line-clamp-1">{item.title}</h4>
+                    <h4 className="font-extrabold text-sm text-fg-strong line-clamp-1">{item.title}</h4>
                     {item.projectUrl && safeExternalUrl(item.projectUrl) !== '#' && (
-                      <ExternalLink className="w-3.5 h-3.5 text-caramel shrink-0 mt-0.5" />
+                      <ExternalLink className="w-3.5 h-3.5 text-brand-strong shrink-0 mt-0.5" />
                     )}
                   </div>
                   {item.description && (
-                    <p className="text-xs text-brown/65 line-clamp-2 leading-relaxed">{item.description}</p>
+                    <p className="text-xs text-fg/65 line-clamp-2 leading-relaxed">{item.description}</p>
                   )}
                   {tags.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
                       {tags.slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 rounded-full bg-cream border border-brown/10 text-[10px] font-bold text-brown/80"
+                          className="px-2 py-0.5 rounded-full bg-canvas border border-line-warm/10 text-[10px] font-bold text-fg/80"
                         >
                           {tag}
                         </span>
                       ))}
                       {tags.length > 3 && (
-                        <span className="px-2 py-0.5 rounded-full bg-cream/70 text-[10px] font-bold text-brown/60">
+                        <span className="px-2 py-0.5 rounded-full bg-canvas/70 text-[10px] font-bold text-fg/60">
                           +{tags.length - 3}
                         </span>
                       )}
@@ -410,30 +410,30 @@ export function FreelancerPortfolioSection({
       {selectedItem &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-brown-dark/45 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-ink-hover/45 backdrop-blur-xs p-4"
             onClick={() => setSelectedItem(null)}
           >
             <div
-              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-white/90 shadow-2xl"
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface border border-line-glass/90 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative bg-cream/70">
+              <div className="relative bg-canvas/70">
                 {selectedItem.imageUrl && safeExternalUrl(selectedItem.imageUrl) !== '#' ? (
                   <img
                     src={safeExternalUrl(selectedItem.imageUrl)}
                     alt={selectedItem.title}
-                    className="w-full max-h-[55vh] object-contain bg-cream/80"
+                    className="w-full max-h-[55vh] object-contain bg-canvas/80"
                   />
                 ) : (
-                  <div className="w-full h-40 bg-gradient-to-br from-sky-50 via-caramel/15 to-amber-50 flex items-center justify-center">
-                    <Briefcase className="w-10 h-10 text-caramel/60" />
+                  <div className="w-full h-40 bg-gradient-to-br from-info-50 via-brand-strong/15 to-warning-50 flex items-center justify-center">
+                    <Briefcase className="w-10 h-10 text-brand-strong/60" />
                   </div>
                 )}
                 <button
                   type="button"
                   aria-label="Close preview"
                   onClick={() => setSelectedItem(null)}
-                  className="cursor-pointer absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 text-brown-dark shadow flex items-center justify-center hover:bg-white"
+                  className="cursor-pointer absolute top-3 right-3 w-9 h-9 rounded-full bg-surface/95 text-fg-strong shadow flex items-center justify-center hover:bg-surface"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -441,13 +441,13 @@ export function FreelancerPortfolioSection({
 
               <div className="p-6 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h3 className="text-xl font-extrabold text-brown-dark">{selectedItem.title}</h3>
+                  <h3 className="text-xl font-extrabold text-fg-strong">{selectedItem.title}</h3>
                   {selectedItem.projectUrl && safeExternalUrl(selectedItem.projectUrl) !== '#' && (
                     <a
                       href={safeExternalUrl(selectedItem.projectUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark shrink-0"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> View Project
                     </a>
@@ -455,23 +455,23 @@ export function FreelancerPortfolioSection({
                 </div>
 
                 {selectedItem.description ? (
-                  <p className="text-sm text-brown/80 whitespace-pre-line leading-relaxed">
+                  <p className="text-sm text-fg/80 whitespace-pre-line leading-relaxed">
                     {selectedItem.description}
                   </p>
                 ) : (
-                  <p className="text-sm text-brown/50 italic">No description provided.</p>
+                  <p className="text-sm text-fg/50 italic">No description provided.</p>
                 )}
 
                 {splitTags(selectedItem.techStack).length > 0 && (
-                  <div className="pt-2 border-t border-brown/10">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-brown/50 mb-2">
+                  <div className="pt-2 border-t border-line-warm/10">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-fg/50 mb-2">
                       Tech Stack &amp; Tags
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {splitTags(selectedItem.techStack).map((tag) => (
                         <span
                           key={tag}
-                          className="px-3 py-1 rounded-full bg-cream border border-brown/15 text-xs font-bold text-brown-dark"
+                          className="px-3 py-1 rounded-full bg-canvas border border-line-warm/15 text-xs font-bold text-fg-strong"
                         >
                           {tag}
                         </span>
@@ -481,11 +481,11 @@ export function FreelancerPortfolioSection({
                 )}
 
                 {isOwner && (
-                  <div className="pt-3 border-t border-brown/10 flex items-center justify-end gap-2">
+                  <div className="pt-3 border-t border-line-warm/10 flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => openEditModal(selectedItem)}
-                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-brown/20 bg-white text-xs font-bold text-brown-dark hover:bg-cream"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line-warm/20 bg-surface text-xs font-bold text-fg-strong hover:bg-canvas"
                     >
                       <Pencil className="w-3.5 h-3.5" /> Edit
                     </button>
@@ -493,7 +493,7 @@ export function FreelancerPortfolioSection({
                       type="button"
                       disabled={deleteMutation.isPending}
                       onClick={() => handleDelete(selectedItem)}
-                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 text-xs font-bold text-red-600 hover:bg-red-100 disabled:opacity-50"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-danger-50 text-xs font-bold text-danger-600 hover:bg-danger-100 disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Delete
                     </button>
@@ -510,17 +510,17 @@ export function FreelancerPortfolioSection({
         formOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-brown-dark/45 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-ink-hover/45 backdrop-blur-xs p-4"
             onClick={() => {
               if (!uploadingImage && !saveMutation.isPending) setFormOpen(false);
             }}
           >
             <div
-              className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-white/90 shadow-2xl p-6"
+              className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface border border-line-glass/90 shadow-2xl p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-lg font-extrabold text-brown-dark">
+                <h3 className="text-lg font-extrabold text-fg-strong">
                   {editingItem ? 'Edit Portfolio Project' : 'Add Portfolio Project'}
                 </h3>
                 <button
@@ -528,7 +528,7 @@ export function FreelancerPortfolioSection({
                   aria-label="Close modal"
                   disabled={uploadingImage || saveMutation.isPending}
                   onClick={() => setFormOpen(false)}
-                  className="cursor-pointer w-8 h-8 rounded-full bg-cream text-brown-dark flex items-center justify-center hover:bg-brown/10 disabled:opacity-50"
+                  className="cursor-pointer w-8 h-8 rounded-full bg-canvas text-fg-strong flex items-center justify-center hover:bg-brand-ink/10 disabled:opacity-50"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -536,8 +536,8 @@ export function FreelancerPortfolioSection({
 
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-brown-dark mb-1.5">
-                    Project Title <span className="text-red-500">*</span>
+                  <label className="block text-xs font-bold text-fg-strong mb-1.5">
+                    Project Title <span className="text-danger-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -546,32 +546,32 @@ export function FreelancerPortfolioSection({
                     value={form.title}
                     onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
                     placeholder="e.g., E-commerce Redesign for Ceylon Tea Co."
-                    className="w-full rounded-xl border border-brown/15 bg-cream/40 px-3.5 py-2.5 text-sm text-brown-dark outline-none focus:border-caramel focus:bg-white"
+                    className="w-full rounded-xl border border-line-warm/15 bg-canvas/40 px-3.5 py-2.5 text-sm text-fg-strong outline-none focus:border-brand-strong focus:bg-surface"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-brown-dark mb-1.5">Description</label>
+                  <label className="block text-xs font-bold text-fg-strong mb-1.5">Description</label>
                   <textarea
                     rows={4}
                     maxLength={5000}
                     value={form.description}
                     onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                     placeholder="Share the goal, your role, and the outcome..."
-                    className="w-full rounded-xl border border-brown/15 bg-cream/40 px-3.5 py-2.5 text-sm text-brown-dark outline-none focus:border-caramel focus:bg-white resize-y"
+                    className="w-full rounded-xl border border-line-warm/15 bg-canvas/40 px-3.5 py-2.5 text-sm text-fg-strong outline-none focus:border-brand-strong focus:bg-surface resize-y"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="block text-xs font-bold text-brown-dark">Cover Image</label>
-                    <span className="text-[11px] font-medium text-brown/60">
+                    <label className="block text-xs font-bold text-fg-strong">Cover Image</label>
+                    <span className="text-[11px] font-medium text-fg/60">
                       Recommended: 1200 × 750 px (16:10)
                     </span>
                   </div>
 
                   {safeFormImageUrl !== '#' && (
-                    <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-brown/10 bg-cream/60">
+                    <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-line-warm/10 bg-canvas/60">
                       <img
                         src={safeFormImageUrl}
                         alt="Cover preview"
@@ -580,7 +580,7 @@ export function FreelancerPortfolioSection({
                       <button
                         type="button"
                         onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
-                        className="cursor-pointer absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-white/95 text-xs font-bold text-red-600 shadow hover:bg-white"
+                        className="cursor-pointer absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-surface/95 text-xs font-bold text-danger-600 shadow hover:bg-surface"
                       >
                         Remove
                       </button>
@@ -588,11 +588,11 @@ export function FreelancerPortfolioSection({
                   )}
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-brown/20 bg-cream/70 text-xs font-bold text-brown-dark hover:bg-cream shrink-0">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line-warm/20 bg-canvas/70 text-xs font-bold text-fg-strong hover:bg-canvas shrink-0">
                       {uploadingImage ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <ImagePlus className="w-3.5 h-3.5 text-caramel" />
+                        <ImagePlus className="w-3.5 h-3.5 text-brand-strong" />
                       )}
                       {uploadingImage ? 'Uploading...' : 'Upload Image'}
                       <input
@@ -612,25 +612,25 @@ export function FreelancerPortfolioSection({
                       value={form.imageUrl}
                       onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
                       placeholder="Or paste an image URL (https://...)"
-                      className="flex-1 min-w-[180px] rounded-xl border border-brown/15 bg-cream/40 px-3 py-2 text-xs text-brown-dark outline-none focus:border-caramel focus:bg-white"
+                      className="flex-1 min-w-[180px] rounded-xl border border-line-warm/15 bg-canvas/40 px-3 py-2 text-xs text-fg-strong outline-none focus:border-brand-strong focus:bg-surface"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-brown-dark mb-1.5">Project / Live Link</label>
+                  <label className="block text-xs font-bold text-fg-strong mb-1.5">Project / Live Link</label>
                   <input
                     type="url"
                     value={form.projectUrl}
                     onChange={(e) => setForm((prev) => ({ ...prev, projectUrl: e.target.value }))}
                     placeholder="https://example.com/my-project"
-                    className="w-full rounded-xl border border-brown/15 bg-cream/40 px-3.5 py-2.5 text-sm text-brown-dark outline-none focus:border-caramel focus:bg-white"
+                    className="w-full rounded-xl border border-line-warm/15 bg-canvas/40 px-3.5 py-2.5 text-sm text-fg-strong outline-none focus:border-brand-strong focus:bg-surface"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-brown-dark mb-1.5">
-                    Tech Stack / Tags <span className="font-normal text-brown/55">(comma-separated)</span>
+                  <label className="block text-xs font-bold text-fg-strong mb-1.5">
+                    Tech Stack / Tags <span className="font-normal text-fg/55">(comma-separated)</span>
                   </label>
                   <input
                     type="text"
@@ -638,14 +638,14 @@ export function FreelancerPortfolioSection({
                     value={form.techStack}
                     onChange={(e) => setForm((prev) => ({ ...prev, techStack: e.target.value }))}
                     placeholder="React, TypeScript, Figma, Node.js"
-                    className="w-full rounded-xl border border-brown/15 bg-cream/40 px-3.5 py-2.5 text-sm text-brown-dark outline-none focus:border-caramel focus:bg-white"
+                    className="w-full rounded-xl border border-line-warm/15 bg-canvas/40 px-3.5 py-2.5 text-sm text-fg-strong outline-none focus:border-brand-strong focus:bg-surface"
                   />
                   {previewTags.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {previewTags.map((tag, idx) => (
                         <span
                           key={`${tag}-${idx}`}
-                          className="px-2.5 py-0.5 rounded-full bg-cream border border-brown/15 text-[11px] font-bold text-brown-dark"
+                          className="px-2.5 py-0.5 rounded-full bg-canvas border border-line-warm/15 text-[11px] font-bold text-fg-strong"
                         >
                           {tag}
                         </span>
@@ -654,19 +654,19 @@ export function FreelancerPortfolioSection({
                   )}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-brown/10">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-line-warm/10">
                   <button
                     type="button"
                     disabled={uploadingImage || saveMutation.isPending}
                     onClick={() => setFormOpen(false)}
-                    className="cursor-pointer px-4 py-2 rounded-xl border border-brown/20 bg-white text-xs font-bold text-brown-dark hover:bg-cream disabled:opacity-50"
+                    className="cursor-pointer px-4 py-2 rounded-xl border border-line-warm/20 bg-surface text-xs font-bold text-fg-strong hover:bg-canvas disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={uploadingImage || saveMutation.isPending}
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-brown text-white text-xs font-bold hover:bg-brown-dark disabled:opacity-60"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-brand-ink text-on-brand text-xs font-bold hover:bg-brand-ink-hover disabled:opacity-60"
                   >
                     {saveMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     {editingItem ? 'Save Changes' : 'Add Project'}

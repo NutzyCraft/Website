@@ -78,7 +78,7 @@ export function PostJobPage() {
     <DashboardLayout role="CLIENT" title="Post a New Job" subtitle="Describe your project and attract top freelancers.">
       <form onSubmit={handleSubmit} className="glass-card mx-auto max-w-3xl space-y-6 p-8">
         <div>
-          <h3 className="mb-4 font-heading text-lg font-extrabold text-primary">1. Project Overview</h3>
+          <h3 className="mb-4 font-heading text-lg font-extrabold text-brand">1. Project Overview</h3>
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-sm font-bold">Job Title *</label>
@@ -88,7 +88,7 @@ export function PostJobPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Build an E-Commerce Web Application"
-                className="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -96,7 +96,7 @@ export function PostJobPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-brand"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -109,7 +109,7 @@ export function PostJobPage() {
         </div>
 
         <div>
-          <h3 className="mb-4 font-heading text-lg font-extrabold text-primary">2. Scope &amp; Attachments</h3>
+          <h3 className="mb-4 font-heading text-lg font-extrabold text-brand">2. Scope &amp; Attachments</h3>
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-sm font-bold">Project Description *</label>
@@ -119,14 +119,14 @@ export function PostJobPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe deliverables, tech stack, and goals..."
-                className="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/70 p-6 text-center hover:border-primary">
-              <CloudUpload className="mb-2 h-8 w-8 text-primary" />
-              <span className="text-sm font-bold text-text-main">Click to attach reference files</span>
-              <span className="text-xs text-text-muted">Images, PDF, PPT/PPTX up to 10MB</span>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-strong bg-surface-sunken/70 p-6 text-center hover:border-brand">
+              <CloudUpload className="mb-2 h-8 w-8 text-brand" />
+              <span className="text-sm font-bold text-fg">Click to attach reference files</span>
+              <span className="text-xs text-fg-muted">Images, PDF, PPT/PPTX up to 10MB</span>
               <input
                 type="file"
                 multiple
@@ -143,15 +143,15 @@ export function PostJobPage() {
                 {files.map((file, idx) => (
                   <div
                     key={`${file.name}-${idx}`}
-                    className="flex items-center justify-between rounded-xl bg-stone-50 px-3.5 py-2 text-sm"
+                    className="flex items-center justify-between rounded-xl bg-surface-sunken px-3.5 py-2 text-sm"
                   >
                     <span className="flex items-center gap-2 font-medium">
-                      <FileIcon className="h-4 w-4 text-stone-500" /> {file.name}
+                      <FileIcon className="h-4 w-4 text-fg-tertiary" /> {file.name}
                     </span>
                     <button
                       type="button"
                       onClick={() => setFiles(files.filter((_, i) => i !== idx))}
-                      className="cursor-pointer text-red-500 hover:text-red-700"
+                      className="cursor-pointer text-danger-500 hover:text-danger-700"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -163,7 +163,7 @@ export function PostJobPage() {
         </div>
 
         <div>
-          <h3 className="mb-4 font-heading text-lg font-extrabold text-primary">3. Budget &amp; Timeline</h3>
+          <h3 className="mb-4 font-heading text-lg font-extrabold text-brand">3. Budget &amp; Timeline</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-bold">Estimated Budget (LKR) *</label>
@@ -175,7 +175,7 @@ export function PostJobPage() {
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="50000"
-                className="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -183,7 +183,7 @@ export function PostJobPage() {
               <select
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-brand"
               >
                 {DURATIONS.map((d) => (
                   <option key={d} value={d}>
@@ -199,7 +199,7 @@ export function PostJobPage() {
           <button
             type="submit"
             disabled={uploading || postJobMutation.isPending}
-            className="cursor-pointer rounded-full bg-primary px-8 py-3 font-heading text-sm font-bold text-white shadow-md hover:bg-primary-dark disabled:opacity-50"
+            className="cursor-pointer rounded-full bg-brand px-8 py-3 font-heading text-sm font-bold text-on-brand shadow-md hover:bg-brand-strong disabled:opacity-50"
           >
             {uploading ? 'Uploading files...' : postJobMutation.isPending ? 'Posting...' : 'Post Project Now'}
           </button>

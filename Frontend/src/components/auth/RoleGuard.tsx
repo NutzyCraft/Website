@@ -41,9 +41,9 @@ export function RoleGuard({
 
   if (!isLoaded || !checked || (isSignedIn && !backendUser && !syncError)) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-bg-dashboard text-text-main">
-        <Loader2 className="h-9 w-9 animate-spin text-primary" />
-        <p className="text-sm font-semibold text-text-muted">Verifying your session...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-app text-fg">
+        <Loader2 className="h-9 w-9 animate-spin text-brand" />
+        <p className="text-sm font-semibold text-fg-muted">Verifying your session...</p>
       </div>
     );
   }
@@ -56,11 +56,11 @@ export function RoleGuard({
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="glass-card max-w-md p-8 text-center">
-          <h2 className="mb-2 text-xl font-extrabold text-red-600">Access Restricted</h2>
-          <p className="mb-6 text-sm text-text-muted">{syncError || 'Unable to verify your account.'}</p>
+          <h2 className="mb-2 text-xl font-extrabold text-danger-600">Access Restricted</h2>
+          <p className="mb-6 text-sm text-fg-muted">{syncError || 'Unable to verify your account.'}</p>
           <a
             href="/logout"
-            className="inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
+            className="inline-block rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-on-brand"
           >
             Sign Out
           </a>

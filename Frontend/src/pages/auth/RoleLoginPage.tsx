@@ -20,7 +20,7 @@ export function RoleLoginPage({ portal }: { portal: 'freelancer' | 'client' }) {
           <div className="mb-6 text-center">
             <span
               className={`inline-block rounded-full px-3.5 py-1 text-xs font-extrabold tracking-wider uppercase ${
-                portal === 'freelancer' ? 'bg-secondary/25 text-sky-900' : 'bg-primary/25 text-text-main'
+                portal === 'freelancer' ? 'bg-brand-secondary/25 text-info-900' : 'bg-brand/25 text-fg'
               }`}
             >
               {portal === 'freelancer' ? 'FREELANCER ZONE' : 'CLIENT PORTAL'}
@@ -28,7 +28,7 @@ export function RoleLoginPage({ portal }: { portal: 'freelancer' | 'client' }) {
             <h1 className="mt-3 font-heading text-2xl font-extrabold">
               {portal === 'freelancer' ? 'Welcome Back, Creator!' : 'Welcome Back, Client!'}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">
+            <p className="mt-1 text-sm text-fg-muted">
               {portal === 'freelancer'
                 ? 'Login to access your workspace and jobs.'
                 : 'Login to manage your projects and talent.'}
@@ -50,18 +50,18 @@ export function RoleLoginPage({ portal }: { portal: 'freelancer' | 'client' }) {
               {portal === 'freelancer' ? 'Not a Freelancer? ' : 'Looking for work? '}
               <Link
                 to={portal === 'freelancer' ? '/login/client' : '/login/freelancer'}
-                className="font-bold text-primary hover:underline"
+                className="font-bold text-brand hover:underline"
               >
                 {portal === 'freelancer' ? 'Client Login' : 'Freelancer Login'}
               </Link>
             </p>
             <p>
               New here?{' '}
-              <Link to={`/register?role=${portal}`} className="font-bold text-primary hover:underline">
+              <Link to={`/register?role=${portal}`} className="font-bold text-brand hover:underline">
                 Create an Account
               </Link>
             </p>
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-primary">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-brand">
               <ArrowLeft className="h-3.5 w-3.5" /> Return to Home Page
             </Link>
           </div>

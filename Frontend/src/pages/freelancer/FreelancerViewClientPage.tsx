@@ -32,24 +32,24 @@ export function FreelancerViewClientPage() {
       actions={
         <Link
           to="/freelancer/find-jobs"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-brown/20 bg-white/80 text-xs font-bold text-brown-dark hover:bg-white"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-line-warm/20 bg-surface/80 text-xs font-bold text-fg-strong hover:bg-surface"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Jobs
         </Link>
       }
     >
       {!clientId ? (
-        <div className="glass-panel p-8 text-center text-brown/70">No client ID specified.</div>
+        <div className="glass-panel p-8 text-center text-fg/70">No client ID specified.</div>
       ) : isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading client profile...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading client profile...
         </div>
       ) : error || !client ? (
-        <div className="glass-panel p-8 text-center text-red-600 font-semibold">Client profile not found.</div>
+        <div className="glass-panel p-8 text-center text-danger-600 font-semibold">Client profile not found.</div>
       ) : (
         <div className="max-w-4xl space-y-6">
           <div className="glass-panel overflow-hidden">
-            <div className="h-44 bg-gradient-to-r from-caramel/25 via-warm-amber/20 to-blush-rose/20">
+            <div className="h-44 bg-gradient-to-r from-brand-strong/25 via-brand-tint-amber/20 to-brand-tint-rose/20">
               {banner && <img src={banner} alt="Banner" className="w-full h-full object-cover" />}
             </div>
             <div className="p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 -mt-14 relative">
@@ -57,13 +57,13 @@ export function FreelancerViewClientPage() {
                 <img
                   src={avatar}
                   alt={displayName}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                  className="w-24 h-24 rounded-full object-cover border-4 border-line-glass shadow-md bg-surface"
                 />
                 <div>
-                  <h2 className="text-2xl font-extrabold text-brown-dark">{displayName}</h2>
-                  {client.industry && <p className="text-sm font-bold text-caramel">{client.industry}</p>}
+                  <h2 className="text-2xl font-extrabold text-fg-strong">{displayName}</h2>
+                  {client.industry && <p className="text-sm font-bold text-brand-strong">{client.industry}</p>}
                   {client.contactPerson && (
-                    <p className="text-xs text-brown/65 mt-0.5">Contact: {client.contactPerson}</p>
+                    <p className="text-xs text-fg/65 mt-0.5">Contact: {client.contactPerson}</p>
                   )}
                 </div>
               </div>
@@ -71,7 +71,7 @@ export function FreelancerViewClientPage() {
               {client.user?.id && (
                 <Link
                   to={`/freelancer/messages?userId=${client.user.id}&name=${encodeURIComponent(displayName)}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover"
                 >
                   <MessageSquare className="w-4 h-4" /> Message Client
                 </Link>
@@ -80,26 +80,26 @@ export function FreelancerViewClientPage() {
           </div>
 
           <div className="glass-panel p-6 sm:p-8 space-y-4">
-            <h3 className="text-base font-extrabold text-brown-dark flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-caramel" /> About Client
+            <h3 className="text-base font-extrabold text-fg-strong flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-brand-strong" /> About Client
             </h3>
-            <p className="text-sm text-brown/80 whitespace-pre-line leading-relaxed">
+            <p className="text-sm text-fg/80 whitespace-pre-line leading-relaxed">
               {client.description || 'No company description provided yet.'}
             </p>
-            <div className="flex flex-wrap gap-6 pt-3 border-t border-brown/10 text-sm text-brown/75">
+            <div className="flex flex-wrap gap-6 pt-3 border-t border-line-warm/10 text-sm text-fg/75">
               {safeWebsite && (
                 <a
                   href={safeWebsite}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-bold text-caramel hover:underline"
+                  className="inline-flex items-center gap-1.5 font-bold text-brand-strong hover:underline"
                 >
                   <Globe className="w-4 h-4" /> {client.website}
                 </a>
               )}
               {client.billingAddress && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-caramel" /> {client.billingAddress}
+                  <MapPin className="w-4 h-4 text-brand-strong" /> {client.billingAddress}
                 </span>
               )}
             </div>

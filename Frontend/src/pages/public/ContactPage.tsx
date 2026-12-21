@@ -59,19 +59,19 @@ export function ContactPage() {
           <h1 className="font-heading text-4xl font-extrabold sm:text-5xl">
             Help &amp; <span className="gradient-text">Support</span>
           </h1>
-          <p className="mt-3 text-base text-text-muted">For guests, potential clients, and freelancers. We are here to help.</p>
+          <p className="mt-3 text-base text-fg-muted">For guests, potential clients, and freelancers. We are here to help.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <form onSubmit={handleSubmit} className="glass-card space-y-4 p-8">
-            <h3 className="font-heading text-xl font-extrabold text-primary">Submit a Request</h3>
+            <h3 className="font-heading text-xl font-extrabold text-brand">Submit a Request</h3>
             <div>
               <label className="mb-1.5 block text-sm font-bold">I am a...</label>
               <select
                 required
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               >
                 <option value="" disabled>
                   Select your role
@@ -89,7 +89,7 @@ export function ContactPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your Name"
-                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -100,7 +100,7 @@ export function ContactPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -108,7 +108,7 @@ export function ContactPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               >
                 <option value="general">General Inquiry</option>
                 <option value="billing">Billing / Payments</option>
@@ -124,18 +124,18 @@ export function ContactPage() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="How can we help you?"
-                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
             {feedback && (
-              <p className={`text-center text-sm font-bold ${feedback.ok ? 'text-emerald-600' : 'text-red-600'}`}>
+              <p className={`text-center text-sm font-bold ${feedback.ok ? 'text-success-600' : 'text-danger-600'}`}>
                 {feedback.text}
               </p>
             )}
             <button
               type="submit"
               disabled={contactMutation.isPending}
-              className="w-full cursor-pointer rounded-full bg-primary py-3 font-heading text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+              className="w-full cursor-pointer rounded-full bg-brand py-3 font-heading text-sm font-bold text-on-brand hover:bg-brand-strong disabled:opacity-50"
             >
               {contactMutation.isPending ? 'Sending...' : 'Send Message'}
             </button>
@@ -144,7 +144,7 @@ export function ContactPage() {
           <div className="space-y-6">
             <div>
               <h3 className="font-heading text-xl font-extrabold">Frequently Asked Questions</h3>
-              <p className="mb-4 text-sm text-text-muted">Quick answers to common questions.</p>
+              <p className="mb-4 text-sm text-fg-muted">Quick answers to common questions.</p>
               <div className="space-y-3">
                 {FAQS.map((f, i) => (
                   <div key={f.q} className="glass-card overflow-hidden">
@@ -157,7 +157,7 @@ export function ContactPage() {
                       <ChevronDown className={`h-4 w-4 transition ${openFaq === i ? 'rotate-180' : ''}`} />
                     </button>
                     {openFaq === i && (
-                      <div className="border-t border-stone-100 px-5 py-3 text-sm text-text-muted">{f.a}</div>
+                      <div className="border-t border-line-subtle px-5 py-3 text-sm text-fg-muted">{f.a}</div>
                     )}
                   </div>
                 ))}
@@ -165,17 +165,17 @@ export function ContactPage() {
             </div>
 
             <div className="glass-card flex items-center gap-4 p-5">
-              <Mail className="h-6 w-6 text-primary" />
+              <Mail className="h-6 w-6 text-brand" />
               <div>
                 <div className="text-sm font-bold">Email Us</div>
-                <div className="text-sm text-text-muted">info@nutzycraft.com</div>
+                <div className="text-sm text-fg-muted">info@nutzycraft.com</div>
               </div>
             </div>
             <div className="glass-card flex items-center gap-4 p-5">
-              <Clock className="h-6 w-6 text-primary" />
+              <Clock className="h-6 w-6 text-brand" />
               <div>
                 <div className="text-sm font-bold">Business Hours</div>
-                <div className="text-sm text-text-muted">Mon - Fri, 9:00 AM - 6:00 PM</div>
+                <div className="text-sm text-fg-muted">Mon - Fri, 9:00 AM - 6:00 PM</div>
               </div>
             </div>
           </div>

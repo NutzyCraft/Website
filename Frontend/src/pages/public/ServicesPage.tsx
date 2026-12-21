@@ -60,7 +60,7 @@ export function ServicesPage() {
           <h1 className="font-heading text-4xl font-extrabold sm:text-5xl">
             Expert <span className="gradient-text">IT Services</span>
           </h1>
-          <p className="mt-3 text-base text-text-muted">
+          <p className="mt-3 text-base text-fg-muted">
             Choose from a wide range of specialized services delivered by verified professionals.
           </p>
         </div>
@@ -68,19 +68,19 @@ export function ServicesPage() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {SERVICE_CATALOG.map((item) => (
             <div key={item.title} className="glass-card flex flex-col p-7 transition hover:-translate-y-1">
-              <span className="mb-3 w-fit rounded-full bg-primary/20 px-3 py-1 text-xs font-bold text-text-main">
+              <span className="mb-3 w-fit rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-fg">
                 {item.badge}
               </span>
               <h3 className="font-heading text-xl font-extrabold">{item.title}</h3>
-              <p className="mt-2 flex-1 text-sm text-text-muted">{item.desc}</p>
+              <p className="mt-2 flex-1 text-sm text-fg-muted">{item.desc}</p>
               {item.audience && (
-                <p className="mt-3 text-xs text-stone-600">
+                <p className="mt-3 text-xs text-fg-secondary">
                   <strong>Who it&apos;s for:</strong> {item.audience}
                 </p>
               )}
               <Link
                 to="/login"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
               >
                 {item.cta} <ArrowRight className="h-4 w-4" />
               </Link>

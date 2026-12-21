@@ -59,12 +59,12 @@ export function HowItWorksPage() {
           <h1 className="font-heading text-4xl font-extrabold sm:text-5xl">
             How It <span className="gradient-text">Works</span>
           </h1>
-          <p className="mt-3 text-base text-text-muted">Simple, secure, and transparent processing for everyone.</p>
+          <p className="mt-3 text-base text-fg-muted">Simple, secure, and transparent processing for everyone.</p>
         </div>
 
         <div className="mb-8 text-center">
           <h2 className="font-heading text-2xl font-extrabold">For Clients</h2>
-          <p className="text-sm text-text-muted">Hire with confidence in 5 simple steps.</p>
+          <p className="text-sm text-fg-muted">Hire with confidence in 5 simple steps.</p>
         </div>
 
         <div className="space-y-5">
@@ -73,11 +73,11 @@ export function HowItWorksPage() {
             return (
               <div key={s.num} className="glass-card flex flex-col items-center justify-between gap-6 p-6 sm:flex-row">
                 <div>
-                  <span className="font-heading text-xs font-extrabold tracking-widest text-primary">STEP {s.num}</span>
+                  <span className="font-heading text-xs font-extrabold tracking-widest text-brand">STEP {s.num}</span>
                   <h3 className="mt-1 font-heading text-xl font-extrabold">{s.title}</h3>
-                  <p className="mt-1 text-sm text-text-muted">{s.desc}</p>
+                  <p className="mt-1 text-sm text-fg-muted">{s.desc}</p>
                 </div>
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand">
                   <Icon className="h-8 w-8" />
                 </div>
               </div>
@@ -85,11 +85,11 @@ export function HowItWorksPage() {
           })}
         </div>
 
-        <div className="my-14 h-px bg-stone-200" />
+        <div className="my-14 h-px bg-surface-strong" />
 
         <div className="mb-8 text-center">
           <h2 className="font-heading text-2xl font-extrabold">For Freelancers</h2>
-          <p className="text-sm text-text-muted">Build your career on your terms.</p>
+          <p className="text-sm text-fg-muted">Build your career on your terms.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -97,9 +97,9 @@ export function HowItWorksPage() {
             const Icon = s.icon;
             return (
               <div key={s.title} className="glass-card p-6 text-center">
-                <Icon className="mx-auto mb-3 h-8 w-8 text-primary" />
+                <Icon className="mx-auto mb-3 h-8 w-8 text-brand" />
                 <h3 className="font-heading text-lg font-extrabold">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-text-muted">{s.desc}</p>
+                <p className="mt-1.5 text-sm text-fg-muted">{s.desc}</p>
               </div>
             );
           })}

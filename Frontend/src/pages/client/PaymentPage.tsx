@@ -90,7 +90,7 @@ export function PaymentPage() {
         jobId ? (
           <Link
             to={`/client/track-job?jobId=${encodeURIComponent(jobId)}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-brown/20 bg-white/80 text-xs font-bold text-brown-dark hover:bg-white"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-line-warm/20 bg-surface/80 text-xs font-bold text-fg-strong hover:bg-surface"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Project
           </Link>
@@ -100,18 +100,18 @@ export function PaymentPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-5xl">
         {/* Left: Billing Form */}
         <div className="lg:col-span-7 glass-panel p-6 sm:p-8">
-          <h2 className="text-lg font-extrabold text-brown-dark flex items-center gap-2 mb-3">
-            <CreditCard className="w-5 h-5 text-caramel" /> Payment Details
+          <h2 className="text-lg font-extrabold text-fg-strong flex items-center gap-2 mb-3">
+            <CreditCard className="w-5 h-5 text-brand-strong" /> Payment Details
           </h2>
-          <p className="text-sm text-brown/75 leading-relaxed mb-6">
+          <p className="text-sm text-fg/75 leading-relaxed mb-6">
             Please confirm your billing details below. Clicking{' '}
-            <strong className="text-brown-dark">&ldquo;Fund Milestone via PayHere&rdquo;</strong> will redirect you to
+            <strong className="text-fg-strong">&ldquo;Fund Milestone via PayHere&rdquo;</strong> will redirect you to
             our secure payment gateway. You are making this payment directly to{' '}
-            <strong className="text-brown-dark">Nutzycraft Pvt Ltd</strong>.
+            <strong className="text-fg-strong">Nutzycraft Pvt Ltd</strong>.
           </p>
 
           {!milestoneId && (
-            <div className="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+            <div className="mb-5 p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm font-semibold">
               Missing milestone ID. Please start checkout from your project tracking page.
             </div>
           )}
@@ -119,55 +119,55 @@ export function PaymentPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">First Name</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">First Name</label>
                 <input
                   type="text"
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="e.g., Kasun"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-brown-dark mb-1.5">Last Name</label>
+                <label className="block text-sm font-bold text-fg-strong mb-1.5">Last Name</label>
                 <input
                   type="text"
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="e.g., Perera"
-                  className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                  className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-brown-dark mb-1.5">Email Address</label>
+              <label className="block text-sm font-bold text-fg-strong mb-1.5">Email Address</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-brown-dark mb-1.5">Phone Number</label>
+              <label className="block text-sm font-bold text-fg-strong mb-1.5">Phone Number</label>
               <input
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+94 77 000 0000"
-                className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
               />
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+              <div className="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm font-semibold">
                 {errorMsg}
               </div>
             )}
@@ -175,14 +175,14 @@ export function PaymentPage() {
             <button
               type="submit"
               disabled={!milestoneId || submitting}
-              className="w-full mt-2 py-3.5 px-6 rounded-xl bg-brown text-white font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-brown-dark disabled:opacity-50 cursor-pointer shadow-sm transition-colors"
+              className="w-full mt-2 py-3.5 px-6 rounded-xl bg-brand-ink text-on-brand font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-brand-ink-hover disabled:opacity-50 cursor-pointer shadow-sm transition-colors"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
               {submitting ? 'Preparing secure checkout...' : 'Fund Milestone via PayHere'}
             </button>
 
-            <div className="flex items-center justify-center gap-2 text-xs text-brown/60 pt-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <div className="flex items-center justify-center gap-2 text-xs text-fg/60 pt-2">
+              <ShieldCheck className="w-4 h-4 text-success-600" />
               256-bit SSL &middot; Powered by PayHere
             </div>
           </form>
@@ -190,44 +190,44 @@ export function PaymentPage() {
 
         {/* Right: Order Summary */}
         <div className="lg:col-span-5 glass-panel p-6 sm:p-8 h-fit space-y-5">
-          <h2 className="text-lg font-extrabold text-brown-dark flex items-center gap-2">
-            <ShoppingCart className="w-5 h-5 text-caramel" /> Order Summary
+          <h2 className="text-lg font-extrabold text-fg-strong flex items-center gap-2">
+            <ShoppingCart className="w-5 h-5 text-brand-strong" /> Order Summary
           </h2>
 
-          <div className="flex items-center gap-3.5 pb-4 border-b border-brown/10">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-line-warm/10">
             <img
               src={avatarFallback('NutzyCraft', 50)}
               alt="NutzyCraft"
               className="w-12 h-12 rounded-xl object-cover"
             />
             <div>
-              <div className="font-extrabold text-brown-dark text-sm">{decodedTitle}</div>
-              <div className="text-xs text-brown/60">Managed by Nutzycraft Pvt Ltd</div>
+              <div className="font-extrabold text-fg-strong text-sm">{decodedTitle}</div>
+              <div className="text-xs text-fg/60">Managed by Nutzycraft Pvt Ltd</div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-base font-extrabold text-brown-dark py-1">
+          <div className="flex items-center justify-between text-base font-extrabold text-fg-strong py-1">
             <span>Milestone Cost</span>
             <span>{amountParam ? formatCurrencyLkr(parseFloat(amountParam)) : 'LKR —'}</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-caramel/10 border border-caramel/25 text-xs text-brown-dark leading-relaxed flex gap-2.5">
-            <Info className="w-4 h-4 text-caramel shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-brand-strong/10 border border-brand-strong/25 text-xs text-fg-strong leading-relaxed flex gap-2.5">
+            <Info className="w-4 h-4 text-brand-strong shrink-0 mt-0.5" />
             <span>
               Payment is made directly to <strong>Nutzycraft Pvt Ltd</strong>. This milestone will be released to the
               project upon your approval of the delivered work.
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-cream/60 border border-brown/10 text-xs text-brown/70 space-y-1">
+          <div className="p-3.5 rounded-xl bg-canvas/60 border border-line-warm/10 text-xs text-fg/70 space-y-1">
             <div className="flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-brown/60" />
+              <FileText className="w-3.5 h-3.5 text-fg/60" />
               <span>
                 Contract Party: <strong>Nutzycraft Pvt Ltd</strong>
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-brown/60" />
+              <MapPin className="w-3.5 h-3.5 text-fg/60" />
               <span>Sri Lanka &bull; info@nutzycraft.com</span>
             </div>
           </div>

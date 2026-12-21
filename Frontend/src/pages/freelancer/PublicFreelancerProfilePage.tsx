@@ -44,29 +44,29 @@ export function PublicFreelancerProfilePage() {
                 ? '/freelancer/my-profile'
                 : '/'
           }
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-brown/75 hover:text-brown-dark mb-6"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-fg/75 hover:text-fg-strong mb-6"
         >
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
 
         {isLoading ? (
-          <div className="glass-panel p-14 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading freelancer profile...
+          <div className="glass-panel p-14 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading freelancer profile...
           </div>
         ) : error || !freelancer ? (
-          <div className="glass-panel p-10 text-center text-brown/70">Freelancer profile could not be loaded.</div>
+          <div className="glass-panel p-10 text-center text-fg/70">Freelancer profile could not be loaded.</div>
         ) : (
           <div className="space-y-6">
             {!freelancer.kycVerified && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 flex items-center gap-3 text-xs font-semibold text-amber-900">
-                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+              <div className="rounded-2xl border border-warning-200 bg-warning-50/90 p-4 flex items-center gap-3 text-xs font-semibold text-warning-900">
+                <Lock className="w-4 h-4 text-warning-600 shrink-0" />
                 <span>
                   Preview only — this profile is not public to clients until identity verification (KYC) is approved by an admin.
                 </span>
               </div>
             )}
             <div className="glass-panel overflow-hidden">
-              <div className="h-48 bg-gradient-to-r from-sky-100 via-caramel/20 to-amber-100">
+              <div className="h-48 bg-gradient-to-r from-info-100 via-brand-strong/20 to-warning-100">
                 {banner && <img src={banner} alt="Banner" className="w-full h-full object-cover" />}
               </div>
               <div className="p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 -mt-14 relative">
@@ -74,24 +74,24 @@ export function PublicFreelancerProfilePage() {
                   <img
                     src={avatar}
                     alt={fullName}
-                    className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                    className="w-28 h-28 rounded-full object-cover border-4 border-line-glass shadow-md bg-surface"
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-2xl font-extrabold text-brown-dark">{fullName}</h1>
+                      <h1 className="text-2xl font-extrabold text-fg-strong">{fullName}</h1>
                       {freelancer.kycVerified && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-100 text-success-800 text-[11px] font-extrabold">
                           <ShieldCheck className="w-3.5 h-3.5" /> Verified
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-bold text-caramel">{freelancer.title || 'Freelancer'}</p>
-                    <div className="flex items-center gap-4 mt-2 text-xs font-bold text-brown/70">
+                    <p className="text-sm font-bold text-brand-strong">{freelancer.title || 'Freelancer'}</p>
+                    <div className="flex items-center gap-4 mt-2 text-xs font-bold text-fg/70">
                       <span className="inline-flex items-center gap-1">
-                        <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                        <Star className="w-4 h-4 text-warning-500 fill-warning-400" />
                         {freelancer.rating ? Number(freelancer.rating).toFixed(1) : 'New'}
                       </span>
-                      <span className="text-base font-extrabold text-brown-dark">
+                      <span className="text-base font-extrabold text-fg-strong">
                         {formatCurrencyLkr(freelancer.hourlyRate || 0)}/hr
                       </span>
                     </div>
@@ -101,7 +101,7 @@ export function PublicFreelancerProfilePage() {
                 {freelancer.user?.id && backendUser && backendUser.id !== freelancer.user.id && (
                   <Link
                     to={`${msgBase}?userId=${freelancer.user.id}&name=${encodeURIComponent(fullName)}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark shadow-sm"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover shadow-sm"
                   >
                     <MessageSquare className="w-4 h-4" /> Contact Freelancer
                   </Link>
@@ -111,19 +111,19 @@ export function PublicFreelancerProfilePage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 glass-panel p-6 space-y-4">
-                <h2 className="text-lg font-extrabold text-brown-dark">Overview & Bio</h2>
-                <p className="text-sm text-brown/80 whitespace-pre-line leading-relaxed">
+                <h2 className="text-lg font-extrabold text-fg-strong">Overview & Bio</h2>
+                <p className="text-sm text-fg/80 whitespace-pre-line leading-relaxed">
                   {freelancer.bio || 'No biography available.'}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-brown/10 text-sm">
-                  <div className="flex items-center gap-2 text-brown/80">
-                    <Globe className="w-4 h-4 text-caramel" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-line-warm/10 text-sm">
+                  <div className="flex items-center gap-2 text-fg/80">
+                    <Globe className="w-4 h-4 text-brand-strong" />
                     <span>
                       <strong>Languages:</strong> {freelancer.languages || 'Not specified'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-brown/80">
-                    <Layers className="w-4 h-4 text-caramel" />
+                  <div className="flex items-center gap-2 text-fg/80">
+                    <Layers className="w-4 h-4 text-brand-strong" />
                     <span>
                       <strong>Work Style:</strong> {freelancer.workStyle || 'Not specified'}
                     </span>
@@ -132,17 +132,17 @@ export function PublicFreelancerProfilePage() {
               </div>
 
               <div className="glass-panel p-6">
-                <h2 className="text-lg font-extrabold text-brown-dark flex items-center gap-2 mb-3">
-                  <Sparkles className="w-4 h-4 text-caramel" /> Skills
+                <h2 className="text-lg font-extrabold text-fg-strong flex items-center gap-2 mb-3">
+                  <Sparkles className="w-4 h-4 text-brand-strong" /> Skills
                 </h2>
                 {!freelancer.skills?.length ? (
-                  <p className="text-xs text-brown/60">No skills listed.</p>
+                  <p className="text-xs text-fg/60">No skills listed.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {freelancer.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="px-3 py-1 rounded-full bg-cream border border-brown/15 text-xs font-bold text-brown-dark"
+                        className="px-3 py-1 rounded-full bg-canvas border border-line-warm/15 text-xs font-bold text-fg-strong"
                       >
                         {skill}
                       </span>

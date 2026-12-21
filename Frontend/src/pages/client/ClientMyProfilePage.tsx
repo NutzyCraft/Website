@@ -31,18 +31,18 @@ export function ClientMyProfilePage() {
       actions={
         <Link
           to="/client/settings"
-          className="inline-flex items-center gap-2 rounded-full border-2 border-primary px-4 py-2 text-sm font-bold text-text-main hover:bg-primary hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full border-2 border-brand px-4 py-2 text-sm font-bold text-fg hover:bg-brand hover:text-on-brand"
         >
           <Edit className="h-4 w-4" /> Edit Profile
         </Link>
       }
     >
       {isLoading || !client ? (
-        <div className="glass-card p-10 text-center text-sm text-text-muted">Loading profile...</div>
+        <div className="glass-card p-10 text-center text-sm text-fg-muted">Loading profile...</div>
       ) : (
         <div className="glass-card overflow-hidden">
           <div
-            className="h-44 w-full bg-gradient-to-r from-primary/40 to-secondary/40"
+            className="h-44 w-full bg-gradient-to-r from-brand/40 to-brand-secondary/40"
             style={
               client.bannerImage
                 ? { backgroundImage: `url(${safeExternalUrl(client.bannerImage)})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -55,27 +55,27 @@ export function ClientMyProfilePage() {
                 <img
                   src={client.profileImage ? safeExternalUrl(client.profileImage) : avatarFallback(displayName, 200)}
                   alt={displayName}
-                  className="h-28 w-28 rounded-full border-4 border-white object-cover shadow-md"
+                  className="h-28 w-28 rounded-full border-4 border-line-glass object-cover shadow-md"
                 />
                 <div className="pb-1">
                   <h2 className="font-heading text-2xl font-extrabold">{displayName}</h2>
-                  <p className="text-sm font-semibold text-text-muted">{client.industry || 'General'}</p>
-                  <div className="mt-1 flex items-center gap-1 text-amber-500">
-                    <Star className="h-4 w-4 fill-amber-400" />
-                    <span className="text-xs font-bold text-text-muted">({(data?.rating ?? 0).toFixed(1)})</span>
+                  <p className="text-sm font-semibold text-fg-muted">{client.industry || 'General'}</p>
+                  <div className="mt-1 flex items-center gap-1 text-warning-500">
+                    <Star className="h-4 w-4 fill-warning-400" />
+                    <span className="text-xs font-bold text-fg-muted">({(data?.rating ?? 0).toFixed(1)})</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="mb-6 flex flex-wrap gap-6 text-sm text-text-muted">
+            <div className="mb-6 flex flex-wrap gap-6 text-sm text-fg-muted">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-primary" /> {client.billingAddress || 'Location not set'}
+                <MapPin className="h-4 w-4 text-brand" /> {client.billingAddress || 'Location not set'}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="h-4 w-4 text-primary" />
+                <Globe className="h-4 w-4 text-brand" />
                 {rawWebsite && websiteHref !== '#' ? (
-                  <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline">
+                  <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="font-bold text-brand hover:underline">
                     {rawWebsite}
                   </a>
                 ) : (
@@ -84,24 +84,24 @@ export function ClientMyProfilePage() {
               </span>
             </div>
 
-            <div className="mb-6 grid grid-cols-3 gap-4 rounded-2xl bg-stone-50 p-5 text-center">
+            <div className="mb-6 grid grid-cols-3 gap-4 rounded-2xl bg-surface-sunken p-5 text-center">
               <div>
                 <div className="font-heading text-2xl font-extrabold">{data?.totalHires ?? 0}</div>
-                <div className="text-xs font-bold text-text-muted">Total Hires</div>
+                <div className="text-xs font-bold text-fg-muted">Total Hires</div>
               </div>
               <div>
                 <div className="font-heading text-2xl font-extrabold">Rs {(data?.totalSpent ?? 0).toFixed(2)}</div>
-                <div className="text-xs font-bold text-text-muted">Total Spent</div>
+                <div className="text-xs font-bold text-fg-muted">Total Spent</div>
               </div>
               <div>
                 <div className="font-heading text-2xl font-extrabold">{data?.memberSince ?? 2026}</div>
-                <div className="text-xs font-bold text-text-muted">Member Since</div>
+                <div className="text-xs font-bold text-fg-muted">Member Since</div>
               </div>
             </div>
 
             <div>
               <h3 className="mb-2 font-heading text-lg font-extrabold">About</h3>
-              <p className="whitespace-pre-line text-sm text-text-muted">
+              <p className="whitespace-pre-line text-sm text-fg-muted">
                 {client.description || 'No description provided.'}
               </p>
             </div>

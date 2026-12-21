@@ -10,23 +10,23 @@ export function PricingPage() {
           <h1 className="font-heading text-4xl font-extrabold sm:text-5xl">
             Simple <span className="gradient-text">Pricing</span>
           </h1>
-          <p className="mt-3 text-base text-text-muted">Transparent models to help you scale.</p>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-stone-600">
+          <p className="mt-3 text-base text-fg-muted">Transparent models to help you scale.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-fg-secondary">
             NutzyCraft operates as a <strong>digital services agency</strong> with transparent pricing for both our
             clients and our subcontractor network.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-          <div className="glass-card flex flex-col border-t-4 border-t-secondary p-7">
-            <span className="mb-3 w-fit rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
+          <div className="glass-card flex flex-col border-t-4 border-t-brand-secondary p-7">
+            <span className="mb-3 w-fit rounded-full bg-info-100 px-3 py-1 text-xs font-bold text-info-800">
               FOR CLIENTS
             </span>
             <h3 className="text-center font-heading text-xl font-extrabold">Transparent Project Pricing</h3>
-            <div className="my-5 text-center font-heading text-5xl font-extrabold text-primary">
-              0%<span className="text-base font-normal text-stone-400"> client fees</span>
+            <div className="my-5 text-center font-heading text-5xl font-extrabold text-brand">
+              0%<span className="text-base font-normal text-fg-subtle"> client fees</span>
             </div>
-            <p className="mb-6 text-center text-sm text-text-muted">
+            <p className="mb-6 text-center text-sm text-fg-muted">
               You pay exactly the quoted milestone price. No hidden checkout fees.
             </p>
             <ul className="mb-6 flex-1 space-y-3 text-sm">
@@ -37,33 +37,33 @@ export function PricingPage() {
                 'Full IP transfer upon milestone approval',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
             <Link
               to="/register"
-              className="rounded-full border-2 border-primary py-2.5 text-center font-heading text-sm font-bold text-text-main hover:bg-primary hover:text-white"
+              className="rounded-full border-2 border-brand py-2.5 text-center font-heading text-sm font-bold text-fg hover:bg-brand hover:text-on-brand"
             >
               Post a Project
             </Link>
           </div>
 
-          <div className="glass-card relative flex flex-col border-t-4 border-t-primary p-7 shadow-xl">
-            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-extrabold text-white">
+          <div className="glass-card relative flex flex-col border-t-4 border-t-brand p-7 shadow-xl">
+            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-extrabold text-on-brand">
               MOST POPULAR
             </span>
             <h3 className="mt-2 text-center font-heading text-xl font-extrabold">Managed Projects</h3>
-            <div className="my-5 text-center font-heading text-4xl font-extrabold text-text-main">Custom</div>
-            <p className="mb-6 text-center text-sm text-text-muted">
+            <div className="my-5 text-center font-heading text-4xl font-extrabold text-fg">Custom</div>
+            <p className="mb-6 text-center text-sm text-fg-muted">
               For end-to-end development with full agency oversight.
             </p>
             <ul className="mb-6 flex-1 space-y-3 text-sm">
               {['Dedicated Project Manager', 'Quality Assurance (QA)', 'Milestone-Based Delivery', 'Full IP Transfer'].map(
                 (line) => (
                   <li key={line} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                     <span>{line}</span>
                   </li>
                 )
@@ -71,21 +71,21 @@ export function PricingPage() {
             </ul>
             <Link
               to="/contact"
-              className="rounded-full bg-primary py-2.5 text-center font-heading text-sm font-bold text-white hover:bg-primary-dark"
+              className="rounded-full bg-brand py-2.5 text-center font-heading text-sm font-bold text-on-brand hover:bg-brand-strong"
             >
               Get a Quote
             </Link>
           </div>
 
-          <div className="glass-card flex flex-col border-t-4 border-t-lime-600 p-7">
-            <span className="mb-3 w-fit rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">
+          <div className="glass-card flex flex-col border-t-4 border-t-tag-lime-600 p-7">
+            <span className="mb-3 w-fit rounded-full bg-tag-lime-100 px-3 py-1 text-xs font-bold text-tag-lime-800">
               FOR SUBCONTRACTORS
             </span>
             <h3 className="text-center font-heading text-xl font-extrabold">Industry-Leading Rates</h3>
-            <div className="my-5 text-center font-heading text-5xl font-extrabold text-lime-600">
-              90%+<span className="text-base font-normal text-stone-400"> milestone rate</span>
+            <div className="my-5 text-center font-heading text-5xl font-extrabold text-tag-lime-600">
+              90%+<span className="text-base font-normal text-fg-subtle"> milestone rate</span>
             </div>
-            <p className="mb-6 text-center text-sm text-text-muted">
+            <p className="mb-6 text-center text-sm text-fg-muted">
               We handle client acquisition, contracts, and payments so you focus on craft.
             </p>
             <ul className="mb-6 flex-1 space-y-3 text-sm">
@@ -96,14 +96,14 @@ export function PricingPage() {
                 'Dedicated agency support',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-tag-lime-600" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
             <Link
               to="/register"
-              className="rounded-full border-2 border-lime-600 py-2.5 text-center font-heading text-sm font-bold text-lime-700 hover:bg-lime-600 hover:text-white"
+              className="rounded-full border-2 border-tag-lime-600 py-2.5 text-center font-heading text-sm font-bold text-tag-lime-700 hover:bg-tag-lime-600 hover:text-on-brand"
             >
               Join as Subcontractor
             </Link>
@@ -112,11 +112,11 @@ export function PricingPage() {
 
         <div className="glass-card mt-12 p-8 text-center">
           <h3 className="font-heading text-xl font-extrabold">Why No Hidden Fees?</h3>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-text-muted">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-fg-muted">
             NutzyCraft quotes a fixed project price and manages delivery ourselves—no split fees or surprise checkout
             add-ons.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-6 text-sm font-bold text-primary">
+          <div className="mt-5 flex flex-wrap justify-center gap-6 text-sm font-bold text-brand">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4" /> Regulated by Sri Lankan Law
             </span>

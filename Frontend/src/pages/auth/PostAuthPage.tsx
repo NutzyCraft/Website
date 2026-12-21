@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { roleHomePath, useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from '../../components/shared/ThemeToggle';
 
 export function PostAuthPage() {
   const { isLoaded, isSignedIn, syncWithBackend } = useAuth();
@@ -51,15 +52,16 @@ export function PostAuthPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
+      <ThemeToggle className="fixed right-4 top-4 z-50 shadow-md" />
       <div className="glass-card w-full max-w-md p-10 text-center">
-        {!error && <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-primary" />}
-        <p className="font-heading text-lg font-extrabold text-text-main">
+        {!error && <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-brand" />}
+        <p className="font-heading text-lg font-extrabold text-fg">
           {error ? 'Something went wrong.' : 'Completing your sign-in...'}
         </p>
         {error && (
           <>
-            <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</div>
-            <Link to="/logout" className="mt-4 inline-block text-xs font-bold text-primary hover:underline">
+            <div className="mt-4 rounded-xl bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-600">{error}</div>
+            <Link to="/logout" className="mt-4 inline-block text-xs font-bold text-brand hover:underline">
               Sign out &amp; try another account
             </Link>
           </>

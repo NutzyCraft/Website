@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from '../shared/ThemeToggle';
 import { apiFetch, avatarFallback } from '../../lib/api';
 import type { FreelancerMyProfileDTO, NotificationDTO, UserProfileDTO, UserRole } from '../../types/api';
 
@@ -148,7 +149,7 @@ export function DashboardLayout({
     <div className={`flex h-full flex-col py-6 ${collapsed ? 'px-2.5' : 'px-4'}`}>
       <div className={`mb-8 flex items-center ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
         {!collapsed && (
-          <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-text-main">
+          <Link to="/" className="flex items-center gap-3 font-heading text-2xl font-extrabold text-fg">
             <img src="/logo.jpg" alt="Logo" className="h-11 w-11 rounded-full object-cover shrink-0" />
             <span className="truncate">NutzyCraft</span>
           </Link>
@@ -156,7 +157,7 @@ export function DashboardLayout({
         <button
           type="button"
           onClick={() => setDesktopCollapsed((prev) => !prev)}
-          className="hidden cursor-pointer rounded-xl p-2 text-text-main hover:bg-stone-100 lg:inline-flex"
+          className="hidden cursor-pointer rounded-xl p-2 text-fg hover:bg-surface-muted lg:inline-flex"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -166,7 +167,7 @@ export function DashboardLayout({
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="rounded-lg p-1.5 text-text-muted hover:bg-stone-100 lg:hidden"
+          className="rounded-lg p-1.5 text-fg-muted hover:bg-surface-muted lg:hidden"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />
@@ -196,30 +197,30 @@ export function DashboardLayout({
                 } ${
                   active
                     ? role === 'ADMIN'
-                      ? 'bg-admin text-white shadow-md'
-                      : 'bg-primary text-white shadow-md'
-                    : 'text-text-main hover:bg-[#FFF5F2] hover:text-primary'
+                      ? 'bg-admin text-on-brand shadow-md'
+                      : 'bg-brand text-on-brand shadow-md'
+                    : 'text-fg hover:bg-surface-hover hover:text-brand'
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
                 {showNotifBadge &&
                   (collapsed ? (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white shadow-sm ring-2 ring-white">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-extrabold leading-none text-on-brand shadow-sm ring-2 ring-surface">
                       {badgeLabel}
                     </span>
                   ) : (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-extrabold leading-none text-white shadow-sm">
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-danger-500 px-1.5 text-[11px] font-extrabold leading-none text-on-brand shadow-sm">
                       {badgeLabel}
                     </span>
                   ))}
                 {locked &&
                   (collapsed ? (
                     <Lock
-                      className={`absolute right-1.5 top-1.5 h-3 w-3 ${active ? 'text-white/85' : 'text-amber-600'}`}
+                      className={`absolute right-1.5 top-1.5 h-3 w-3 ${active ? 'text-on-brand/85' : 'text-warning-600'}`}
                     />
                   ) : (
-                    <Lock className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white/80' : 'text-amber-600'}`} />
+                    <Lock className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-on-brand/80' : 'text-warning-600'}`} />
                   ))}
               </Link>
             </li>
@@ -228,14 +229,14 @@ export function DashboardLayout({
       </ul>
 
       <div
-        className={`mt-6 flex items-center rounded-2xl bg-[#F9F7F5] ${
+        className={`mt-6 flex items-center rounded-2xl bg-canvas ${
           collapsed ? 'flex-col gap-2 p-2.5' : 'gap-3 p-3.5'
         }`}
       >
         {role === 'ADMIN' && !profile?.profileImage ? (
           <div
             title={collapsed ? `${displayName} (${displaySubtitle})` : undefined}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin font-bold text-white"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin font-bold text-on-brand"
           >
             A
           </div>
@@ -249,15 +250,15 @@ export function DashboardLayout({
         )}
         {!collapsed && (
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-bold text-text-main">{displayName}</div>
-            <div className="truncate text-xs text-text-muted">{displaySubtitle}</div>
+            <div className="truncate text-sm font-bold text-fg">{displayName}</div>
+            <div className="truncate text-xs text-fg-muted">{displaySubtitle}</div>
           </div>
         )}
         <Link
           to="/logout"
           title="Log Out"
           aria-label="Log Out"
-          className="rounded-lg p-1.5 text-text-muted hover:bg-white hover:text-red-500"
+          className="rounded-lg p-1.5 text-fg-muted hover:bg-surface hover:text-danger-500"
         >
           <LogOut className="h-4 w-4" />
         </Link>
@@ -266,10 +267,10 @@ export function DashboardLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-bg-dashboard">
+    <div className="flex min-h-screen bg-app">
       {/* Desktop Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-stone-200/70 bg-white shadow-xs transition-[width] duration-300 ease-in-out lg:block ${
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-line/70 bg-surface shadow-xs transition-[width] duration-300 ease-in-out lg:block ${
           desktopCollapsed ? 'w-20' : 'w-72'
         }`}
       >
@@ -279,8 +280,8 @@ export function DashboardLayout({
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/30" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-72 bg-white shadow-xl">{renderSidebarContent(false)}</aside>
+          <div className="fixed inset-0 bg-scrim/30" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative z-10 w-72 bg-surface shadow-xl">{renderSidebarContent(false)}</aside>
         </div>
       )}
 
@@ -296,19 +297,22 @@ export function DashboardLayout({
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="cursor-pointer rounded-xl border border-stone-200 bg-white p-2.5 text-text-main shadow-xs hover:bg-stone-50 lg:hidden"
+                className="cursor-pointer rounded-xl border border-line bg-surface p-2.5 text-fg shadow-xs hover:bg-surface-sunken lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-5 w-5" />
               </button>
               {title && (
                 <div>
-                  <h1 className="font-heading text-3xl font-extrabold text-text-main">{title}</h1>
-                  {subtitle && <p className="text-base text-text-muted">{subtitle}</p>}
+                  <h1 className="font-heading text-3xl font-extrabold text-fg">{title}</h1>
+                  {subtitle && <p className="text-base text-fg-muted">{subtitle}</p>}
                 </div>
               )}
             </div>
-            {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+            <div className="flex flex-wrap items-center gap-3">
+              {actions}
+              <ThemeToggle />
+            </div>
           </div>
           {children}
         </div>

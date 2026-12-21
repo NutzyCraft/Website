@@ -25,12 +25,12 @@ export function AdminNotificationsPage() {
     >
       <div className="glass-panel p-6 max-w-4xl">
         {isLoading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading admin alerts...
+          <div className="py-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+            <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading admin alerts...
           </div>
         ) : notifications.length === 0 ? (
-          <div className="py-12 text-center text-brown/60 space-y-2">
-            <Bell className="w-10 h-10 text-caramel mx-auto opacity-70" />
+          <div className="py-12 text-center text-fg/60 space-y-2">
+            <Bell className="w-10 h-10 text-brand-strong mx-auto opacity-70" />
             <p className="font-bold">No platform notifications yet.</p>
           </div>
         ) : (
@@ -42,18 +42,18 @@ export function AdminNotificationsPage() {
                 <div
                   key={n.id}
                   className={`p-4 rounded-xl border transition-colors ${
-                    n.read ? 'bg-white/75 border-brown/10' : 'bg-amber-50/70 border-caramel/30'
+                    n.read ? 'bg-surface/75 border-line-warm/10' : 'bg-warning-50/70 border-brand-strong/30'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <span className="font-extrabold text-sm text-brown-dark">{n.title}</span>
-                    <span className="text-xs text-brown/55">
+                    <span className="font-extrabold text-sm text-fg-strong">{n.title}</span>
+                    <span className="text-xs text-fg/55">
                       {dateStr ? new Date(dateStr).toLocaleString() : ''}
                     </span>
                   </div>
-                  <p className="text-xs text-brown/75 leading-relaxed">{n.message}</p>
+                  <p className="text-xs text-fg/75 leading-relaxed">{n.message}</p>
                   {target && (
-                    <Link to={target} className="inline-block mt-2 text-xs font-bold text-caramel hover:underline">
+                    <Link to={target} className="inline-block mt-2 text-xs font-bold text-brand-strong hover:underline">
                       Open Related Item &rarr;
                     </Link>
                   )}

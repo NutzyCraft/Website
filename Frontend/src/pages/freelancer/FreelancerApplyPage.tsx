@@ -87,8 +87,8 @@ export function FreelancerApplyPage() {
       subtitle={job ? `Applying for "${job.title}"` : 'Submit your bid and cover letter'}
     >
       {loadingProfile ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Checking verification status...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Checking verification status...
         </div>
       ) : !isKycVerified ? (
         <KycLockedGate
@@ -97,31 +97,31 @@ export function FreelancerApplyPage() {
           feature="applying for jobs and submitting proposals"
         />
       ) : !jobId ? (
-        <div className="glass-panel p-8 text-center text-brown/70">
+        <div className="glass-panel p-8 text-center text-fg/70">
           No job specified.{' '}
-          <Link to="/freelancer/find-jobs" className="text-caramel font-bold hover:underline">
+          <Link to="/freelancer/find-jobs" className="text-brand-strong font-bold hover:underline">
             Browse jobs
           </Link>
           .
         </div>
       ) : isLoading ? (
-        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-brown/70 font-semibold">
-          <Loader2 className="w-5 h-5 animate-spin text-caramel" /> Loading job details...
+        <div className="glass-panel p-12 flex items-center justify-center gap-2 text-fg/70 font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-strong" /> Loading job details...
         </div>
       ) : !job ? (
-        <div className="glass-panel p-8 text-center text-red-600 font-semibold">Job not found.</div>
+        <div className="glass-panel p-8 text-center text-danger-600 font-semibold">Job not found.</div>
       ) : (
         <div className="glass-panel p-6 sm:p-8 max-w-4xl space-y-6">
           {/* Job Summary */}
-          <div className="p-5 rounded-2xl bg-cream/60 border border-brown/10 space-y-3">
-            <h2 className="text-lg font-extrabold text-brown-dark">{job.title}</h2>
-            <p className="text-sm text-brown/80 whitespace-pre-line">{job.description}</p>
-            <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-700">
+          <div className="p-5 rounded-2xl bg-canvas/60 border border-line-warm/10 space-y-3">
+            <h2 className="text-lg font-extrabold text-fg-strong">{job.title}</h2>
+            <p className="text-sm text-fg/80 whitespace-pre-line">{job.description}</p>
+            <div className="flex items-center gap-2 text-sm font-extrabold text-success-700">
               <Wallet className="w-4 h-4" /> Budget: {formatCurrencyLkr(job.budget)}
             </div>
             {clientAttachments.length > 0 && (
               <div className="pt-2 space-y-1">
-                <div className="text-xs font-bold text-brown/70">Client Attachments:</div>
+                <div className="text-xs font-bold text-fg/70">Client Attachments:</div>
                 {clientAttachments.map((url, idx) => {
                   const safe = safeExternalUrl(url);
                   const name = url.split('/').pop() || `Attachment ${idx + 1}`;
@@ -132,7 +132,7 @@ export function FreelancerApplyPage() {
                         href={safe}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-xs font-bold text-caramel hover:underline"
+                        className="flex items-center gap-1.5 text-xs font-bold text-brand-strong hover:underline"
                       >
                         <Paperclip className="w-3.5 h-3.5" /> {name}
                       </a>
@@ -147,7 +147,7 @@ export function FreelancerApplyPage() {
           {job.client && (
             <Link
               to={`/freelancer/view-client?id=${job.client.id}`}
-              className="flex items-center gap-3.5 p-4 rounded-2xl bg-white/80 border border-brown/10 hover:border-caramel/40 transition-colors"
+              className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface/80 border border-line-warm/10 hover:border-brand-strong/40 transition-colors"
             >
               <img
                 src={safeExternalUrl(job.client.profilePictureUrl) || avatarFallback(clientName, 48)}
@@ -155,8 +155,8 @@ export function FreelancerApplyPage() {
                 className="w-12 h-12 rounded-full object-cover"
               />
               <div>
-                <div className="font-extrabold text-brown-dark text-sm">{clientName}</div>
-                <div className="text-xs text-brown/60">Client &middot; Click to view profile</div>
+                <div className="font-extrabold text-fg-strong text-sm">{clientName}</div>
+                <div className="text-xs text-fg/60">Client &middot; Click to view profile</div>
               </div>
             </Link>
           )}
@@ -164,10 +164,10 @@ export function FreelancerApplyPage() {
           {/* Proposal Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <h3 className="text-base font-extrabold text-brown-dark mb-3">1. Terms</h3>
+              <h3 className="text-base font-extrabold text-fg-strong mb-3">1. Terms</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold text-brown-dark mb-1.5">Bid Amount (LKR)</label>
+                  <label className="block text-sm font-bold text-fg-strong mb-1.5">Bid Amount (LKR)</label>
                   <input
                     type="number"
                     min="1"
@@ -176,11 +176,11 @@ export function FreelancerApplyPage() {
                     value={bidAmount}
                     onChange={(e) => setBidAmount(e.target.value)}
                     placeholder="e.g., 45000"
-                    className="w-full px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                    className="w-full px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-brown-dark mb-1.5">Delivery Time</label>
+                  <label className="block text-sm font-bold text-fg-strong mb-1.5">Delivery Time</label>
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -189,12 +189,12 @@ export function FreelancerApplyPage() {
                       value={deliveryTime}
                       onChange={(e) => setDeliveryTime(e.target.value)}
                       placeholder="e.g., 7"
-                      className="flex-1 px-4 py-2.5 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
                     />
                     <select
                       value={deliveryUnit}
                       onChange={(e) => setDeliveryUnit(e.target.value as 'Days' | 'Weeks')}
-                      className="px-3 py-2.5 rounded-xl border border-brown/20 bg-white text-sm font-bold text-brown-dark focus:outline-none focus:border-caramel"
+                      className="px-3 py-2.5 rounded-xl border border-line-warm/20 bg-surface text-sm font-bold text-fg-strong focus:outline-none focus:border-brand-strong"
                     >
                       <option value="Days">Days</option>
                       <option value="Weeks">Weeks</option>
@@ -205,22 +205,22 @@ export function FreelancerApplyPage() {
             </div>
 
             <div>
-              <h3 className="text-base font-extrabold text-brown-dark mb-2">2. Cover Letter</h3>
+              <h3 className="text-base font-extrabold text-fg-strong mb-2">2. Cover Letter</h3>
               <textarea
                 rows={6}
                 required
                 value={coverLetter}
                 onChange={(e) => setCoverLetter(e.target.value)}
                 placeholder="Describe your relevant experience, approach to this project, and why the client should hire you..."
-                className="w-full px-4 py-3 rounded-xl border border-brown/20 bg-white/85 text-sm text-brown-dark focus:outline-none focus:border-caramel"
+                className="w-full px-4 py-3 rounded-xl border border-line-warm/20 bg-surface/85 text-sm text-fg-strong focus:outline-none focus:border-brand-strong"
               />
             </div>
 
             <div>
-              <h3 className="text-base font-extrabold text-brown-dark mb-2">3. Attachments (Optional)</h3>
-              <label className="cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-brown/20 bg-white/60 hover:border-caramel transition-colors">
-                <UploadCloud className="w-7 h-7 text-caramel mb-1.5" />
-                <span className="text-sm font-bold text-brown-dark">Click to attach portfolio samples or PDFs</span>
+              <h3 className="text-base font-extrabold text-fg-strong mb-2">3. Attachments (Optional)</h3>
+              <label className="cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-line-warm/20 bg-surface/60 hover:border-brand-strong transition-colors">
+                <UploadCloud className="w-7 h-7 text-brand-strong mb-1.5" />
+                <span className="text-sm font-bold text-fg-strong">Click to attach portfolio samples or PDFs</span>
                 <input
                   type="file"
                   multiple
@@ -238,13 +238,13 @@ export function FreelancerApplyPage() {
                   {files.map((f, idx) => (
                     <li
                       key={`${f.name}-${idx}`}
-                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-brown/10 text-xs font-semibold text-brown-dark"
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-surface border border-line-warm/10 text-xs font-semibold text-fg-strong"
                     >
                       <span className="truncate">{f.name}</span>
                       <button
                         type="button"
                         onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-red-500 hover:text-red-700 cursor-pointer"
+                        className="text-danger-500 hover:text-danger-700 cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -257,14 +257,14 @@ export function FreelancerApplyPage() {
             <div className="flex justify-end gap-3 pt-2">
               <Link
                 to="/freelancer/find-jobs"
-                className="px-5 py-2.5 rounded-xl border border-brown/20 bg-white/80 text-sm font-bold text-brown-dark hover:bg-white"
+                className="px-5 py-2.5 rounded-xl border border-line-warm/20 bg-surface/80 text-sm font-bold text-fg-strong hover:bg-surface"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={submitMutation.isPending}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brown text-white text-sm font-bold hover:bg-brown-dark disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-ink text-on-brand text-sm font-bold hover:bg-brand-ink-hover disabled:opacity-60 cursor-pointer"
               >
                 {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 Submit Proposal

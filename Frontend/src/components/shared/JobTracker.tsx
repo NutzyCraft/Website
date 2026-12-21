@@ -149,11 +149,11 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   });
 
   if (!jobId) {
-    return <div className="glass-card p-8 text-center text-sm text-text-muted">No Job ID specified.</div>;
+    return <div className="glass-card p-8 text-center text-sm text-fg-muted">No Job ID specified.</div>;
   }
 
   if (jobLoading || !job) {
-    return <div className="glass-card p-8 text-center text-sm text-text-muted">Loading project tracking...</div>;
+    return <div className="glass-card p-8 text-center text-sm text-fg-muted">Loading project tracking...</div>;
   }
 
   const timelineLabels = job.timelineLabels
@@ -205,12 +205,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   return (
     <div className="space-y-6">
       {paymentParam === 'success' && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-2xl border border-success-200 bg-success-50 px-5 py-3 text-sm font-bold text-success-800">
           PayHere checkout completed! Your payment is being confirmed and reflected on your milestone.
         </div>
       )}
       {paymentParam === 'cancelled' && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm font-bold text-amber-800">
+        <div className="rounded-2xl border border-warning-200 bg-warning-50 px-5 py-3 text-sm font-bold text-warning-800">
           Payment was cancelled before completion.
         </div>
       )}
@@ -219,10 +219,10 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
       <div className="glass-card flex flex-wrap items-center justify-between gap-6 p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h2 className="font-heading text-xl font-extrabold text-text-main">{job.title}</h2>
-            <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-text-main">{job.status}</span>
+            <h2 className="font-heading text-xl font-extrabold text-fg">{job.title}</h2>
+            <span className="rounded-full bg-brand/15 px-3 py-1 text-xs font-bold text-fg">{job.status}</span>
           </div>
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-fg-muted">
             Budget: <strong>Rs {job.budget ?? 0}</strong> • Duration: <strong>{job.duration || 'TBD'}</strong>
           </p>
         </div>
@@ -231,7 +231,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           {mode === 'client' && job.freelancer && !job.freelancer.deletedAt && (
             <Link
               to={`/client/messages?userId=${job.freelancer.id}&name=${encodeURIComponent(job.freelancer.fullName)}`}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-primary px-4 py-2 text-sm font-bold text-text-main hover:bg-primary hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-brand px-4 py-2 text-sm font-bold text-fg hover:bg-brand hover:text-on-brand"
             >
               <MessageSquare className="h-4 w-4" /> Message {job.freelancer.fullName}
             </Link>
@@ -239,7 +239,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           {mode === 'freelancer' && job.client && !job.client.deletedAt && (
             <Link
               to={`/freelancer/messages?userId=${job.client.id}&name=${encodeURIComponent(job.client.fullName)}`}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-primary px-4 py-2 text-sm font-bold text-text-main hover:bg-primary hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-brand px-4 py-2 text-sm font-bold text-fg hover:bg-brand hover:text-on-brand"
             >
               <MessageSquare className="h-4 w-4" /> Message {job.client.fullName}
             </Link>
@@ -253,7 +253,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                   completeJobMutation.mutate();
                 }
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-primary-dark"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand shadow-sm hover:bg-brand-strong"
             >
               <CheckCheck className="h-4 w-4" /> Complete Project
             </button>
@@ -261,14 +261,14 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
 
           {canReview &&
             (myRating ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success-100 px-4 py-1.5 text-xs font-bold text-success-700">
                 <CheckCircle2 className="h-4 w-4" /> You rated: {myRating}/5
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand"
               >
                 <Star className="h-4 w-4" /> Leave Review
               </button>
@@ -286,12 +286,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               className="h-11 w-11 rounded-full object-cover"
             />
             <div>
-              <div className="text-xs font-bold uppercase text-text-muted">Client</div>
-              <div className="font-bold text-text-main">{job.client?.fullName || 'Unknown'}</div>
+              <div className="text-xs font-bold uppercase text-fg-muted">Client</div>
+              <div className="font-bold text-fg">{job.client?.fullName || 'Unknown'}</div>
               {job.client?.id && (
                 <Link
                   to={`/admin/users/profile?userId=${job.client.id}&role=CLIENT`}
-                  className="text-xs font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-brand hover:underline"
                 >
                   View Profile
                 </Link>
@@ -305,12 +305,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               className="h-11 w-11 rounded-full object-cover"
             />
             <div>
-              <div className="text-xs font-bold uppercase text-text-muted">Freelancer</div>
-              <div className="font-bold text-text-main">{job.freelancer?.fullName || 'Not Assigned'}</div>
+              <div className="text-xs font-bold uppercase text-fg-muted">Freelancer</div>
+              <div className="font-bold text-fg">{job.freelancer?.fullName || 'Not Assigned'}</div>
               {job.freelancer?.id && (
                 <Link
                   to={`/admin/users/profile?userId=${job.freelancer.id}&role=FREELANCER`}
-                  className="text-xs font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-brand hover:underline"
                 >
                   View Profile
                 </Link>
@@ -331,7 +331,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                 setTimelineInputs(activeLabels);
                 setTimelineModalOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-text-main hover:border-primary"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-xs font-bold text-fg hover:border-brand"
             >
               <Edit3 className="h-3.5 w-3.5" /> Edit Steps
             </button>
@@ -339,9 +339,9 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
         </div>
 
         <div className="relative">
-          <div className="h-2 w-full rounded-full bg-stone-200">
+          <div className="h-2 w-full rounded-full bg-surface-strong">
             <div
-              className="h-2 rounded-full bg-primary transition-all duration-300"
+              className="h-2 rounded-full bg-brand transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -370,15 +370,15 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition ${
                       completed
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-success-500 text-on-brand'
                         : active
-                          ? 'bg-primary text-white ring-4 ring-primary/25'
-                          : 'bg-stone-200 text-stone-600'
+                          ? 'bg-brand text-on-brand ring-4 ring-brand/25'
+                          : 'bg-surface-strong text-fg-secondary'
                     }`}
                   >
                     {completed ? <Check className="h-4 w-4" /> : stepNum}
                   </div>
-                  <span className="mt-2 text-xs font-bold text-text-main">{label}</span>
+                  <span className="mt-2 text-xs font-bold text-fg">{label}</span>
                 </button>
               );
             })}
@@ -395,7 +395,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               <button
                 type="button"
                 onClick={() => setMilestoneModalOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-on-brand"
               >
                 <Plus className="h-4 w-4" /> Add New
               </button>
@@ -403,7 +403,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           </div>
 
           {milestones.length === 0 ? (
-            <div className="rounded-xl border border-stone-200 bg-white p-6 text-center text-sm text-text-muted">
+            <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">
               No milestones created yet.
             </div>
           ) : (
@@ -414,7 +414,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                 return (
                   <div
                     key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4"
                   >
                     <div className="flex items-start gap-3">
                       {mode !== 'admin' && (
@@ -428,13 +428,13 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                               status: e.target.checked ? 'COMPLETED' : 'PENDING',
                             })
                           }
-                          className="mt-1 h-4 w-4 accent-primary"
+                          className="mt-1 h-4 w-4 accent-brand"
                         />
                       )}
                       <div>
-                        <h4 className="font-bold text-text-main">{m.title}</h4>
-                        {m.description && <p className="text-sm text-text-muted">{m.description}</p>}
-                        <p className="mt-1 text-xs text-stone-400">
+                        <h4 className="font-bold text-fg">{m.title}</h4>
+                        {m.description && <p className="text-sm text-fg-muted">{m.description}</p>}
+                        <p className="mt-1 text-xs text-fg-subtle">
                           Due: {m.dueDate || 'N/A'} • Rs {m.amount ?? 0} • Created by: {m.createdBy || 'Unknown'}
                         </p>
                       </div>
@@ -444,7 +444,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                       {mode === 'client' && !isPaid && (m.amount ?? 0) > 0 && (
                         <Link
                           to={`/payment?milestoneId=${m.id}&jobId=${jobId}&amount=${m.amount}&title=${encodeURIComponent(m.title)}`}
-                          className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white hover:bg-primary-dark"
+                          className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
                         >
                           Fund via PayHere
                         </Link>
@@ -452,10 +452,10 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-bold ${
                           isPaid
-                            ? 'bg-emerald-100 text-emerald-700'
+                            ? 'bg-success-100 text-success-700'
                             : isCompleted
-                              ? 'bg-sky-100 text-sky-700'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-info-100 text-info-700'
+                              : 'bg-warning-100 text-warning-800'
                         }`}
                       >
                         {m.status}
@@ -468,7 +468,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                               deleteMilestoneMutation.mutate(m.id);
                             }
                           }}
-                          className="cursor-pointer rounded-lg p-1.5 text-red-500 hover:bg-red-50"
+                          className="cursor-pointer rounded-lg p-1.5 text-danger-500 hover:bg-danger-50"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -486,7 +486,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
         <div className="glass-card p-6">
           <h3 className="mb-4 font-heading text-lg font-extrabold">Shared Files</h3>
           {sharedFiles.length === 0 ? (
-            <p className="mb-4 text-center text-sm text-text-muted">No files shared yet.</p>
+            <p className="mb-4 text-center text-sm text-fg-muted">No files shared yet.</p>
           ) : (
             <div className="mb-4 space-y-2.5">
               {sharedFiles.map((f) => {
@@ -494,17 +494,17 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                 return (
                   <div
                     key={f.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white p-3"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       {isImg ? (
-                        <ImageIcon className="h-5 w-5 shrink-0 text-primary" />
+                        <ImageIcon className="h-5 w-5 shrink-0 text-brand" />
                       ) : (
-                        <FileText className="h-5 w-5 shrink-0 text-secondary" />
+                        <FileText className="h-5 w-5 shrink-0 text-brand-secondary" />
                       )}
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-text-main">{f.fileName}</div>
-                        <div className="text-xs text-stone-400">
+                        <div className="truncate text-sm font-semibold text-fg">{f.fileName}</div>
+                        <div className="text-xs text-fg-subtle">
                           {f.uploaderName || 'User'} • {(f.size / 1024).toFixed(1)} KB
                         </div>
                       </div>
@@ -514,7 +514,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                         href={safeExternalUrl(f.downloadUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
+                        className="rounded-lg p-1.5 text-fg-tertiary hover:bg-surface-muted"
                         title="Download"
                       >
                         <Download className="h-4 w-4" />
@@ -523,7 +523,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                         <button
                           type="button"
                           onClick={() => handleDeleteFile(f.id)}
-                          className="cursor-pointer rounded-lg p-1.5 text-red-500 hover:bg-red-50"
+                          className="cursor-pointer rounded-lg p-1.5 text-danger-500 hover:bg-danger-50"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -537,7 +537,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           )}
 
           {mode !== 'admin' && (
-            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-dashed border-primary/60 py-2.5 text-sm font-bold text-text-main hover:bg-primary/10">
+            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-dashed border-brand/60 py-2.5 text-sm font-bold text-fg hover:bg-brand/10">
               <Upload className="h-4 w-4" /> {uploading ? 'Uploading...' : 'Upload File'}
               <input
                 type="file"
@@ -553,13 +553,13 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
 
       {/* Create Milestone Modal */}
       {milestoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               createMilestoneMutation.mutate();
             }}
-            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-xl space-y-4"
           >
             <h3 className="font-heading text-lg font-extrabold">Create Milestone</h3>
             <div>
@@ -568,7 +568,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                 required
                 value={mTitle}
                 onChange={(e) => setMTitle(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-line px-3.5 py-2 text-sm"
               />
             </div>
             <div>
@@ -576,7 +576,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               <textarea
                 value={mDesc}
                 onChange={(e) => setMDesc(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-line px-3.5 py-2 text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -587,7 +587,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                   step="0.01"
                   value={mAmount}
                   onChange={(e) => setMAmount(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
+                  className="w-full rounded-xl border border-line px-3.5 py-2 text-sm"
                 />
               </div>
               <div>
@@ -596,7 +596,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                   type="date"
                   value={mDueDate}
                   onChange={(e) => setMDueDate(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
+                  className="w-full rounded-xl border border-line px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
@@ -604,14 +604,14 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               <button
                 type="button"
                 onClick={() => setMilestoneModalOpen(false)}
-                className="cursor-pointer rounded-full border border-stone-200 px-4 py-2 text-sm font-bold"
+                className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-bold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={createMilestoneMutation.isPending}
-                className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
+                className="cursor-pointer rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand"
               >
                 Create
               </button>
@@ -622,8 +622,8 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
 
       {/* Edit Timeline Modal */}
       {timelineModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 p-4">
+          <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-xl space-y-4">
             <h3 className="font-heading text-lg font-extrabold">Customize Timeline Steps</h3>
             <div className="space-y-2">
               {timelineInputs.map((val, i) => (
@@ -635,12 +635,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                       next[i] = e.target.value;
                       setTimelineInputs(next);
                     }}
-                    className="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                    className="flex-1 rounded-xl border border-line px-3 py-2 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setTimelineInputs(timelineInputs.filter((_, idx) => idx !== i))}
-                    className="cursor-pointer rounded-xl border border-red-200 px-3 text-red-500"
+                    className="cursor-pointer rounded-xl border border-danger-200 px-3 text-danger-500"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -650,7 +650,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
             <button
               type="button"
               onClick={() => setTimelineInputs([...timelineInputs, 'New Step'])}
-              className="cursor-pointer text-xs font-bold text-primary hover:underline"
+              className="cursor-pointer text-xs font-bold text-brand hover:underline"
             >
               + Add Step
             </button>
@@ -658,14 +658,14 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               <button
                 type="button"
                 onClick={() => setTimelineModalOpen(false)}
-                className="cursor-pointer rounded-full border border-stone-200 px-4 py-2 text-sm font-bold"
+                className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-bold"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => timelineMutation.mutate(timelineInputs.map((s) => s.trim()).filter(Boolean))}
-                className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
+                className="cursor-pointer rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand"
               >
                 Save Timeline
               </button>
@@ -676,13 +676,13 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
 
       {/* Review Modal */}
       {reviewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 p-4">
+          <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-xl space-y-4">
             <h3 className="font-heading text-lg font-extrabold">Leave a Review</h3>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" onClick={() => setRating(n)} className="cursor-pointer">
-                  <Star className={`h-7 w-7 ${n <= rating ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`} />
+                  <Star className={`h-7 w-7 ${n <= rating ? 'fill-warning-400 text-warning-400' : 'text-fg-disabled'}`} />
                 </button>
               ))}
             </div>
@@ -691,13 +691,13 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               onChange={(e) => setReviewText(e.target.value)}
               placeholder="Write your feedback..."
               rows={4}
-              className="w-full rounded-xl border border-stone-200 p-3 text-sm"
+              className="w-full rounded-xl border border-line p-3 text-sm"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(false)}
-                className="cursor-pointer rounded-full border border-stone-200 px-4 py-2 text-sm font-bold"
+                className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-bold"
               >
                 Cancel
               </button>
@@ -706,7 +706,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                 onClick={() => {
                   if (rating > 0) reviewMutation.mutate();
                 }}
-                className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
+                className="cursor-pointer rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand"
               >
                 Submit Review
               </button>
