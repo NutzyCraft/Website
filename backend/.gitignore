@@ -9,7 +9,8 @@ target/
 *.iws
 
 # Environment variables
-.env
+.env.local
+.env.keys
 
 # OS files
 .DS_Store
