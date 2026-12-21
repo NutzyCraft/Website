@@ -130,7 +130,7 @@ public class UserDeletionService {
             // Mark all messages where user is sender or receiver as deleted
             List<ChatMessage> messages = chatRepository.findBySenderIdOrReceiverIdOrderByTimestampDesc(userId, userId);
             if (!messages.isEmpty()) {
-                LocalDateTime now = LocalDateTime.now();
+                java.time.Instant now = java.time.Instant.now();
                 for (ChatMessage message : messages) {
                     message.setDeletedAt(now);
                 }

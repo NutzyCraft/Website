@@ -171,7 +171,7 @@ public class ChatService {
                 otherUserId, currentUser.getId());
         if (unread.isEmpty()) return;
 
-        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        java.time.Instant now = java.time.Instant.now();
         unread.forEach(msg -> msg.setReadAt(now));
         chatRepository.saveAll(unread);
 
