@@ -104,6 +104,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   const deleteMilestoneMutation = useMutation({
     mutationFn: (id: number) => apiFetch<void>(`/api/milestones/${id}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['milestones', jobId] }),
+    onError: (err) => notify.alert(err instanceof Error ? err.message : 'Failed to delete milestone', 'error'),
   });
 
   const stepMutation = useMutation({
@@ -126,7 +127,10 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   const completeJobMutation = useMutation({
     mutationFn: () => apiFetch<void>(`/api/jobs/${jobId}/complete`, { method: 'POST' }),
     onSuccess: async () => {
-      await notify.alert('Project completed and payout queued!', 'success');
+      await notify.alert(
+        'Project marked as completed! Once admin confirms the bank transfer, payout will be queued.',
+        'success'
+      );
       queryClient.invalidateQueries({ queryKey: ['job', jobId] });
     },
     onError: (err) => notify.alert(err instanceof Error ? err.message : 'Failed to complete project', 'error'),
@@ -249,7 +253,11 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
             <button
               type="button"
               onClick={async () => {
-                if (await notify.confirm('Mark this project as Completed and queue subcontractor payout?')) {
+                if (
+                  await notify.confirm(
+                    'Mark this project as Completed? Admin will confirm your bank transfer before queuing the freelancer payout.'
+                  )
+                ) {
                   completeJobMutation.mutate();
                 }
               }}
@@ -353,12 +361,21 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
               const stepNum = idx + 1;
               const completed = stepNum < currentStep;
               const active = stepNum === currentStep;
-              const clickable = mode === 'freelancer';
+              const isFinalStep = stepNum === activeLabels.length;
+              const clickable =
+                mode === 'freelancer'
+                  ? !isFinalStep
+                  : mode === 'client' && isFinalStep && job.status !== 'COMPLETED';
               return (
                 <button
                   key={`${label}-${idx}`}
                   type="button"
                   disabled={!clickable}
+                  title={
+                    mode === 'freelancer' && isFinalStep
+                      ? 'Only the client can mark final delivery complete'
+                      : undefined
+                  }
                   onClick={async () => {
                     if (!clickable) return;
                     if (await notify.confirm(`Update project progress to step ${stepNum} (${label})?`)) {
@@ -417,7 +434,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                     className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4"
                   >
                     <div className="flex items-start gap-3">
-                      {mode !== 'admin' && (
+                      {mode === 'client' && (
                         <input
                           type="checkbox"
                           checked={isCompleted}
@@ -430,6 +447,20 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                           }
                           className="mt-1 h-4 w-4 accent-brand"
                         />
+                      )}
+                      {mode === 'freelancer' && !isCompleted && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleMilestoneMutation.mutate({
+                              id: m.id,
+                              status: m.status === 'IN_PROGRESS' ? 'PENDING' : 'IN_PROGRESS',
+                            })
+                          }
+                          className="mt-0.5 cursor-pointer rounded-full border border-line px-2.5 py-0.5 text-[11px] font-bold text-fg-secondary hover:border-brand hover:text-fg"
+                        >
+                          {m.status === 'IN_PROGRESS' ? 'Mark Pending' : 'Start Work'}
+                        </button>
                       )}
                       <div>
                         <h4 className="font-bold text-fg">{m.title}</h4>
@@ -460,7 +491,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                       >
                         {m.status}
                       </span>
-                      {mode !== 'admin' && !isPaid && (
+                      {((mode === 'client' && !isPaid) || (mode === 'freelancer' && m.status === 'PENDING')) && (
                         <button
                           type="button"
                           onClick={async () => {

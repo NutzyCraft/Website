@@ -35,14 +35,23 @@ public class MilestoneController {
         return milestoneRepository.findByJobId(jobId);
     }
 
+    private boolean isJobClient(Job job) {
+        String email = com.nutzycraft.backend.security.CurrentUser.email();
+        return job.getClient() != null && job.getClient().getEmail() != null
+                && job.getClient().getEmail().equalsIgnoreCase(email);
+    }
+
+    private boolean isJobFreelancer(Job job) {
+        String email = com.nutzycraft.backend.security.CurrentUser.email();
+        return job.getFreelancer() != null && job.getFreelancer().getEmail() != null
+                && job.getFreelancer().getEmail().equalsIgnoreCase(email);
+    }
+
     private void requireJobParticipant(Job job) {
         if (com.nutzycraft.backend.security.CurrentUser.isAdmin()) {
             return;
         }
-        String email = com.nutzycraft.backend.security.CurrentUser.email();
-        boolean isClient = job.getClient() != null && job.getClient().getEmail().equalsIgnoreCase(email);
-        boolean isFreelancer = job.getFreelancer() != null && job.getFreelancer().getEmail().equalsIgnoreCase(email);
-        if (!isClient && !isFreelancer) {
+        if (!isJobClient(job) && !isJobFreelancer(job)) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.FORBIDDEN, "You are not a participant on this job");
         }
@@ -92,6 +101,15 @@ public class MilestoneController {
                     org.springframework.http.HttpStatus.BAD_REQUEST,
                     "Paid milestones cannot be modified");
         }
+        boolean currentlyCompleted = "COMPLETED".equalsIgnoreCase(milestone.getStatus());
+        boolean markingCompleted = "COMPLETED".equals(normalized);
+        if ((markingCompleted || currentlyCompleted)
+                && !com.nutzycraft.backend.security.CurrentUser.isAdmin()
+                && !isJobClient(milestone.getJob())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Only the client can mark a milestone as completed or reopen a completed milestone");
+        }
         milestone.setStatus(normalized);
         return milestoneRepository.save(milestone);
     }
@@ -103,6 +121,22 @@ public class MilestoneController {
             return ResponseEntity.notFound().build();
         }
         requireJobParticipant(milestone.getJob());
+        if ("PAID".equalsIgnoreCase(milestone.getStatus())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Paid milestones cannot be deleted");
+        }
+        if (!com.nutzycraft.backend.security.CurrentUser.isAdmin() && !isJobClient(milestone.getJob())) {
+            String callerEmail = com.nutzycraft.backend.security.CurrentUser.email();
+            boolean isCreatorOfPending = milestone.getCreatedByEmail() != null
+                    && milestone.getCreatedByEmail().equalsIgnoreCase(callerEmail)
+                    && "PENDING".equalsIgnoreCase(milestone.getStatus());
+            if (!isCreatorOfPending) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Only the client (or creator of a pending milestone) can delete this milestone");
+            }
+        }
         milestoneRepository.deleteById(id);
         return ResponseEntity.ok().build();
     }
