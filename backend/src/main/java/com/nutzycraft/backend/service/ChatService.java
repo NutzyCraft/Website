@@ -8,10 +8,17 @@ import com.nutzycraft.backend.repository.UserRepository;
 import com.nutzycraft.backend.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import org.springframework.data.mongodb.core.aggregation.AggregationResults;
+import org.springframework.data.mongodb.core.aggregation.ConditionalOperators;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,17 +30,20 @@ public class ChatService {
     private final NotificationRepository notificationRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final EmailNotificationService emailNotificationService;
+    private final MongoTemplate mongoTemplate;
 
     public ChatService(ChatRepository chatRepository,
                        UserRepository userRepository,
                        NotificationRepository notificationRepository,
                        @Lazy SimpMessagingTemplate messagingTemplate,
-                       EmailNotificationService emailNotificationService) {
+                       EmailNotificationService emailNotificationService,
+                       MongoTemplate mongoTemplate) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
         this.notificationRepository = notificationRepository;
         this.messagingTemplate = messagingTemplate;
         this.emailNotificationService = emailNotificationService;
+        this.mongoTemplate = mongoTemplate;
     }
 
     public com.nutzycraft.backend.dto.MessageResponse sendMessage(String senderEmail, Long receiverId, String content) {
@@ -186,44 +196,63 @@ public class ChatService {
         User currentUser = userRepository.findByEmail(currentUserEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Get all messages where user is sender OR receiver, excluding deleted messages
-        List<ChatMessage> allMessages = chatRepository.findBySenderIdOrReceiverIdAndDeletedAtIsNullOrderByTimestampDesc(
-                currentUser.getId(), currentUser.getId()
+        Long currentUserId = currentUser.getId();
+        Aggregation aggregation = Aggregation.newAggregation(
+                Aggregation.match(new Criteria().andOperator(
+                        Criteria.where("deletedAt").is(null),
+                        new Criteria().orOperator(
+                                Criteria.where("senderId").is(currentUserId),
+                                Criteria.where("receiverId").is(currentUserId)
+                        )
+                )),
+                Aggregation.sort(Sort.Direction.DESC, "timestamp"),
+                Aggregation.project("content", "timestamp")
+                        .and(ConditionalOperators.when(Criteria.where("senderId").is(currentUserId))
+                                .thenValueOf("receiverId")
+                                .otherwiseValueOf("senderId"))
+                        .as("partnerId"),
+                Aggregation.group("partnerId")
+                        .first("content").as("lastMessage")
+                        .first("timestamp").as("lastMessageTime"),
+                Aggregation.sort(Sort.Direction.DESC, "lastMessageTime"),
+                Aggregation.limit(50)
         );
 
-        // Map to unique conversations info
-        Map<Long, ChatMessage> latestMessages = new HashMap<>();
-
-        for (ChatMessage msg : allMessages) {
-            Long otherId = msg.getSenderId().equals(currentUser.getId()) ? msg.getReceiverId() : msg.getSenderId();
-            if (!latestMessages.containsKey(otherId)) {
-                latestMessages.put(otherId, msg);
-            }
+        AggregationResults<ConversationSummary> results =
+                mongoTemplate.aggregate(aggregation, "messages", ConversationSummary.class);
+        List<ConversationSummary> summaries = results.getMappedResults();
+        if (summaries.isEmpty()) {
+            return Collections.emptyList();
         }
 
-        java.util.Set<Long> otherIds = latestMessages.keySet().stream()
+        Set<Long> otherIds = summaries.stream()
+                .map(ConversationSummary::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<Long, User> otherUsersById = userRepository.findAllById(otherIds).stream()
                 .collect(Collectors.toMap(User::getId, u -> u));
 
         List<ConversationDTO> conversations = new ArrayList<>();
-        for (Map.Entry<Long, ChatMessage> entry : latestMessages.entrySet()) {
-            Long otherId = entry.getKey();
-            if (otherId == null) continue;
-            ChatMessage lastMsg = entry.getValue();
-
-            User otherUser = otherUsersById.get(otherId);
+        for (ConversationSummary summary : summaries) {
+            if (summary.getId() == null) continue;
+            User otherUser = otherUsersById.get(summary.getId());
             if (otherUser != null) {
                 conversations.add(ConversationDTO.builder()
                         .userId(otherUser.getId())
                         .name(otherUser.getFullName())
-                        .lastMessage(lastMsg.getContent())
-                        .lastMessageTime(lastMsg.getTimestamp())
+                        .lastMessage(summary.getLastMessage())
+                        .lastMessageTime(summary.getLastMessageTime())
                         .build());
             }
         }
 
         return conversations;
+    }
+
+    @lombok.Data
+    static class ConversationSummary {
+        private Long id;
+        private String lastMessage;
+        private Instant lastMessageTime;
     }
 }
