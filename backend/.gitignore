@@ -11,6 +11,8 @@ target/
 # Environment variables
 .env.local
 .env.keys
+.env
+
 
 # OS files
 .DS_Store
