@@ -53,7 +53,9 @@ public class DashboardController {
                 .filter(j -> "OPEN".equalsIgnoreCase(j.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(j.getStatus()))
                 .count();
         long totalHires = jobs.stream().filter(j -> j.getFreelancer() != null).count();
-        long jobViews = jobs.size();
+        long jobViews = jobs.stream()
+                .mapToLong(j -> j.getViewCount() != null ? j.getViewCount() : 0L)
+                .sum();
         Double spent = transactionRepository.calculateTotalSpentByUser(email);
         double totalSpent = spent != null ? spent : 0.0;
 

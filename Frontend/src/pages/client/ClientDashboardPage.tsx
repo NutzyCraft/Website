@@ -19,7 +19,7 @@ export function ClientDashboardPage() {
     { label: 'Active Jobs', value: data?.activeJobs ?? 0, icon: Briefcase, color: 'bg-info-100 text-info-700' },
     { label: 'Total Hires', value: data?.totalHires ?? 0, icon: Users, color: 'bg-success-100 text-success-700' },
     { label: 'Total Spent', value: `Rs ${data?.totalSpent ?? 0}`, icon: Wallet, color: 'bg-warning-100 text-warning-800' },
-    { label: 'Total Jobs', value: data?.jobViews ?? 0, icon: Eye, color: 'bg-tag-purple-100 text-tag-purple-700' },
+    { label: 'Job Views', value: data?.jobViews ?? 0, icon: Eye, color: 'bg-tag-purple-100 text-tag-purple-700' },
   ];
 
   return (

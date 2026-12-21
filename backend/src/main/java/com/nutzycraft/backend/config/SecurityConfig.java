@@ -1,5 +1,6 @@
 package com.nutzycraft.backend.config;
 
+import com.nutzycraft.backend.security.ActiveUserFilter;
 import com.nutzycraft.backend.security.CurrentUser;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 
@@ -22,12 +24,14 @@ import java.util.List;
 public class SecurityConfig {
 
     private final CorsConfigurationSource corsConfigurationSource;
+    private final ActiveUserFilter activeUserFilter;
 
     @Value("${app.admin.email}")
     private String adminEmail;
 
-    public SecurityConfig(CorsConfigurationSource corsConfigurationSource) {
+    public SecurityConfig(CorsConfigurationSource corsConfigurationSource, ActiveUserFilter activeUserFilter) {
         this.corsConfigurationSource = corsConfigurationSource;
+        this.activeUserFilter = activeUserFilter;
     }
 
     @Bean
@@ -98,7 +102,9 @@ public class SecurityConfig {
 
                 // Verify Clerk-issued JWTs via JWKS (configured in application.properties)
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter)));
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter)))
+                // Reject suspended/banned accounts even if their JWT is still valid
+                .addFilterAfter(activeUserFilter, BearerTokenAuthenticationFilter.class);
 
         return http.build();
     }

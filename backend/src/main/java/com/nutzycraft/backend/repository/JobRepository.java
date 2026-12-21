@@ -55,4 +55,9 @@ public interface JobRepository extends JpaRepository<Job, Long> {
 
     @org.springframework.data.jpa.repository.Query("SELECT j FROM Job j LEFT JOIN FETCH j.client LEFT JOIN FETCH j.freelancer WHERE UPPER(j.status) = UPPER(:status)")
     List<Job> findTop5ByStatusIgnoreCaseWithUsers(@org.springframework.data.repository.query.Param("status") String status);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Query("UPDATE Job j SET j.viewCount = COALESCE(j.viewCount, 0) + 1 WHERE j.id = :id")
+    void incrementViewCount(@org.springframework.data.repository.query.Param("id") Long id);
 }

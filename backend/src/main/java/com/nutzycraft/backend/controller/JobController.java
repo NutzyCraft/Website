@@ -39,6 +39,14 @@ public class JobController {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.NOT_FOUND, "Job not found"));
+        String callerEmail = com.nutzycraft.backend.security.CurrentUser.optionalEmail();
+        boolean isOwner = callerEmail != null
+                && job.getClient() != null
+                && job.getClient().getEmail() != null
+                && job.getClient().getEmail().equalsIgnoreCase(callerEmail);
+        if (!isOwner) {
+            jobRepository.incrementViewCount(id);
+        }
         return toPublicJobDTO(job);
     }
 
@@ -204,6 +212,9 @@ public class JobController {
 
         if (step < 1 || step > maxSteps) {
             throw new IllegalArgumentException("Invalid step");
+        }
+        if (step == maxSteps) {
+            requireJobClient(job);
         }
         job.setCurrentStep(step);
         if (step == maxSteps) {

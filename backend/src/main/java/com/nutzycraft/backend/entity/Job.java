@@ -59,4 +59,6 @@ public class Job {
 
     @Column(columnDefinition = "TEXT")
     private String attachments; // Comma-separated URLs
+
+    private Long viewCount = 0L;
 }
