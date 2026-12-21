@@ -21,30 +21,32 @@ public class Transaction {
     private Double amount;
 
     /**
-     * INBOUND_PAYHERE  - A client payment received via PayHere (money IN to NutzyCraft)
-     * OUTBOUND_MANUAL  - A manual bank transfer from NutzyCraft to a subcontractor (money OUT)
+     * INBOUND_BANK_TRANSFER - A client payment via manual bank transfer (money IN to NutzyCraft)
+     * INBOUND_PAYHERE       - Legacy PayHere inbound payment (kept for backwards compatibility)
+     * OUTBOUND_MANUAL       - A manual bank transfer from NutzyCraft to a subcontractor (money OUT)
      */
     @Enumerated(EnumType.STRING)
     private TransactionType type;
 
     /**
-     * PENDING   - Payout queued, awaiting admin bank transfer
+     * PENDING    - Inbound bank transfer awaiting admin confirmation, or payout queued awaiting admin transfer
      * PROCESSING - Freelancer requested payout, admin action required
-     * SETTLED   - Admin has confirmed the bank transfer is complete
-     * RECEIVED  - Inbound payment confirmed received from PayHere
+     * SETTLED    - Admin has confirmed the outbound bank transfer to the subcontractor is complete
+     * RECEIVED   - Admin has confirmed the inbound client payment was received
      */
     @Enumerated(EnumType.STRING)
     private TransactionStatus status;
 
     private LocalDateTime date;
 
-    /** Links an OUTBOUND_MANUAL payout to its source milestone */
+    /** Links a transaction to its source milestone */
     private Long milestoneId;
 
-    /** Links an OUTBOUND_MANUAL payout to the specific freelancer subcontractor */
+    /** Links a transaction to the specific freelancer subcontractor */
     private Long freelancerId;
 
     public enum TransactionType {
+        INBOUND_BANK_TRANSFER,
         INBOUND_PAYHERE,
         OUTBOUND_MANUAL
     }

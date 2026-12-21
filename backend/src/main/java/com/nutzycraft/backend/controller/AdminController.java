@@ -25,8 +25,10 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<List<AdminUserDTO>> getAllUsers() {
-        return ResponseEntity.ok(adminService.getAllUsers());
+    public ResponseEntity<List<AdminUserDTO>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return ResponseEntity.ok(adminService.getAllUsers(page, size));
     }
 
     @PutMapping("/users/{id}/status")
@@ -56,8 +58,10 @@ public class AdminController {
     }
 
     @GetMapping("/jobs")
-    public ResponseEntity<List<AdminJobDTO>> getAllJobs() {
-        return ResponseEntity.ok(adminService.getAllJobs());
+    public ResponseEntity<List<AdminJobDTO>> getAllJobs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return ResponseEntity.ok(adminService.getAllJobs(page, size));
     }
 
     @GetMapping("/finance")
@@ -66,13 +70,17 @@ public class AdminController {
     }
 
     @GetMapping("/disputes")
-    public ResponseEntity<List<com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO>> getAllDisputes() {
-        return ResponseEntity.ok(adminService.getAllDisputes());
+    public ResponseEntity<List<com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO>> getAllDisputes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return ResponseEntity.ok(adminService.getAllDisputes(page, size));
     }
 
     @GetMapping("/support")
-    public ResponseEntity<List<com.nutzycraft.backend.dto.AdminDTOs.AdminSupportDTO>> getAllSupportMessages() {
-        return ResponseEntity.ok(adminService.getAllSupportMessages());
+    public ResponseEntity<List<com.nutzycraft.backend.dto.AdminDTOs.AdminSupportDTO>> getAllSupportMessages(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return ResponseEntity.ok(adminService.getAllSupportMessages(page, size));
     }
 
     @GetMapping("/settings")
@@ -151,6 +159,20 @@ public class AdminController {
         try {
             adminService.markPayoutSettled(id);
             return ResponseEntity.ok(Map.of("message", "Payout marked as settled"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
+        }
+    }
+
+    /**
+     * Admin confirms that a client's inbound bank transfer was received (PENDING → RECEIVED),
+     * which queues the corresponding subcontractor payout.
+     */
+    @PutMapping("/finance/inbound/{id}/confirm")
+    public ResponseEntity<?> confirmInboundBankTransfer(@PathVariable @NonNull Long id) {
+        try {
+            adminService.confirmInboundPayment(id);
+            return ResponseEntity.ok(Map.of("message", "Inbound bank transfer confirmed and payout queued"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
         }

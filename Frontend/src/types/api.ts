@@ -184,7 +184,7 @@ export interface Transaction {
   id: number;
   description: string;
   amount: number;
-  type: 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
+  type: 'INBOUND_BANK_TRANSFER' | 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
   status: 'PENDING' | 'PROCESSING' | 'SETTLED' | 'RECEIVED';
   date: string;
   milestoneId?: number | null;
@@ -287,7 +287,7 @@ export interface AdminTransactionItemDTO {
   amount: number;
   status: string;
   date: string;
-  type: 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
+  type: 'INBOUND_BANK_TRANSFER' | 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
 }
 
 export interface PendingPayoutDTO {
@@ -311,6 +311,7 @@ export interface AdminFinanceDTO {
   commissionEarnings: number;
   recentTransactions: AdminTransactionItemDTO[];
   pendingPayoutQueue: PendingPayoutDTO[];
+  pendingInboundPayments?: AdminTransactionItemDTO[];
 }
 
 export interface AdminDisputeDTO {

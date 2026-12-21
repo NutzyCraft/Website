@@ -55,6 +55,18 @@ public class AdminService {
     @Autowired
     private FileUploadService fileUploadService;
 
+    @Autowired
+    private PaymentService paymentService;
+
+    private org.springframework.data.domain.Pageable boundedPage(int page, int size, String sortBy) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(200, Math.max(1, size));
+        return org.springframework.data.domain.PageRequest.of(
+                safePage,
+                safeSize,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, sortBy));
+    }
+
     public DashboardStatsDTO getDashboardStats() {
         long totalUsers = userRepository.count();
         long activeJobs = jobRepository.countByStatus("IN_PROGRESS");
@@ -88,13 +100,21 @@ public class AdminService {
     }
 
     public List<AdminUserDTO> getAllUsers() {
-        return userRepository.findAll().stream()
+        return getAllUsers(0, 100);
+    }
+
+    public List<AdminUserDTO> getAllUsers(int page, int size) {
+        return userRepository.findAll(boundedPage(page, size, "id")).getContent().stream()
                 .map(this::convertToUserDTO)
                 .collect(Collectors.toList());
     }
 
     public List<AdminJobDTO> getAllJobs() {
-        return jobRepository.findAll().stream()
+        return getAllJobs(0, 100);
+    }
+
+    public List<AdminJobDTO> getAllJobs(int page, int size) {
+        return jobRepository.findAll(boundedPage(page, size, "id")).getContent().stream()
                 .map(this::convertToJobDTO)
                 .collect(Collectors.toList());
     }
@@ -142,7 +162,9 @@ public class AdminService {
         double commission = revenue - debits;
 
         java.util.List<com.nutzycraft.backend.entity.Transaction> transactions = transactionRepository.findAll(
-                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "date"));
+                org.springframework.data.domain.PageRequest.of(
+                        0, 200, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "date")))
+                .getContent();
 
         java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO> transactionDTOs = transactions
                 .stream()
@@ -152,17 +174,39 @@ public class AdminService {
         // Build pending payout queue
         java.util.List<com.nutzycraft.backend.dto.AdminDTOs.PendingPayoutDTO> payoutQueue = getPendingPayouts();
 
-        return new com.nutzycraft.backend.dto.AdminDTOs.AdminFinanceDTO(revenue, pending, commission, transactionDTOs, payoutQueue);
+        // Build pending inbound bank transfers queue
+        java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO> pendingInboundPayments =
+                transactionRepository.findByTypeAndStatusOrderByDateAsc(
+                                Transaction.TransactionType.INBOUND_BANK_TRANSFER,
+                                Transaction.TransactionStatus.PENDING)
+                        .stream()
+                        .map(this::convertToTransactionDTO)
+                        .collect(java.util.stream.Collectors.toList());
+
+        return new com.nutzycraft.backend.dto.AdminDTOs.AdminFinanceDTO(
+                revenue, pending, commission, transactionDTOs, payoutQueue, pendingInboundPayments);
+    }
+
+    public void confirmInboundPayment(Long transactionId) {
+        paymentService.confirmInboundBankTransfer(transactionId);
     }
 
     public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO> getAllDisputes() {
-        return disputeRepository.findAll().stream()
+        return getAllDisputes(0, 100);
+    }
+
+    public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO> getAllDisputes(int page, int size) {
+        return disputeRepository.findAll(boundedPage(page, size, "id")).getContent().stream()
                 .map(this::convertToDisputeDTO)
                 .collect(java.util.stream.Collectors.toList());
     }
 
     public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminSupportDTO> getAllSupportMessages() {
-        return supportMessageRepository.findAll().stream()
+        return getAllSupportMessages(0, 100);
+    }
+
+    public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminSupportDTO> getAllSupportMessages(int page, int size) {
+        return supportMessageRepository.findAll(boundedPage(page, size, "id")).getContent().stream()
                 .map(this::convertToSupportDTO)
                 .collect(java.util.stream.Collectors.toList());
     }

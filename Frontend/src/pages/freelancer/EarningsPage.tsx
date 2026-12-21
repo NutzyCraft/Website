@@ -188,7 +188,7 @@ export function EarningsPage() {
                     </tr>
                   ) : (
                     transactions.map((t) => {
-                      const isInbound = t.type === 'INBOUND_PAYHERE';
+                      const isInbound = t.type === 'INBOUND_PAYHERE' || t.type === 'INBOUND_BANK_TRANSFER';
                       return (
                         <tr key={t.id} className="hover:bg-surface/60">
                           <td className="px-6 py-3.5 text-xs text-fg/70 whitespace-nowrap">

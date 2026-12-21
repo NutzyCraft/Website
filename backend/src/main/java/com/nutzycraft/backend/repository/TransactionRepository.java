@@ -19,8 +19,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     boolean existsByMilestoneIdAndType(Long milestoneId, Transaction.TransactionType type);
 
-    /** All money received from clients via PayHere */
-    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'INBOUND_PAYHERE'")
+    /** All confirmed money received from clients (bank transfer or legacy PayHere) */
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type IN ('INBOUND_BANK_TRANSFER', 'INBOUND_PAYHERE') AND t.status = 'RECEIVED'")
     Double calculateTotalRevenue();
 
     /** Subcontractor payouts awaiting manual bank transfer (PENDING or PROCESSING) */
@@ -31,8 +31,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'OUTBOUND_MANUAL'")
     Double calculateTotalDebits();
 
-    /** Total inbound payments made by a specific client */
-    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'INBOUND_PAYHERE' AND t.status = 'RECEIVED' AND t.relatedUser.email = :email")
+    /** Total confirmed inbound payments made by a specific client */
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type IN ('INBOUND_BANK_TRANSFER', 'INBOUND_PAYHERE') AND t.status = 'RECEIVED' AND t.relatedUser.email = :email")
     Double calculateTotalSpentByUser(@Param("email") String email);
 
     /** Total settled payouts earned by a specific freelancer */

@@ -17,6 +17,8 @@ public class AdminDTOs {
         private List<AdminTransactionItemDTO> recentTransactions;
         /** Subcontractor payouts queued for manual bank transfer */
         private List<PendingPayoutDTO> pendingPayoutQueue;
+        /** Client inbound bank transfers awaiting admin confirmation */
+        private List<AdminTransactionItemDTO> pendingInboundPayments;
     }
 
     @Data
@@ -29,7 +31,7 @@ public class AdminDTOs {
         private Double amount;
         private String status;
         private String date;
-        /** INBOUND_PAYHERE or OUTBOUND_MANUAL */
+        /** INBOUND_BANK_TRANSFER, INBOUND_PAYHERE (legacy), or OUTBOUND_MANUAL */
         private String type;
     }
 

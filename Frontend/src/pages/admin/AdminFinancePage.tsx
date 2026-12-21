@@ -26,6 +26,26 @@ export function AdminFinancePage() {
     },
   });
 
+  const confirmInboundMutation = useMutation({
+    mutationFn: (txId: number) =>
+      apiFetch(`/api/admin/finance/inbound/${txId}/confirm`, { method: 'PUT' }),
+    onSuccess: async () => {
+      toast('Inbound bank transfer confirmed and payout queued!', 'success');
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'finance'] });
+    },
+    onError: async (err: unknown) => {
+      await alert(err instanceof Error ? err.message : 'Failed to confirm bank transfer.', 'error');
+    },
+  });
+
+  const handleConfirmInbound = async (tx: AdminFinanceDTO['recentTransactions'][number]) => {
+    const ok = await confirm(
+      `Confirm that you have received ${formatCurrencyLkr(tx.amount)} from ${tx.userName} (${tx.description})? This will queue the subcontractor payout.`,
+      'warning',
+    );
+    if (ok) confirmInboundMutation.mutate(tx.id);
+  };
+
   const handleSettle = async (payout: PendingPayoutDTO) => {
     const ok = await confirm(
       `Confirm that you have transferred ${formatCurrencyLkr(payout.amount)} to ${payout.freelancerName} (${payout.bankName} - ${payout.bankAccountNumber})?`,
@@ -44,13 +64,14 @@ export function AdminFinancePage() {
   };
 
   const queue = finance?.pendingPayoutQueue || [];
+  const pendingInbound = finance?.pendingInboundPayments || [];
   const txs = finance?.recentTransactions || [];
 
   return (
     <DashboardLayout
       role="ADMIN"
       title="Financial Overview"
-      subtitle="Inbound PayHere collections, agency commission, and subcontractor payout queue"
+      subtitle="Inbound bank transfers, agency commission, and subcontractor payout queue"
       actions={
         <button
           type="button"
@@ -76,7 +97,7 @@ export function AdminFinancePage() {
               <div>
                 <p className="text-xs font-bold text-fg/60 uppercase">Total Revenue</p>
                 <p className="text-xl font-extrabold text-fg-strong">{formatCurrencyLkr(finance?.totalRevenue)}</p>
-                <p className="text-[11px] text-success-700">Inbound via PayHere</p>
+                <p className="text-[11px] text-success-700">Confirmed bank transfers</p>
               </div>
             </div>
 
@@ -102,6 +123,69 @@ export function AdminFinancePage() {
                 </p>
                 <p className="text-[11px] text-fg/60">Agency commission</p>
               </div>
+            </div>
+          </div>
+
+          {/* Pending Inbound Bank Transfers */}
+          <div className="glass-panel overflow-hidden">
+            <div className="px-6 py-4 border-b border-line-warm/10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-extrabold text-fg-strong">Pending Inbound Bank Transfers</h3>
+                <p className="text-xs text-fg/60">
+                  Verify the client transfer in your banking portal, then click &ldquo;Confirm Received&rdquo; to queue the freelancer payout.
+                </p>
+              </div>
+              {pendingInbound.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-100 text-warning-800 text-xs font-extrabold">
+                  <Clock className="w-3.5 h-3.5" /> {pendingInbound.length} Awaiting Confirmation
+                </span>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-canvas/60 text-xs font-extrabold text-fg/70 uppercase">
+                  <tr>
+                    <th className="px-6 py-3">Client</th>
+                    <th className="px-6 py-3">Description</th>
+                    <th className="px-6 py-3">Date</th>
+                    <th className="px-6 py-3">Amount</th>
+                    <th className="px-6 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-warm/10">
+                  {pendingInbound.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-fg/60">
+                        No inbound bank transfers awaiting confirmation.
+                      </td>
+                    </tr>
+                  ) : (
+                    pendingInbound.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-surface/60">
+                        <td className="px-6 py-3.5 font-extrabold text-fg-strong">{tx.userName}</td>
+                        <td className="px-6 py-3.5 text-xs text-fg/75">{tx.description}</td>
+                        <td className="px-6 py-3.5 text-xs text-fg/70">
+                          {tx.date ? new Date(tx.date).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="px-6 py-3.5 font-extrabold text-success-700 whitespace-nowrap">
+                          {formatCurrencyLkr(tx.amount)}
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <button
+                            type="button"
+                            disabled={confirmInboundMutation.isPending}
+                            onClick={() => handleConfirmInbound(tx)}
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-success-600 text-on-brand text-xs font-bold hover:bg-success-solid-hover cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Confirm Received
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
 

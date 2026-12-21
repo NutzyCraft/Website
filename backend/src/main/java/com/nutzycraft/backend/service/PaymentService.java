@@ -79,8 +79,9 @@ public class PaymentService {
     }
 
     /**
-     * Called when a client completes a job directly. Avoids double-counting
-     * milestones that were already paid via PayHere checkout.
+     * Called when a client completes a job directly. Records a PENDING inbound bank
+     * transfer awaiting admin confirmation before queueing the subcontractor payout.
+     * Avoids double-counting milestones that already have an inbound payment recorded.
      */
     @Transactional
     public void completeJob(Long jobId) {
@@ -101,24 +102,84 @@ public class PaymentService {
         List<Milestone> milestones = milestoneRepository.findByJobId(jobId);
         boolean anyMilestoneAlreadyPaid = milestones.stream()
                 .anyMatch(m -> "PAID".equalsIgnoreCase(m.getStatus())
+                        || transactionRepository.existsByMilestoneIdAndType(m.getId(), Transaction.TransactionType.INBOUND_BANK_TRANSFER)
                         || transactionRepository.existsByMilestoneIdAndType(m.getId(), Transaction.TransactionType.INBOUND_PAYHERE));
 
         if (!anyMilestoneAlreadyPaid && job.getBudget() != null && job.getBudget() > 0) {
             double budget = job.getBudget();
+            Freelancer freelancer = freelancerRepository.findByUser_Id(job.getFreelancer().getId()).orElse(null);
+
             Transaction inboundTx = new Transaction();
             inboundTx.setDescription("Project Completion: " + job.getTitle());
             inboundTx.setRelatedUser(job.getClient());
             inboundTx.setAmount(budget);
-            inboundTx.setType(Transaction.TransactionType.INBOUND_PAYHERE);
-            inboundTx.setStatus(Transaction.TransactionStatus.RECEIVED);
+            inboundTx.setType(Transaction.TransactionType.INBOUND_BANK_TRANSFER);
+            inboundTx.setStatus(Transaction.TransactionStatus.PENDING);
             inboundTx.setDate(LocalDateTime.now());
+            if (freelancer != null) {
+                inboundTx.setFreelancerId(freelancer.getId());
+            }
             transactionRepository.save(inboundTx);
-
-            queueSubcontractorPayout("Subcontractor Payout: " + job.getTitle(), job.getFreelancer(), budget, null);
         }
 
         job.setStatus("COMPLETED");
         jobRepository.save(job);
+    }
+
+    /**
+     * Called by an admin after verifying that a client's bank transfer was received.
+     * Transitions INBOUND_BANK_TRANSFER from PENDING → RECEIVED and queues the
+     * corresponding OUTBOUND_MANUAL subcontractor payout.
+     */
+    @Transactional
+    public Transaction confirmInboundBankTransfer(Long transactionId) {
+        if (transactionId == null) {
+            throw new IllegalArgumentException("Transaction ID cannot be null");
+        }
+        Transaction tx = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found: " + transactionId));
+
+        if (tx.getType() != Transaction.TransactionType.INBOUND_BANK_TRANSFER) {
+            throw new IllegalArgumentException("Only INBOUND_BANK_TRANSFER transactions can be confirmed");
+        }
+        if (tx.getStatus() == Transaction.TransactionStatus.RECEIVED) {
+            throw new IllegalArgumentException("Inbound bank transfer is already confirmed");
+        }
+        if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
+            throw new IllegalArgumentException("Only PENDING inbound bank transfers can be confirmed");
+        }
+
+        tx.setStatus(Transaction.TransactionStatus.RECEIVED);
+        Transaction saved = transactionRepository.save(tx);
+
+        User freelancerUser = null;
+        String payoutDesc = "Subcontractor Payout: " + (tx.getDescription() != null ? tx.getDescription() : "Project");
+
+        if (tx.getMilestoneId() != null) {
+            Milestone milestone = milestoneRepository.findById(tx.getMilestoneId()).orElse(null);
+            if (milestone != null) {
+                milestone.setStatus("PAID");
+                milestoneRepository.save(milestone);
+                Job job = milestone.getJob();
+                if (job != null && job.getFreelancer() != null) {
+                    freelancerUser = job.getFreelancer();
+                    payoutDesc = "Subcontractor Payout: " + job.getTitle() + " - " + milestone.getTitle();
+                }
+            }
+        }
+
+        if (freelancerUser == null && tx.getFreelancerId() != null) {
+            Freelancer fl = freelancerRepository.findById(tx.getFreelancerId()).orElse(null);
+            if (fl != null) {
+                freelancerUser = fl.getUser();
+            }
+        }
+
+        if (freelancerUser != null && tx.getAmount() != null && tx.getAmount() > 0) {
+            queueSubcontractorPayout(payoutDesc, freelancerUser, tx.getAmount(), tx.getMilestoneId());
+        }
+
+        return saved;
     }
 
     /**
