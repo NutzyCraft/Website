@@ -11,6 +11,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     List<Notification> findTop50ByOrderByCreatedAtDesc();
 
+    List<Notification> findTop50ByRecipientEmailOrderByCreatedAtDesc(String email);
+
     List<Notification> findByRecipientEmailAndIsReadFalse(String email);
 
     List<Notification> findByRecipientIdAndIsReadFalse(Long userId);

@@ -31,8 +31,32 @@ public class AdminDTOs {
         private Double amount;
         private String status;
         private String date;
-        /** INBOUND_BANK_TRANSFER, INBOUND_PAYHERE (legacy), or OUTBOUND_MANUAL */
+        /** INBOUND_BANK_TRANSFER or OUTBOUND_MANUAL */
         private String type;
+        private Long jobId;
+        private Long milestoneId;
+        private String referenceNumber;
+        private boolean hasProof;
+        private String proofUrl;
+        private String proofUploadedAt;
+        private String reviewedAt;
+        private String reviewedByEmail;
+        private String rejectionReason;
+        private String requestedAt;
+        private String settledAt;
+        private String settledByEmail;
+
+        public AdminTransactionItemDTO(
+                Long id,
+                String description,
+                String userName,
+                Double amount,
+                String status,
+                String date,
+                String type) {
+            this(id, description, userName, amount, status, date, type,
+                    null, null, null, false, null, null, null, null, null, null, null, null);
+        }
     }
 
     /**
@@ -57,6 +81,30 @@ public class AdminDTOs {
         private String milestoneDescription;
         private String queuedAt;
         private String status; // PENDING or PROCESSING (freelancer requested payout)
+        private Long jobId;
+        private Long milestoneId;
+        private String requestedAt;
+        private String referenceNumber;
+        private boolean hasProof;
+        private String proofUrl;
+
+        public PendingPayoutDTO(
+                Long transactionId,
+                String freelancerName,
+                String freelancerEmail,
+                String bankName,
+                String bankBranchCode,
+                String bankAccountName,
+                String bankAccountNumber,
+                Double amount,
+                String currency,
+                String milestoneDescription,
+                String queuedAt,
+                String status) {
+            this(transactionId, freelancerName, freelancerEmail, bankName, bankBranchCode,
+                    bankAccountName, bankAccountNumber, amount, currency, milestoneDescription,
+                    queuedAt, status, null, null, null, null, false, null);
+        }
     }
 
     @Data
@@ -104,6 +152,20 @@ public class AdminDTOs {
         private String supportEmail;
         private String platformFee;
         private String maintenanceMode;
+        private String platformBankName;
+        private String platformBankBranch;
+        private String platformBankAccountName;
+        private String platformBankAccountNumber;
+        private String platformBankInstructions;
+
+        public SystemSettingsDTO(
+                String siteName,
+                String supportEmail,
+                String platformFee,
+                String maintenanceMode) {
+            this(siteName, supportEmail, platformFee, maintenanceMode,
+                    "", "", "", "", "");
+        }
     }
 
     @Data
