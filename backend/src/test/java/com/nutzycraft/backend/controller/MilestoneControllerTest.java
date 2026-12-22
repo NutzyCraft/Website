@@ -2,8 +2,10 @@ package com.nutzycraft.backend.controller;
 
 import com.nutzycraft.backend.entity.Job;
 import com.nutzycraft.backend.entity.Milestone;
+import com.nutzycraft.backend.entity.Transaction;
 import com.nutzycraft.backend.entity.User;
 import com.nutzycraft.backend.repository.MilestoneRepository;
+import com.nutzycraft.backend.repository.TransactionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.*;
 class MilestoneControllerTest {
 
     @Mock private MilestoneRepository milestoneRepository;
+    @Mock private TransactionRepository transactionRepository;
 
     private void authAs(String email) {
         Jwt jwt = Jwt.withTokenValue("token")
@@ -41,6 +44,7 @@ class MilestoneControllerTest {
     private MilestoneController createController() {
         MilestoneController controller = new MilestoneController();
         ReflectionTestUtils.setField(controller, "milestoneRepository", milestoneRepository);
+        ReflectionTestUtils.setField(controller, "transactionRepository", transactionRepository);
         return controller;
     }
 
@@ -137,5 +141,22 @@ class MilestoneControllerTest {
         ResponseStatusException ex2 = assertThrows(ResponseStatusException.class,
                 () -> controller.deleteMilestone(10L));
         assertEquals(HttpStatus.BAD_REQUEST, ex2.getStatusCode());
+    }
+
+    @Test
+    void updateAndDelete_blockedWhenBankTransferProofSubmittedOrReceived() {
+        MilestoneController controller = createController();
+        authAs("client@example.com");
+
+        Milestone pending = createMilestone("IN_PROGRESS", "client@example.com");
+        when(milestoneRepository.findById(10L)).thenReturn(Optional.of(pending));
+        when(transactionRepository.existsByMilestoneIdAndTypeAndStatusAndProofKeyIsNotNull(
+                10L, Transaction.TransactionType.INBOUND_BANK_TRANSFER, Transaction.TransactionStatus.PENDING))
+                .thenReturn(true);
+
+        assertEquals(HttpStatus.BAD_REQUEST,
+                assertThrows(ResponseStatusException.class, () -> controller.updateStatus(10L, "COMPLETED")).getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST,
+                assertThrows(ResponseStatusException.class, () -> controller.deleteMilestone(10L)).getStatusCode());
     }
 }
