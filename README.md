@@ -73,23 +73,9 @@ Sri Lanka's freelance marketplace & managed agency platform connecting clients w
 ### Prerequisites
 - Java 17+ & Maven 3.9+
 - Node.js 18+ & npm
-- Access to the `dotenvx` key for decrypting `backend/.env`
 
-### 1. Backend Environment Setup (`dotenvx`)
-`backend/.env` is encrypted with `dotenvx`. Whenever `backend/.env` is updated (or pulled from git), re-run the decrypt command from `backend/`:
-
-- **Windows (PowerShell 5.1):** use `cmd /c` so `.env.local` is written as UTF-8 (bare `>` in PowerShell 5.1 writes UTF-16 LE, which Spring Boot cannot parse):
-  ```powershell
-  cd backend
-  cmd /c "npx dotenvx decrypt --stdout > .env.local"
-  ```
-- **macOS / Linux / Git Bash:**
-  ```bash
-  cd backend
-  npx dotenvx decrypt --stdout > .env.local
-  ```
-
-> **Note:** Spring Boot (`application.properties`) and VS Code's Spring Boot Dashboard load only `backend/.env.local`, not the encrypted `backend/.env`. Keep `backend/.env.local` untracked (in `.gitignore`).
+### 1. Backend Environment Setup
+Create a `backend/.env` file with your local environment variables (listed below). It is loaded automatically by Spring Boot (`backend/src/main/resources/application.properties`) and VS Code's Spring Boot Dashboard. Keep `backend/.env` untracked (ignored in `backend/.gitignore`).
 
 ### 2. Run the Backend
 ```bash
@@ -110,7 +96,7 @@ Runs on `http://localhost:5173`. `Frontend/src/lib/config.ts` automatically targ
 
 ## Backend Environment Variables
 
-Configured via `backend/.env.local` locally and Heroku Config Vars in production (see `backend/src/main/resources/application.properties`):
+Configured via `backend/.env` locally and Heroku Config Vars in production (see `backend/src/main/resources/application.properties`):
 
 - **Database:** `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `MONGODB_URI`
 - **Auth & Admin:** `CLERK_JWKS_URL`, `CLERK_ISSUER_URL`, `CLERK_WEBHOOK_SECRET`, `ADMIN_EMAIL`
