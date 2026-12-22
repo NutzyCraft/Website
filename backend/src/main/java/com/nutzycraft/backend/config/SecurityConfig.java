@@ -87,8 +87,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/freelancers", "/api/freelancers/*", "/api/freelancers/user/*", "/api/freelancers/search/**").permitAll()
                         .requestMatchers("/api/contact/**").permitAll()
                         .requestMatchers("/api/portfolio/**").permitAll()
-                        // PayHere server-to-server webhook verified via MD5 merchant signature
-                        .requestMatchers(HttpMethod.POST, "/api/payment/payhere/notify").permitAll()
                         // Clerk webhooks are authenticated via Svix signature verification
                         // inside the controller, not a bearer JWT
                         .requestMatchers("/api/webhooks/**").permitAll()
