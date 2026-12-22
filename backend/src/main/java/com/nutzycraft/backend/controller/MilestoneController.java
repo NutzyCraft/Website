@@ -26,6 +26,9 @@ public class MilestoneController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.nutzycraft.backend.repository.TransactionRepository transactionRepository;
+
     @GetMapping("/job/{jobId}")
     public List<Milestone> getMilestonesByJob(@PathVariable @NonNull Long jobId) {
         Job job = jobRepository.findById(jobId)
@@ -96,10 +99,10 @@ public class MilestoneController {
                     org.springframework.http.HttpStatus.BAD_REQUEST,
                     "Invalid milestone status. Allowed: PENDING, IN_PROGRESS, COMPLETED");
         }
-        if ("PAID".equalsIgnoreCase(milestone.getStatus())) {
+        if ("PAID".equalsIgnoreCase(milestone.getStatus()) || hasActiveBankTransfer(milestone.getId())) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST,
-                    "Paid milestones cannot be modified");
+                    "Milestones with a submitted or approved bank transfer cannot be modified");
         }
         boolean currentlyCompleted = "COMPLETED".equalsIgnoreCase(milestone.getStatus());
         boolean markingCompleted = "COMPLETED".equals(normalized);
@@ -121,10 +124,10 @@ public class MilestoneController {
             return ResponseEntity.notFound().build();
         }
         requireJobParticipant(milestone.getJob());
-        if ("PAID".equalsIgnoreCase(milestone.getStatus())) {
+        if ("PAID".equalsIgnoreCase(milestone.getStatus()) || hasActiveBankTransfer(milestone.getId())) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST,
-                    "Paid milestones cannot be deleted");
+                    "Milestones with a submitted or approved bank transfer cannot be deleted");
         }
         if (!com.nutzycraft.backend.security.CurrentUser.isAdmin() && !isJobClient(milestone.getJob())) {
             String callerEmail = com.nutzycraft.backend.security.CurrentUser.email();
@@ -139,6 +142,20 @@ public class MilestoneController {
         }
         milestoneRepository.deleteById(id);
         return ResponseEntity.ok().build();
+    }
+
+    private boolean hasActiveBankTransfer(Long milestoneId) {
+        if (milestoneId == null || transactionRepository == null) {
+            return false;
+        }
+        return transactionRepository.existsByMilestoneIdAndTypeAndStatusAndProofKeyIsNotNull(
+                        milestoneId,
+                        com.nutzycraft.backend.entity.Transaction.TransactionType.INBOUND_BANK_TRANSFER,
+                        com.nutzycraft.backend.entity.Transaction.TransactionStatus.PENDING)
+                || transactionRepository.existsByMilestoneIdAndTypeAndStatusIn(
+                        milestoneId,
+                        com.nutzycraft.backend.entity.Transaction.TransactionType.INBOUND_BANK_TRANSFER,
+                        java.util.List.of(com.nutzycraft.backend.entity.Transaction.TransactionStatus.RECEIVED));
     }
 
     // DTO
