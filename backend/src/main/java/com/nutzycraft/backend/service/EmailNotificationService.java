@@ -77,6 +77,41 @@ public class EmailNotificationService {
                     "<h2>New Message from " + esc(variables, "client_name", "a Client") + "</h2>"
                             + "<p>Hello " + esc(variables, "freelancer_name", "there") + ",</p>"
                             + "<p>Message preview: <em>" + esc(variables, "message_preview", "") + "</em></p>";
+            case "bank-transfer-submitted-admin" ->
+                    "<h2>New Bank Transfer Proof Submitted</h2>"
+                            + "<p><strong>" + esc(variables, "client_name", "A client") + "</strong> uploaded a bank transfer slip"
+                            + " for <strong>" + esc(variables, "description", "a project") + "</strong>"
+                            + " (Amount: <strong>LKR " + esc(variables, "amount", "0.00") + "</strong>).</p>"
+                            + "<p>Please review and approve or reject it in the Admin Finance dashboard.</p>";
+            case "bank-transfer-approved-client" ->
+                    "<h2>Payment Approved</h2>"
+                            + "<p>Hello " + esc(variables, "client_name", "there") + ",</p>"
+                            + "<p>Your bank transfer of <strong>LKR " + esc(variables, "amount", "0.00") + "</strong>"
+                            + " for <strong>" + esc(variables, "description", "your project") + "</strong> has been approved.</p>";
+            case "bank-transfer-approved-freelancer" ->
+                    "<h2>Client Payment Received</h2>"
+                            + "<p>Hello " + esc(variables, "freelancer_name", "there") + ",</p>"
+                            + "<p>The client's payment for <strong>" + esc(variables, "description", "your project") + "</strong>"
+                            + " has been confirmed. Your payout of <strong>LKR " + esc(variables, "amount", "0.00") + "</strong>"
+                            + " is now available to request from your Earnings dashboard.</p>";
+            case "bank-transfer-rejected-client" ->
+                    "<h2>Bank Transfer Proof Needs Attention</h2>"
+                            + "<p>Hello " + esc(variables, "client_name", "there") + ",</p>"
+                            + "<p>Your bank transfer proof for <strong>" + esc(variables, "description", "your project") + "</strong>"
+                            + " could not be approved.</p>"
+                            + "<p><strong>Reason:</strong> " + esc(variables, "reason", "Please verify the transfer details and resubmit a clear slip.") + "</p>";
+            case "payout-requested-admin" ->
+                    "<h2>Freelancer Payout Requested</h2>"
+                            + "<p><strong>" + esc(variables, "freelancer_name", "A freelancer") + "</strong> requested a manual payout"
+                            + " of <strong>LKR " + esc(variables, "amount", "0.00") + "</strong>"
+                            + " for <strong>" + esc(variables, "description", "a project") + "</strong>.</p>"
+                            + "<p>Bank: " + esc(variables, "bank_name", "See Admin Finance dashboard") + ".</p>";
+            case "payout-settled-freelancer" ->
+                    "<h2>Payout Transferred</h2>"
+                            + "<p>Hello " + esc(variables, "freelancer_name", "there") + ",</p>"
+                            + "<p>Your payout of <strong>LKR " + esc(variables, "amount", "0.00") + "</strong>"
+                            + " for <strong>" + esc(variables, "description", "your project") + "</strong> has been transferred to your bank account.</p>"
+                            + "<p>You can view the transfer slip in your Earnings dashboard.</p>";
             default ->
                     "<p>Hello " + esc(variables, "name", "User") + ", this is a notification from NutzyCraft.</p>";
         };
@@ -88,6 +123,12 @@ public class EmailNotificationService {
             case "freelancer-give-proposal" -> "New Proposal for Your Project";
             case "client-accept-proposal" -> "Your Proposal Was Accepted!";
             case "msg-from-freelancer-to-client", "msg-from-client-to-freelancer" -> "New Message on NutzyCraft";
+            case "bank-transfer-submitted-admin" -> "New Bank Transfer Proof Submitted";
+            case "bank-transfer-approved-client" -> "Your Payment Has Been Approved";
+            case "bank-transfer-approved-freelancer" -> "Client Payment Received — Payout Ready";
+            case "bank-transfer-rejected-client" -> "Bank Transfer Proof Rejected — Action Required";
+            case "payout-requested-admin" -> "Freelancer Payout Request Pending";
+            case "payout-settled-freelancer" -> "Your Payout Has Been Transferred";
             default -> "NutzyCraft Notification";
         };
     }
