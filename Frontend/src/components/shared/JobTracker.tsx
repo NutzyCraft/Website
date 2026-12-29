@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   CheckCheck,
+  Clock,
   Download,
   Edit3,
+  Eye,
   FileText,
   Image as ImageIcon,
   MessageSquare,
@@ -14,11 +17,19 @@ import {
   Star,
   Trash2,
   Upload,
+  Wallet,
 } from 'lucide-react';
+import { ProofPreviewModal } from './ProofPreviewModal';
 import { useNotify } from '../../context/NotifyContext';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '../../lib/api';
 import { compressImageIfNeeded } from '../../lib/imageCompression';
-import type { JobDTO, Milestone, SharedFileItem } from '../../types/api';
+import type {
+  JobDTO,
+  JobPaymentSummaryDTO,
+  Milestone,
+  MilestonePaymentStatusDTO,
+  SharedFileItem,
+} from '../../types/api';
 
 const DEFAULT_TIMELINE = ['Project Started', 'Initial Concepts', 'Revisions', 'Final Delivery'];
 const ALLOWED_FILE_TYPES = new Set([
@@ -52,6 +63,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [viewProof, setViewProof] = useState<{ id: number; title: string } | null>(null);
 
   const { data: job, isLoading: jobLoading } = useQuery({
     queryKey: ['job', jobId],
@@ -62,6 +74,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   const { data: milestones = [] } = useQuery({
     queryKey: ['milestones', jobId],
     queryFn: () => apiFetch<Milestone[]>(`/api/milestones/job/${jobId}`),
+    enabled: Boolean(jobId),
+  });
+
+  const { data: jobPayment } = useQuery<JobPaymentSummaryDTO>({
+    queryKey: ['job-payment', jobId],
+    queryFn: () => apiFetch<JobPaymentSummaryDTO>(`/api/payment/job/${jobId}`),
     enabled: Boolean(jobId),
   });
 
@@ -85,6 +103,7 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['milestones', jobId] });
+      queryClient.invalidateQueries({ queryKey: ['job-payment', jobId] });
       setMilestoneModalOpen(false);
       setMTitle('');
       setMDesc('');
@@ -97,13 +116,19 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
   const toggleMilestoneMutation = useMutation({
     mutationFn: ({ id, status }: { id: number; status: string }) =>
       apiFetch<Milestone>(`/api/milestones/${id}/status?status=${encodeURIComponent(status)}`, { method: 'PUT' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['milestones', jobId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['milestones', jobId] });
+      queryClient.invalidateQueries({ queryKey: ['job-payment', jobId] });
+    },
     onError: (err) => notify.alert(err instanceof Error ? err.message : 'Failed to update milestone', 'error'),
   });
 
   const deleteMilestoneMutation = useMutation({
     mutationFn: (id: number) => apiFetch<void>(`/api/milestones/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['milestones', jobId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['milestones', jobId] });
+      queryClient.invalidateQueries({ queryKey: ['job-payment', jobId] });
+    },
     onError: (err) => notify.alert(err instanceof Error ? err.message : 'Failed to delete milestone', 'error'),
   });
 
@@ -128,10 +153,11 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
     mutationFn: () => apiFetch<void>(`/api/jobs/${jobId}/complete`, { method: 'POST' }),
     onSuccess: async () => {
       await notify.alert(
-        'Project marked as completed! Once admin confirms the bank transfer, payout will be queued.',
+        'Project marked as completed! Please upload your bank transfer proof so our team can approve payment and queue the freelancer payout.',
         'success'
       );
       queryClient.invalidateQueries({ queryKey: ['job', jobId] });
+      queryClient.invalidateQueries({ queryKey: ['job-payment', jobId] });
     },
     onError: (err) => notify.alert(err instanceof Error ? err.message : 'Failed to complete project', 'error'),
   });
@@ -206,16 +232,24 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
     queryClient.invalidateQueries({ queryKey: ['shared-files', jobId] });
   };
 
+  const milestonePaymentMap = new Map<number, MilestonePaymentStatusDTO>();
+  for (const mp of jobPayment?.milestones || []) {
+    milestonePaymentMap.set(mp.milestoneId, mp);
+  }
+  const jobInbound = jobPayment?.jobInboundTransaction || null;
+  const jobPayout = jobPayment?.jobPayoutTransaction || null;
+  const jobPayStatus = jobPayment?.jobPaymentStatus || 'UNPAID';
+  const showJobPaymentCard = Boolean(
+    jobInbound ||
+      jobPayout ||
+      (mode === 'client' && milestones.length === 0 && (job.budget ?? 0) > 0 && job.status === 'COMPLETED')
+  );
+
   return (
     <div className="space-y-6">
-      {paymentParam === 'success' && (
+      {paymentParam === 'submitted' && (
         <div className="rounded-2xl border border-success-200 bg-success-50 px-5 py-3 text-sm font-bold text-success-800">
-          PayHere checkout completed! Your payment is being confirmed and reflected on your milestone.
-        </div>
-      )}
-      {paymentParam === 'cancelled' && (
-        <div className="rounded-2xl border border-warning-200 bg-warning-50 px-5 py-3 text-sm font-bold text-warning-800">
-          Payment was cancelled before completion.
+          Bank transfer proof submitted! Our team will verify and approve your payment shortly.
         </div>
       )}
 
@@ -283,6 +317,108 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
             ))}
         </div>
       </div>
+
+      {/* Whole-Job Bank Transfer Payment Status (shown when job-level payment exists or job completed without milestones) */}
+      {showJobPaymentCard && (
+        <div className="glass-card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Wallet className="h-4 w-4 text-brand-strong" />
+              <span className="font-heading text-sm font-extrabold text-fg">
+                Project Payment Status
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                  jobPayStatus === 'PAID'
+                    ? 'bg-success-100 text-success-700'
+                    : jobPayStatus === 'PENDING_APPROVAL'
+                      ? 'bg-warning-100 text-warning-800'
+                      : jobPayStatus === 'REJECTED'
+                        ? 'bg-danger-100 text-danger-700'
+                        : 'bg-surface-muted text-fg-muted'
+                }`}
+              >
+                {jobPayStatus === 'PAID'
+                  ? mode === 'freelancer'
+                    ? 'Payment Received'
+                    : 'Approved / Paid'
+                  : jobPayStatus === 'PENDING_APPROVAL'
+                    ? 'Awaiting Approval'
+                    : jobPayStatus === 'REJECTED'
+                      ? 'Proof Rejected'
+                      : 'Awaiting Payment'}
+              </span>
+            </div>
+            <p className="text-xs text-fg-muted">
+              Amount: <strong>{formatCurrencyLkr(jobInbound?.amount ?? job.budget ?? 0)}</strong>
+              {jobInbound?.referenceNumber ? ` • Ref: ${jobInbound.referenceNumber}` : ''}
+            </p>
+            {mode === 'client' && jobPayStatus === 'REJECTED' && jobInbound?.rejectionReason && (
+              <p className="text-xs font-semibold text-danger-700">
+                Reason: {jobInbound.rejectionReason}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {mode === 'client' && (jobPayStatus === 'UNPAID' || jobPayStatus === 'REJECTED') && (
+              <Link
+                to={`/client/payment?jobId=${encodeURIComponent(jobId)}${
+                  jobInbound && jobPayStatus === 'UNPAID' ? `&transactionId=${jobInbound.id}` : ''
+                }`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {jobPayStatus === 'REJECTED' ? 'Resubmit Proof' : 'Upload Bank Transfer Proof'}
+              </Link>
+            )}
+            {(mode === 'client' || mode === 'admin') && jobInbound?.id && jobInbound.hasProof && (
+              <button
+                type="button"
+                onClick={() =>
+                  setViewProof({ id: jobInbound.id, title: `Project Payment Slip — #${jobInbound.id}` })
+                }
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-fg hover:bg-surface-muted"
+              >
+                <Eye className="h-3.5 w-3.5 text-brand-strong" /> View Slip
+              </button>
+            )}
+            {mode === 'freelancer' && jobPayout && (
+              <>
+                <Link
+                  to="/freelancer/earnings"
+                  className="inline-flex items-center gap-1 rounded-full bg-success-600 px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-success-solid-hover"
+                >
+                  {jobPayout.status === 'PENDING'
+                    ? 'Request Payout'
+                    : jobPayout.status === 'PROCESSING'
+                      ? 'Payout Processing'
+                      : 'Payout Settled'}
+                </Link>
+                {jobPayout.hasProof && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setViewProof({ id: jobPayout.id, title: `Payout Transfer Slip — #${jobPayout.id}` })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-fg hover:bg-surface-muted"
+                  >
+                    <Eye className="h-3.5 w-3.5 text-brand-strong" /> View Payout Slip
+                  </button>
+                )}
+              </>
+            )}
+            {mode === 'admin' && jobPayStatus === 'PENDING_APPROVAL' && (
+              <Link
+                to="/admin/finance"
+                className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
+              >
+                Review in Finance
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Admin Participants Strip */}
       {mode === 'admin' && (
@@ -426,7 +562,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           ) : (
             <div className="space-y-3">
               {milestones.map((m) => {
-                const isPaid = m.status === 'PAID';
+                const mp = milestonePaymentMap.get(m.id);
+                const paymentStatus = mp?.paymentStatus || (m.status === 'PAID' ? 'PAID' : 'UNPAID');
+                const isPaid = paymentStatus === 'PAID' || m.status === 'PAID';
+                const isPendingApproval = paymentStatus === 'PENDING_APPROVAL';
+                const isRejected = paymentStatus === 'REJECTED';
+                const isPaymentLocked = isPaid || isPendingApproval;
                 const isCompleted = m.status === 'COMPLETED' || isPaid;
                 return (
                   <div
@@ -438,17 +579,17 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                         <input
                           type="checkbox"
                           checked={isCompleted}
-                          disabled={isPaid}
+                          disabled={isPaymentLocked}
                           onChange={(e) =>
                             toggleMilestoneMutation.mutate({
                               id: m.id,
                               status: e.target.checked ? 'COMPLETED' : 'PENDING',
                             })
                           }
-                          className="mt-1 h-4 w-4 accent-brand"
+                          className="mt-1 h-4 w-4 accent-brand disabled:opacity-50"
                         />
                       )}
-                      {mode === 'freelancer' && !isCompleted && (
+                      {mode === 'freelancer' && !isCompleted && !isPaymentLocked && (
                         <button
                           type="button"
                           onClick={() =>
@@ -466,20 +607,97 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                         <h4 className="font-bold text-fg">{m.title}</h4>
                         {m.description && <p className="text-sm text-fg-muted">{m.description}</p>}
                         <p className="mt-1 text-xs text-fg-subtle">
-                          Due: {m.dueDate || 'N/A'} • Rs {m.amount ?? 0} • Created by: {m.createdBy || 'Unknown'}
+                          Due: {m.dueDate || 'N/A'} • {formatCurrencyLkr(m.amount ?? 0)} • Created by:{' '}
+                          {m.createdBy || 'Unknown'}
                         </p>
+                        {mode === 'client' && isRejected && (
+                          <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-danger-700">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                            Payment proof rejected: {mp?.rejectionReason || 'Please upload a clearer receipt.'}
+                          </p>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {mode === 'client' && !isPaid && (m.amount ?? 0) > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Client Payment Controls */}
+                      {mode === 'client' && !isPaid && !isPendingApproval && (m.amount ?? 0) > 0 && (
                         <Link
-                          to={`/payment?milestoneId=${m.id}&jobId=${jobId}&amount=${m.amount}&title=${encodeURIComponent(m.title)}`}
-                          className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
+                          to={`/client/payment?milestoneId=${m.id}&jobId=${encodeURIComponent(jobId)}`}
+                          className="inline-flex items-center gap-1 rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
                         >
-                          Fund via PayHere
+                          <Upload className="h-3.5 w-3.5" />
+                          {isRejected ? 'Resubmit Proof' : 'Pay via Bank Transfer'}
                         </Link>
                       )}
+                      {mode === 'client' && isPendingApproval && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-3 py-1 text-xs font-bold text-warning-800">
+                          <Clock className="h-3.5 w-3.5" /> Awaiting Approval
+                        </span>
+                      )}
+                      {(mode === 'client' || mode === 'admin') &&
+                        mp?.inboundTransactionId &&
+                        mp.hasProof && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setViewProof({
+                                id: mp.inboundTransactionId!,
+                                title: `Payment Slip — ${m.title}`,
+                              })
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold text-fg hover:bg-surface-muted"
+                          >
+                            <Eye className="h-3.5 w-3.5 text-brand-strong" /> View Slip
+                          </button>
+                        )}
+
+                      {/* Freelancer Payment & Payout Controls (never shows client slip) */}
+                      {mode === 'freelancer' && isPaid && (
+                        <>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-success-100 px-3 py-1 text-xs font-bold text-success-700">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Payment Received
+                          </span>
+                          {mp?.payoutStatus === 'PENDING' && (
+                            <Link
+                              to="/freelancer/earnings"
+                              className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand hover:bg-brand-strong"
+                            >
+                              Request Payout
+                            </Link>
+                          )}
+                          {mp?.payoutStatus === 'PROCESSING' && (
+                            <span className="rounded-full bg-info-100 px-3 py-1 text-xs font-bold text-info-800">
+                              Payout Processing
+                            </span>
+                          )}
+                          {mp?.payoutStatus === 'SETTLED' && mp.payoutTransactionId && mp.hasPayoutProof && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setViewProof({
+                                  id: mp.payoutTransactionId!,
+                                  title: `Payout Slip — ${m.title}`,
+                                })
+                              }
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold text-fg hover:bg-surface-muted"
+                            >
+                              <Eye className="h-3.5 w-3.5 text-brand-strong" /> View Payout Slip
+                            </button>
+                          )}
+                        </>
+                      )}
+
+                      {/* Admin Quick Link */}
+                      {mode === 'admin' && isPendingApproval && (
+                        <Link
+                          to="/admin/finance"
+                          className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand hover:bg-brand-strong"
+                        >
+                          Review in Finance
+                        </Link>
+                      )}
+
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-bold ${
                           isPaid
@@ -491,7 +709,8 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                       >
                         {m.status}
                       </span>
-                      {((mode === 'client' && !isPaid) || (mode === 'freelancer' && m.status === 'PENDING')) && (
+                      {((mode === 'client' && !isPaymentLocked) ||
+                        (mode === 'freelancer' && m.status === 'PENDING' && !isPaymentLocked)) && (
                         <button
                           type="button"
                           onClick={async () => {
@@ -745,6 +964,12 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           </div>
         </div>
       )}
+
+      <ProofPreviewModal
+        transactionId={viewProof?.id ?? null}
+        title={viewProof?.title}
+        onClose={() => setViewProof(null)}
+      />
     </div>
   );
 }

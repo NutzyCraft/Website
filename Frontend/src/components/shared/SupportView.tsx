@@ -11,7 +11,7 @@ const CLIENT_FAQS = [
   },
   {
     q: 'Is my payment secure?',
-    a: 'Yes, all payments are processed securely through PayHere directly to Nutzycraft Pvt Ltd and applied to your project milestone.',
+    a: 'Yes, all payments are made via direct LKR bank transfer to Nutzycraft Pvt Ltd and verified by our team before being applied to your project milestone.',
   },
   {
     q: 'How can I dispute a job?',

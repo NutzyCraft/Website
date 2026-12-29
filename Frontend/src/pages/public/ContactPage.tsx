@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'What payment methods are supported?',
-    a: 'We process payments securely in LKR via PayHere (cards, mobile wallets, and local bank methods).',
+    a: 'We accept direct bank transfers in LKR to Nutzycraft Pvt Ltd. Upload your transfer slip after paying and our team verifies it promptly.',
   },
 ];
 

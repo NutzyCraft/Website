@@ -32,7 +32,7 @@ export function PricingPage() {
             <ul className="mb-6 flex-1 space-y-3 text-sm">
               {[
                 'What you quote is what you pay',
-                'Payments processed securely via PayHere',
+                'Payments via direct LKR bank transfer',
                 'Contract directly with Nutzycraft Pvt Ltd',
                 'Full IP transfer upon milestone approval',
               ].map((line) => (
@@ -124,7 +124,7 @@ export function PricingPage() {
               <Building2 className="h-4 w-4" /> Nutzycraft Pvt Ltd
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-4 w-4" /> PayHere Secured
+              <Lock className="h-4 w-4" /> Admin-Verified Bank Transfers
             </span>
           </div>
         </div>
