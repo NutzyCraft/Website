@@ -317,6 +317,11 @@ public class PaymentService {
             transactionRepository.save(inboundTx);
         }
 
+        int maxSteps = 4;
+        if (job.getTimelineLabels() != null && !job.getTimelineLabels().trim().isEmpty()) {
+            maxSteps = Math.max(1, job.getTimelineLabels().split(",").length);
+        }
+        job.setCurrentStep(maxSteps);
         job.setStatus("COMPLETED");
         jobRepository.save(job);
     }

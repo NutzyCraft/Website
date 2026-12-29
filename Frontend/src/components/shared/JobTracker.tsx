@@ -190,8 +190,13 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
     ? job.timelineLabels.split(',').map((s) => s.trim()).filter(Boolean)
     : DEFAULT_TIMELINE;
   const activeLabels = timelineLabels.length > 0 ? timelineLabels : DEFAULT_TIMELINE;
-  const currentStep = job.currentStep ?? 1;
-  const progressPct = activeLabels.length > 1 ? ((currentStep - 1) / (activeLabels.length - 1)) * 100 : 100;
+  const isJobCompleted = job.status === 'COMPLETED';
+  const currentStep = isJobCompleted ? activeLabels.length : (job.currentStep ?? 1);
+  const progressPct = isJobCompleted
+    ? 100
+    : activeLabels.length > 1
+      ? ((currentStep - 1) / (activeLabels.length - 1)) * 100
+      : 100;
 
   const myRating = mode === 'client' ? job.ratingForFreelancer : job.ratingForClient;
   const canReview = mode !== 'admin' && job.status === 'COMPLETED';
@@ -495,13 +500,14 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
           >
             {activeLabels.map((label, idx) => {
               const stepNum = idx + 1;
-              const completed = stepNum < currentStep;
-              const active = stepNum === currentStep;
+              const completed = isJobCompleted || stepNum < currentStep;
+              const active = !isJobCompleted && stepNum === currentStep;
               const isFinalStep = stepNum === activeLabels.length;
               const clickable =
-                mode === 'freelancer'
+                !isJobCompleted &&
+                (mode === 'freelancer'
                   ? !isFinalStep
-                  : mode === 'client' && isFinalStep && job.status !== 'COMPLETED';
+                  : mode === 'client' && isFinalStep);
               return (
                 <button
                   key={`${label}-${idx}`}
@@ -532,6 +538,11 @@ export function JobTracker({ mode }: { mode: 'client' | 'freelancer' | 'admin' }
                     {completed ? <Check className="h-4 w-4" /> : stepNum}
                   </div>
                   <span className="mt-2 text-xs font-bold text-fg">{label}</span>
+                  {mode === 'freelancer' && isFinalStep && job.status !== 'COMPLETED' && (
+                    <span className="mt-0.5 text-[10px] font-semibold text-fg-muted">
+                      Client confirms
+                    </span>
+                  )}
                 </button>
               );
             })}

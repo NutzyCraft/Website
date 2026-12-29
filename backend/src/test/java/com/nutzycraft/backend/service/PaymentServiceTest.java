@@ -236,6 +236,7 @@ class PaymentServiceTest {
         assertEquals(15000.0, saved.getAmount());
         assertEquals(100L, saved.getJobId());
         assertEquals(20L, saved.getFreelancerId());
+        assertEquals(4, job.getCurrentStep());
         assertEquals("COMPLETED", job.getStatus());
     }
 
