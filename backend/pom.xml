@@ -16,6 +16,18 @@
     <properties>
         <java.version>17</java.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Override Contentful SDK's transitive OkHttp 3.12.12 so Resend 4.4.0 and Svix 1.68.0 get OkHttp 4.x + Okio 3.x -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>4.12.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <dependency>
