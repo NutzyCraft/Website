@@ -78,7 +78,7 @@ export function ClientMyJobsPage() {
                           View Proposals
                         </Link>
                         <Link
-                          to={`/client/jobs/track?jobId=${job.id}`}
+                          to={`/client/track-job?jobId=${job.id}`}
                           className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-strong"
                         >
                           Track

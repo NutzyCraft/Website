@@ -105,7 +105,7 @@ export function ClientDashboardPage() {
                         <td className="py-3.5 pr-4 font-semibold">Rs {job.budget ?? 0}</td>
                         <td className="py-3.5">
                           <Link
-                            to={`/client/jobs/track?jobId=${job.id}`}
+                            to={`/client/track-job?jobId=${job.id}`}
                             className="rounded-full border border-brand px-3 py-1 text-xs font-bold text-fg hover:bg-brand hover:text-on-brand"
                           >
                             Track
