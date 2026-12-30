@@ -30,6 +30,9 @@ public class MilestoneController {
     @Autowired
     private com.nutzycraft.backend.repository.TransactionRepository transactionRepository;
 
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.NotificationService notificationService;
+
     @GetMapping("/job/{jobId}")
     public List<Milestone> getMilestonesByJob(@PathVariable @NonNull Long jobId) {
         Job job = jobRepository.findById(jobId)
@@ -116,7 +119,31 @@ public class MilestoneController {
                     "Only the client can mark a milestone as completed or reopen a completed milestone");
         }
         milestone.setStatus(normalized);
-        return milestoneRepository.save(milestone);
+        Milestone saved = milestoneRepository.save(milestone);
+
+        if (!currentlyCompleted && markingCompleted && notificationService != null
+                && saved.getJob() != null && saved.getJob().getFreelancer() != null) {
+            Job job = saved.getJob();
+            String clientName = job.getClient() != null ? job.getClient().getDisplayName() : "The client";
+            String jobTitle = job.getTitle() != null ? job.getTitle() : "your project";
+            String milestoneTitle = saved.getTitle() != null ? saved.getTitle() : "Project Milestone";
+            notificationService.notifyUser(
+                    job.getFreelancer(),
+                    "Milestone Completed",
+                    clientName + " marked milestone \"" + milestoneTitle + "\" as completed on \"" + jobTitle + "\".",
+                    "SUCCESS",
+                    "/freelancer/track-job?jobId=" + job.getId(),
+                    "milestone-completed",
+                    java.util.Map.of(
+                            "freelancer_name", job.getFreelancer().getDisplayName(),
+                            "client_name", clientName,
+                            "job_title", jobTitle,
+                            "milestone_title", milestoneTitle
+                    )
+            );
+        }
+
+        return saved;
     }
 
     @DeleteMapping("/{id}")

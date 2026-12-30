@@ -25,6 +25,9 @@ public class DisputeController {
     @Autowired
     private JobRepository jobRepository;
 
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.NotificationService notificationService;
+
     @PostMapping
     public ResponseEntity<String> createDispute(@RequestBody AdminDTOs.CreateDisputeDTO request) {
         User client = userRepository.findByEmail(com.nutzycraft.backend.security.CurrentUser.email())
@@ -55,6 +58,41 @@ public class DisputeController {
         dispute.setCreatedAt(LocalDateTime.now());
 
         disputeRepository.save(dispute);
+
+        if (notificationService != null) {
+            String clientName = client.getDisplayName();
+            String freelancerName = freelancer.getDisplayName();
+            String issueText = (request.getIssue() != null && !request.getIssue().isBlank())
+                    ? request.getIssue().trim()
+                    : "No details provided.";
+
+            notificationService.notifyAdmin(
+                    "New Dispute Filed",
+                    clientName + " filed a dispute against " + freelancerName + ".",
+                    "WARNING",
+                    "/admin/disputes",
+                    "dispute-filed-admin",
+                    java.util.Map.of(
+                            "client_name", clientName,
+                            "freelancer_name", freelancerName,
+                            "issue", issueText
+                    )
+            );
+
+            notificationService.notifyUser(
+                    freelancer,
+                    "Dispute Filed",
+                    clientName + " filed a dispute regarding your project. Our team is reviewing it.",
+                    "WARNING",
+                    "/freelancer/support",
+                    "dispute-filed-freelancer",
+                    java.util.Map.of(
+                            "freelancer_name", freelancerName,
+                            "client_name", clientName,
+                            "issue", issueText
+                    )
+            );
+        }
 
         return ResponseEntity.ok("Dispute created successfully");
     }

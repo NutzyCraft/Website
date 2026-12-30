@@ -58,6 +58,12 @@ public class AdminService {
     @Autowired
     private PaymentService paymentService;
 
+    @Autowired(required = false)
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private EmailNotificationService emailNotificationService;
+
     @org.springframework.beans.factory.annotation.Value("${app.admin.email:nutzycraft@gmail.com}")
     private String adminEmail;
 
@@ -129,6 +135,22 @@ public class AdminService {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         user.setActive(active);
         userRepository.save(user);
+
+        if (emailNotificationService != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+            String statusLabel = active ? "Reactivated" : "Suspended";
+            String statusMessage = active
+                    ? "Your NutzyCraft account has been reactivated. You can now sign in and continue using the platform."
+                    : "Your NutzyCraft account has been suspended by an administrator. If you believe this was a mistake, please reach out to our support team.";
+            emailNotificationService.sendTemplateEmail(
+                    user.getEmail(),
+                    "account-status-changed",
+                    Map.of(
+                            "recipient_name", user.getDisplayName(),
+                            "status_label", statusLabel,
+                            "status_message", statusMessage
+                    )
+            );
+        }
     }
 
     private AdminUserDTO convertToUserDTO(User user) {
@@ -272,6 +294,40 @@ public class AdminService {
         com.nutzycraft.backend.entity.Dispute d = disputeRepository.findById(id).orElseThrow();
         d.setStatus(com.nutzycraft.backend.entity.Dispute.DisputeStatus.RESOLVED);
         disputeRepository.save(d);
+
+        if (notificationService != null) {
+            String issueSummary = (d.getIssue() != null && !d.getIssue().isBlank())
+                    ? d.getIssue()
+                    : "Your reported dispute";
+            if (d.getClient() != null) {
+                notificationService.notifyUser(
+                        d.getClient(),
+                        "Dispute Resolved",
+                        "Your dispute has been marked as resolved by an administrator.",
+                        "SUCCESS",
+                        "/client/support",
+                        "dispute-resolved",
+                        Map.of(
+                                "recipient_name", d.getClient().getDisplayName(),
+                                "issue", issueSummary
+                        )
+                );
+            }
+            if (d.getFreelancer() != null) {
+                notificationService.notifyUser(
+                        d.getFreelancer(),
+                        "Dispute Resolved",
+                        "A dispute involving your project has been marked as resolved by an administrator.",
+                        "SUCCESS",
+                        "/freelancer/support",
+                        "dispute-resolved",
+                        Map.of(
+                                "recipient_name", d.getFreelancer().getDisplayName(),
+                                "issue", issueSummary
+                        )
+                );
+            }
+        }
     }
 
     public void resolveSupportMessage(Long id) {
@@ -280,6 +336,27 @@ public class AdminService {
         com.nutzycraft.backend.entity.SupportMessage s = supportMessageRepository.findById(id).orElseThrow();
         s.setStatus(com.nutzycraft.backend.entity.SupportMessage.SupportStatus.RESOLVED);
         supportMessageRepository.save(s);
+
+        if (notificationService != null && s.getSender() != null) {
+            String subjectText = (s.getSubject() != null && !s.getSubject().isBlank())
+                    ? s.getSubject()
+                    : "your support inquiry";
+            String supportLink = s.getSender().getRole() == User.Role.FREELANCER
+                    ? "/freelancer/support"
+                    : "/client/support";
+            notificationService.notifyUser(
+                    s.getSender(),
+                    "Support Ticket Resolved",
+                    "Your support request \"" + subjectText + "\" has been resolved.",
+                    "SUCCESS",
+                    supportLink,
+                    "support-ticket-resolved",
+                    Map.of(
+                            "recipient_name", s.getSender().getDisplayName(),
+                            "subject", subjectText
+                    )
+            );
+        }
     }
 
     private String getSettingValue(String key, String defaultValue) {
@@ -485,6 +562,18 @@ public class AdminService {
         user.setDeleted(false);
         user.setDeletedAt(null);
         userRepository.save(user);
+
+        if (emailNotificationService != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+            emailNotificationService.sendTemplateEmail(
+                    user.getEmail(),
+                    "account-status-changed",
+                    Map.of(
+                            "recipient_name", user.getDisplayName(),
+                            "status_label", "Restored",
+                            "status_message", "Your NutzyCraft account has been restored by an administrator. You can now sign in and use the platform again."
+                    )
+            );
+        }
     }
     
     /**
@@ -557,6 +646,14 @@ public class AdminService {
             notification.setType("SUCCESS");
             notification.setLink("/freelancer/dashboard");
             notificationRepository.save(notification);
+
+            if (emailNotificationService != null && saved.getUser().getEmail() != null && !saved.getUser().getEmail().isBlank()) {
+                emailNotificationService.sendTemplateEmail(
+                        saved.getUser().getEmail(),
+                        "kyc-approved-freelancer",
+                        Map.of("freelancer_name", saved.getUser().getDisplayName())
+                );
+            }
         }
 
         return convertToAdminKycDTO(saved);
@@ -588,6 +685,20 @@ public class AdminService {
             notification.setType("WARNING");
             notification.setLink("/freelancer/verify-identity");
             notificationRepository.save(notification);
+
+            if (emailNotificationService != null && saved.getUser().getEmail() != null && !saved.getUser().getEmail().isBlank()) {
+                String emailReason = cleanedReason != null
+                        ? cleanedReason
+                        : "Please upload a clear, readable photo of your government-issued ID.";
+                emailNotificationService.sendTemplateEmail(
+                        saved.getUser().getEmail(),
+                        "kyc-rejected-freelancer",
+                        Map.of(
+                                "freelancer_name", saved.getUser().getDisplayName(),
+                                "reason", emailReason
+                        )
+                );
+            }
         }
 
         return convertToAdminKycDTO(saved);

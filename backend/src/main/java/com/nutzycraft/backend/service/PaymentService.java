@@ -328,6 +328,24 @@ public class PaymentService {
         job.setCurrentStep(maxSteps);
         job.setStatus("COMPLETED");
         jobRepository.save(job);
+
+        if (notificationService != null && job.getFreelancer() != null) {
+            String clientName = job.getClient() != null ? job.getClient().getDisplayName() : "The client";
+            String jobTitle = job.getTitle() != null ? job.getTitle() : "your project";
+            notificationService.notifyUser(
+                    job.getFreelancer(),
+                    "Project Completed!",
+                    clientName + " marked \"" + jobTitle + "\" as completed.",
+                    "SUCCESS",
+                    "/freelancer/track-job?jobId=" + job.getId(),
+                    "job-completed-freelancer",
+                    Map.of(
+                            "freelancer_name", job.getFreelancer().getDisplayName(),
+                            "client_name", clientName,
+                            "job_title", jobTitle
+                    )
+            );
+        }
     }
 
     // ─── Admin Inbound Approval / Rejection ───────────────────────────────────
