@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Building2, Globe, Loader2, MapPin, MessageSquare } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, safeExternalUrl } from '@/lib/api';
+import { apiFetch, avatarFallback, validExternalUrl } from '@/lib/api';
 import type { ClientPublicDTO } from '@/types/api';
 
 export function FreelancerViewClientPage() {
@@ -18,11 +18,11 @@ export function FreelancerViewClientPage() {
   const displayName =
     client?.companyName || client?.contactPerson || client?.user?.fullName || 'Client';
   const avatar =
-    safeExternalUrl(client?.profileImage) ||
-    safeExternalUrl(client?.user?.profilePictureUrl) ||
+    validExternalUrl(client?.profileImage) ||
+    validExternalUrl(client?.user?.profilePictureUrl) ||
     avatarFallback(displayName, 140);
-  const banner = safeExternalUrl(client?.bannerImage);
-  const safeWebsite = safeExternalUrl(client?.website);
+  const banner = validExternalUrl(client?.bannerImage);
+  const safeWebsite = validExternalUrl(client?.website);
 
   return (
     <DashboardLayout

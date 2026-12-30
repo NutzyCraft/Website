@@ -4,7 +4,7 @@ import { ArrowLeft, Globe, Layers, Loader2, Lock, MessageSquare, ShieldCheck, Sp
 import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { useAuth } from '@/context/AuthContext';
-import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
+import { apiFetch, avatarFallback, formatCurrencyLkr, validExternalUrl } from '@/lib/api';
 import type { FreelancerDTO } from '@/types/api';
 
 export function PublicFreelancerProfilePage() {
@@ -26,10 +26,10 @@ export function PublicFreelancerProfilePage() {
 
   const fullName = freelancer?.user?.fullName || 'Freelancer';
   const avatar =
-    safeExternalUrl(freelancer?.profileImage) ||
-    safeExternalUrl(freelancer?.user?.profilePictureUrl) ||
+    validExternalUrl(freelancer?.profileImage) ||
+    validExternalUrl(freelancer?.user?.profilePictureUrl) ||
     avatarFallback(fullName, 160);
-  const banner = safeExternalUrl(freelancer?.bannerImage);
+  const banner = validExternalUrl(freelancer?.bannerImage);
 
   const msgBase = backendUser?.role === 'CLIENT' ? '/client/messages' : '/freelancer/messages';
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { MapPin, Search, Star } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, validExternalUrl } from '../../lib/api';
 import type { FreelancerDTO } from '../../types/api';
 
 export function FindFreelancerPage() {
@@ -53,7 +53,7 @@ export function FindFreelancerPage() {
           {freelancers.map((f) => {
             const name = f.user?.fullName || 'Freelancer';
             const img = f.profileImage || f.user?.profilePictureUrl;
-            const avatar = img ? safeExternalUrl(img) : avatarFallback(name);
+            const avatar = validExternalUrl(img) || avatarFallback(name);
             return (
               <div key={f.id} className="glass-card flex flex-col p-6">
                 <div className="flex items-center gap-4">

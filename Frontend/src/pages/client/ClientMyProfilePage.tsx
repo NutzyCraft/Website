@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Edit, Globe, MapPin, Star } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, validExternalUrl } from '../../lib/api';
 import type { ClientProfileDTO } from '../../types/api';
 
 export function ClientMyProfilePage() {
@@ -21,8 +21,13 @@ export function ClientMyProfilePage() {
 
   const rawWebsite = client?.website;
   const websiteHref = rawWebsite
-    ? safeExternalUrl(rawWebsite.startsWith('http') ? rawWebsite : `https://${rawWebsite}`)
-    : '#';
+    ? validExternalUrl(rawWebsite.startsWith('http') ? rawWebsite : `https://${rawWebsite}`)
+    : null;
+  const bannerUrl = validExternalUrl(client?.bannerImage);
+  const avatarUrl =
+    validExternalUrl(client?.profileImage) ||
+    validExternalUrl(user?.profilePictureUrl) ||
+    avatarFallback(displayName, 200);
 
   return (
     <DashboardLayout
@@ -44,8 +49,8 @@ export function ClientMyProfilePage() {
           <div
             className="h-44 w-full bg-gradient-to-r from-brand/40 to-brand-secondary/40"
             style={
-              client.bannerImage
-                ? { backgroundImage: `url(${safeExternalUrl(client.bannerImage)})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              bannerUrl
+                ? { backgroundImage: `url(${bannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
                 : undefined
             }
           />
@@ -53,7 +58,7 @@ export function ClientMyProfilePage() {
             <div className="-mt-14 mb-5 flex flex-wrap items-end justify-between gap-4">
               <div className="flex items-end gap-5">
                 <img
-                  src={client.profileImage ? safeExternalUrl(client.profileImage) : avatarFallback(displayName, 200)}
+                  src={avatarUrl}
                   alt={displayName}
                   className="h-28 w-28 rounded-full border-4 border-line-glass object-cover shadow-md"
                 />
@@ -74,7 +79,7 @@ export function ClientMyProfilePage() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Globe className="h-4 w-4 text-brand" />
-                {rawWebsite && websiteHref !== '#' ? (
+                {rawWebsite && websiteHref ? (
                   <a href={websiteHref} target="_blank" rel="noopener noreferrer" className="font-bold text-brand hover:underline">
                     {rawWebsite}
                   </a>

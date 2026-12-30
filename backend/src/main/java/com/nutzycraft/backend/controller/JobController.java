@@ -18,6 +18,9 @@ public class JobController {
     private com.nutzycraft.backend.repository.UserRepository userRepository;
 
     @Autowired
+    private com.nutzycraft.backend.repository.ClientRepository clientRepository;
+
+    @Autowired
     private com.nutzycraft.backend.repository.SharedFileRepository sharedFileRepository;
 
     @Autowired
@@ -47,7 +50,16 @@ public class JobController {
         if (!isOwner) {
             jobRepository.incrementViewCount(id);
         }
-        return toPublicJobDTO(job);
+        com.nutzycraft.backend.dto.JobDTO dto = toPublicJobDTO(job);
+        if (dto.getClient() != null
+                && (dto.getClient().getProfilePictureUrl() == null || dto.getClient().getProfilePictureUrl().isBlank())
+                && job.getClient() != null) {
+            clientRepository.findByUser_Id(job.getClient().getId())
+                    .map(com.nutzycraft.backend.entity.Client::getProfileImage)
+                    .filter(url -> url != null && !url.isBlank())
+                    .ifPresent(dto.getClient()::setProfilePictureUrl);
+        }
+        return dto;
     }
 
     private com.nutzycraft.backend.dto.JobDTO toPublicJobDTO(Job job) {

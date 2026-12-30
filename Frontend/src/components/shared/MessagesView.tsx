@@ -7,7 +7,7 @@ import { Check, CheckCheck, Send } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotify } from '../../context/NotifyContext';
 import { API_BASE_URL } from '../../lib/config';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, validExternalUrl } from '../../lib/api';
 import type { ConversationDTO, MessageResponse, PresenceResponse } from '../../types/api';
 
 function formatLastSeen(secondsAgo: number | null): string {
@@ -37,7 +37,7 @@ function useUserAvatar(userId: number | null | undefined, name: string) {
 
 function AvatarImg({ userId, name, className }: { userId: number; name: string; className: string }) {
   const { data } = useUserAvatar(userId, name);
-  const src = data ? safeExternalUrl(data) : avatarFallback(name);
+  const src = validExternalUrl(data) || avatarFallback(name);
   return <img src={src} alt={name} className={className} />;
 }
 

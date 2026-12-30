@@ -12,6 +12,8 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Map;
+
 /**
  * PaymentController — Manual Bank Transfer Workflow (Agency Model).
  *
@@ -32,6 +34,14 @@ public class PaymentController {
     @GetMapping("/bank-details")
     public ResponseEntity<PlatformBankDetailsDTO> getPlatformBankDetails() {
         return ResponseEntity.ok(paymentService.getPlatformBankDetails());
+    }
+
+    /**
+     * Returns the current platform commission fee percentage deducted from freelancer payouts.
+     */
+    @GetMapping("/platform-fee")
+    public ResponseEntity<Map<String, Double>> getPlatformFee() {
+        return ResponseEntity.ok(Map.of("platformFeePercent", paymentService.getPlatformFeePercent()));
     }
 
     /**

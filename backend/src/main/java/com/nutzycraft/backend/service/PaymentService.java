@@ -89,6 +89,10 @@ public class PaymentService {
                 .orElse("");
     }
 
+    public double getPlatformFeePercent() {
+        return getAgencyMarginPercent();
+    }
+
     private double getAgencyMarginPercent() {
         String marginStr = systemSettingRepository.findById("platform_fee")
                 .map(SystemSetting::getValue)

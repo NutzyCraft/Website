@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MessageSquare, ShieldCheck, Star } from 'lucide-react';
 import { FreelancerPortfolioSection } from '../../components/freelancer/FreelancerPortfolioSection';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, validExternalUrl } from '../../lib/api';
 import type { FreelancerDTO } from '../../types/api';
 
 export function ClientViewFreelancerPage() {
@@ -37,7 +37,7 @@ export function ClientViewFreelancerPage() {
             <div className="flex flex-wrap items-center justify-between gap-6 border-b border-line-subtle pb-6">
               <div className="flex items-center gap-5">
                 <img
-                  src={img ? safeExternalUrl(img) : avatarFallback(name, 200)}
+                  src={validExternalUrl(img) || avatarFallback(name, 200)}
                   alt={name}
                   className="h-24 w-24 rounded-full object-cover shadow-md"
                 />

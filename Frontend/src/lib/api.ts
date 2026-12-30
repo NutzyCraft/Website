@@ -132,6 +132,11 @@ export function safeExternalUrl(url: string | null | undefined): string {
   return '#';
 }
 
+export function validExternalUrl(url: string | null | undefined): string | null {
+  const safe = safeExternalUrl(url);
+  return safe === '#' ? null : safe;
+}
+
 export function formatCurrencyLkr(amount: number | null | undefined): string {
   return new Intl.NumberFormat('en-LK', {
     style: 'currency',

@@ -4,7 +4,7 @@ import { Edit3, Globe, Layers, Loader2, Lock, ShieldCheck, Sparkles, Star } from
 import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
 import { KycStatusBanner, normalizeKycStatus } from '@/components/freelancer/KycStatusBanner';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
+import { apiFetch, avatarFallback, formatCurrencyLkr, validExternalUrl } from '@/lib/api';
 import type { FreelancerMyProfileDTO } from '@/types/api';
 
 export function FreelancerMyProfilePage() {
@@ -15,10 +15,10 @@ export function FreelancerMyProfilePage() {
 
   const fullName = freelancer?.user?.fullName || 'Freelancer';
   const avatar =
-    safeExternalUrl(freelancer?.profileImage) ||
-    safeExternalUrl(freelancer?.user?.profilePictureUrl) ||
+    validExternalUrl(freelancer?.profileImage) ||
+    validExternalUrl(freelancer?.user?.profilePictureUrl) ||
     avatarFallback(fullName, 160);
-  const banner = safeExternalUrl(freelancer?.bannerImage);
+  const banner = validExternalUrl(freelancer?.bannerImage);
 
   return (
     <DashboardLayout

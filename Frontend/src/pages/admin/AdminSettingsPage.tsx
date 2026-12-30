@@ -59,6 +59,7 @@ export function AdminSettingsPage() {
       toast('Platform settings updated!', 'success');
       await queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
       await queryClient.invalidateQueries({ queryKey: ['payment', 'bank-details'] });
+      await queryClient.invalidateQueries({ queryKey: ['payment', 'platform-fee'] });
     },
     onError: async (err: unknown) => {
       await alert(err instanceof Error ? err.message : 'Failed to update settings.', 'error');

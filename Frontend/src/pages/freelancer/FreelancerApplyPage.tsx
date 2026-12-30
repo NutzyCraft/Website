@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, Paperclip, Send, UploadCloud, Wallet, X } from 'lucide-react';
+import { Info, Loader2, Paperclip, Send, UploadCloud, Wallet, X } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { KycLockedGate } from '@/components/freelancer/KycStatusBanner';
 import { useAuth } from '@/context/AuthContext';
 import { useNotify } from '@/context/NotifyContext';
-import { apiFetch, apiUploadFile, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
+import { apiFetch, apiUploadFile, avatarFallback, formatCurrencyLkr, safeExternalUrl, validExternalUrl } from '@/lib/api';
 import type { FreelancerMyProfileDTO, JobDTO } from '@/types/api';
 
 export function FreelancerApplyPage() {
@@ -35,6 +35,27 @@ export function FreelancerApplyPage() {
     queryFn: () => apiFetch<JobDTO>(`/api/jobs/${jobId}`),
     enabled: Boolean(jobId) && isKycVerified,
   });
+
+  const { data: feeConfig } = useQuery<{ platformFeePercent: number }>({
+    queryKey: ['payment', 'platform-fee'],
+    queryFn: () => apiFetch<{ platformFeePercent: number }>('/api/payment/platform-fee'),
+    staleTime: 60_000,
+    enabled: isKycVerified,
+  });
+
+  const rawFeePercent = feeConfig?.platformFeePercent;
+  const platformFeePercent =
+    typeof rawFeePercent === 'number' && Number.isFinite(rawFeePercent) && rawFeePercent >= 0 && rawFeePercent <= 100
+      ? rawFeePercent
+      : 10;
+  const formattedFeePercent = Number.isInteger(platformFeePercent)
+    ? String(platformFeePercent)
+    : platformFeePercent.toFixed(2).replace(/\.?0+$/, '');
+
+  const parsedBid = Number.parseFloat(bidAmount);
+  const hasValidBid = Number.isFinite(parsedBid) && parsedBid > 0;
+  const commissionAmount = hasValidBid ? Math.round(parsedBid * (platformFeePercent / 100) * 100) / 100 : 0;
+  const estimatedPayout = hasValidBid ? Math.max(0, Math.round((parsedBid - commissionAmount) * 100) / 100) : 0;
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -70,6 +91,7 @@ export function FreelancerApplyPage() {
     .filter(Boolean);
 
   const clientName = job?.client?.deletedAt ? 'User Deleted' : job?.client?.fullName || 'Client';
+  const clientAvatar = validExternalUrl(job?.client?.profilePictureUrl) || avatarFallback(clientName, 48);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,9 +172,14 @@ export function FreelancerApplyPage() {
               className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface/80 border border-line-warm/10 hover:border-brand-strong/40 transition-colors"
             >
               <img
-                src={safeExternalUrl(job.client.profilePictureUrl) || avatarFallback(clientName, 48)}
+                src={clientAvatar}
                 alt={clientName}
-                className="w-12 h-12 rounded-full object-cover"
+                onError={(e) => {
+                  if (e.currentTarget.dataset.fallback) return;
+                  e.currentTarget.dataset.fallback = '1';
+                  e.currentTarget.src = avatarFallback(clientName, 48);
+                }}
+                className="w-12 h-12 rounded-full object-cover shrink-0 bg-surface"
               />
               <div>
                 <div className="font-extrabold text-fg-strong text-sm">{clientName}</div>
@@ -201,6 +228,36 @@ export function FreelancerApplyPage() {
                     </select>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-line-warm/15 bg-canvas/60 p-4 space-y-3">
+                <div className="flex items-start gap-2.5 text-xs text-fg/80 leading-relaxed">
+                  <Info className="w-4 h-4 text-brand-strong shrink-0 mt-0.5" />
+                  <p>
+                    A <span className="font-extrabold text-fg-strong">{formattedFeePercent}% platform commission fee</span>{' '}
+                    will be deducted from your bid amount when payout takes place.
+                  </p>
+                </div>
+
+                {hasValidBid && (
+                  <div className="rounded-xl border border-line-warm/10 bg-surface/80 p-3.5 space-y-2 text-sm">
+                    <div className="flex items-center justify-between text-fg/75">
+                      <span>Your Bid Amount</span>
+                      <span className="font-semibold text-fg-strong">{formatCurrencyLkr(parsedBid)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-fg/75">
+                      <span>Platform Commission Fee ({formattedFeePercent}%)</span>
+                      <span className="font-semibold text-danger-600">- {formatCurrencyLkr(commissionAmount)}</span>
+                    </div>
+                    <div className="border-t border-line-warm/15 pt-2 flex items-center justify-between">
+                      <span className="font-extrabold text-fg-strong">Estimated Payout You'll Receive</span>
+                      <span className="font-extrabold text-success-700">{formatCurrencyLkr(estimatedPayout)}</span>
+                    </div>
+                    <p className="text-[11px] text-fg/60">
+                      This is the net amount transferred to your bank account after payout is processed.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
