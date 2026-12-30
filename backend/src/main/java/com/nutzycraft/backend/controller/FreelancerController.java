@@ -201,8 +201,13 @@ public class FreelancerController {
             existing.setLanguages(updatedFreelancer.getLanguages());
         if (updatedFreelancer.getWorkStyle() != null)
             existing.setWorkStyle(updatedFreelancer.getWorkStyle());
-        if (updatedFreelancer.getProfileImage() != null)
+        if (updatedFreelancer.getProfileImage() != null) {
             existing.setProfileImage(updatedFreelancer.getProfileImage());
+            if (existing.getUser() != null) {
+                existing.getUser().setProfilePictureUrl(updatedFreelancer.getProfileImage());
+                userRepository.save(existing.getUser());
+            }
+        }
         if (updatedFreelancer.getBannerImage() != null)
             existing.setBannerImage(updatedFreelancer.getBannerImage());
 

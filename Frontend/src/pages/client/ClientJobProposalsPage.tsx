@@ -3,8 +3,44 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Paperclip } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { useNotify } from '../../context/NotifyContext';
-import { apiFetch, avatarFallback, safeExternalUrl } from '../../lib/api';
+import { apiFetch, avatarFallback, safeExternalUrl, validExternalUrl } from '../../lib/api';
 import type { Proposal } from '../../types/api';
+
+function FreelancerAvatar({
+  userId,
+  name,
+  profilePictureUrl,
+  deleted,
+}: {
+  userId: number;
+  name: string;
+  profilePictureUrl?: string | null;
+  deleted?: boolean;
+}) {
+  const directUrl = deleted ? null : validExternalUrl(profilePictureUrl);
+  const { data: fetchedUrl } = useQuery<string>({
+    queryKey: ['user-avatar', userId],
+    queryFn: () => apiFetch<string>(`/api/users/${userId}/avatar`),
+    enabled: Boolean(userId) && !deleted && !directUrl,
+    staleTime: 300_000,
+  });
+
+  const fallback = avatarFallback(name, 80);
+  const src = directUrl || validExternalUrl(fetchedUrl) || fallback;
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      onError={(e) => {
+        if (e.currentTarget.dataset.fallback) return;
+        e.currentTarget.dataset.fallback = '1';
+        e.currentTarget.src = fallback;
+      }}
+      className="h-9 w-9 shrink-0 rounded-full object-cover"
+    />
+  );
+}
 
 export function ClientJobProposalsPage() {
   const [searchParams] = useSearchParams();
@@ -79,13 +115,14 @@ export function ClientJobProposalsPage() {
                     <tr key={p.id} className="border-b border-line-subtle">
                       <td className="px-5 py-4">
                         <Link
-                          to={`/client/freelancers/view?userId=${p.freelancer.id}`}
+                          to={`/client/view-freelancer?userId=${p.freelancer.id}`}
                           className="flex items-center gap-3 hover:underline"
                         >
-                          <img
-                            src={avatarFallback(name, 80)}
-                            alt={name}
-                            className="h-9 w-9 rounded-full object-cover"
+                          <FreelancerAvatar
+                            userId={p.freelancer.id}
+                            name={name}
+                            profilePictureUrl={p.freelancer.profilePictureUrl}
+                            deleted={Boolean(p.freelancer.deletedAt)}
                           />
                           <div>
                             <div className="font-bold text-brand">{name}</div>
