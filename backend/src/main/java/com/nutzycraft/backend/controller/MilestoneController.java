@@ -9,6 +9,7 @@ import com.nutzycraft.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -88,6 +89,7 @@ public class MilestoneController {
     }
 
     @PutMapping("/{id}/status")
+    @Transactional
     public Milestone updateStatus(@PathVariable @NonNull Long id, @RequestParam String status) {
         Milestone milestone = milestoneRepository.findById(id)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
@@ -118,6 +120,7 @@ public class MilestoneController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<?> deleteMilestone(@PathVariable @NonNull Long id) {
         Milestone milestone = milestoneRepository.findById(id).orElse(null);
         if (milestone == null) {
