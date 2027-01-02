@@ -20,6 +20,14 @@ export function CompletedProjectsGrid({
   const [hoveredId, setHoveredId] = useState<ProjectCardId | null>(null);
   const [selectedId, setSelectedId] = useState<ProjectCardId | null>(null);
   const [toastStage, setToastStage] = useState<0 | 1 | 2>(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsMobile(window.innerWidth < 640);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
 
   // Even before hover, keep the chunky mascot visibly perched in the center of the 2x3 grid (matches frames f_20 & f_23!)
   const mascotCardId: ProjectCardId = hoveredId ?? 'workspace';
@@ -133,17 +141,17 @@ export function CompletedProjectsGrid({
                     }}
                     aria-label={`Inspect ${project.title}`}
                   >
-                    {/* Shared-element chunky 116px Mascot perched in center grid by default and spring-hopping onto any hovered card */}
+                    {/* Shared-element Mascot perched cleanly without covering neighboring cards on mobile */}
                     {showMascotHere && (
                       <motion.div
                         layoutId="portfolio-mascot"
                         transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                         className={`absolute left-1/2 -translate-x-1/2 z-30 pointer-events-none ${
-                          hoveredId === null ? '-bottom-10' : '-top-16'
+                          hoveredId === null ? '-top-12 sm:top-auto sm:-bottom-10' : '-top-12 sm:-top-16'
                         }`}
                       >
                         <NutzyMascot
-                          size={116}
+                          size={isMobile ? 84 : 116}
                           mood={isHovered ? 'curious' : 'idle'}
                           excited={isHovered}
                         />
@@ -181,22 +189,22 @@ export function CompletedProjectsGrid({
             </motion.div>
           ) : (
             activeProject && (
-              <div className="max-w-[680px] mx-auto">
+              <div className="max-w-[680px] mx-auto pt-8 sm:pt-0">
                 <div className="relative">
                   {/* Shared-element Mascot hops onto top-right shoulder of expanded card */}
                   <motion.div
                     layoutId="portfolio-mascot"
                     transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                    className="absolute -top-18 right-5 md:right-7 z-30"
+                    className="absolute -top-14 sm:-top-18 right-4 sm:right-5 md:right-7 z-30"
                   >
-                    <NutzyMascot size={128} mood="happy" interactive excited />
+                    <NutzyMascot size={isMobile ? 92 : 128} mood="happy" interactive excited />
                   </motion.div>
 
                   {/* Expanded Project Card */}
                   <motion.div
                     layoutId={`project-card-${selectedId}`}
                     transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                    className="h-[320px] sm:h-[370px] w-full"
+                    className="h-[268px] sm:h-[340px] md:h-[370px] w-full"
                   >
                     <ProjectMockupCard id={selectedId} variant="expanded" />
                   </motion.div>

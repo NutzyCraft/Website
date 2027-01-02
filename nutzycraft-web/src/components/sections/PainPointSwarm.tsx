@@ -23,7 +23,7 @@ export function PainPointSwarm() {
 
   useEffect(() => {
     const updateSize = () => {
-      setMascotSize(window.innerWidth < 640 ? 156 : 220);
+      setMascotSize(window.innerWidth < 640 ? 128 : 220);
     };
     updateSize();
     window.addEventListener('resize', updateSize);
@@ -99,11 +99,11 @@ export function PainPointSwarm() {
         const nextFill = Math.round(s3 * 56);
         setFillLevel((prev) => (prev === nextFill ? prev : nextFill));
 
-        // Stage 2 (0.24 -> 0.60): Clean organized 2-column stack pops sequentially in center gap (matches f_14 -> f_16)
-        // Stage 3 (0.60 -> 1.00): Pills tumble & tilt downward one-by-one straight into the mascot's top (matches f_17 -> f_18)
-        const xScale = isMobile ? 0.52 : 1;
-        const yScale = isMobile ? 0.72 : 1;
-        const targetAbsorbY = mascotRestY - (isMobile ? 20 : 32);
+        // Stage 2 (0.24 -> 0.60): Clean organized 2-column stack pops sequentially in center gap
+        // Stage 3 (0.60 -> 1.00): Pills tumble & tilt downward one-by-one straight into the mascot's top
+        const xScale = vw < 480 ? 0.34 : isMobile ? 0.48 : 1;
+        const yScale = isMobile ? 0.64 : 1;
+        const targetAbsorbY = mascotRestY - (isMobile ? 16 : 32);
 
         PAIN_POINT_PILLS.forEach((pill, i) => {
           const el = pillRefs.current[i];
@@ -170,17 +170,17 @@ export function PainPointSwarm() {
       ref={sectionRef}
       className="relative h-[195vh] md:h-[280vh] bg-white"
     >
-      <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden bg-white px-4">
+      <div className="sticky top-0 h-[100svh] flex items-center justify-center overflow-hidden bg-white px-3 sm:px-4">
         {/* Split-Text Row */}
         <div className="relative w-full max-w-6xl mx-auto flex items-center justify-center">
           {/* Left Text Block */}
           <div
             ref={leftTextRef}
-            className="text-right pr-5 sm:pr-8 md:pr-12 will-change-transform z-10"
+            className="text-right pr-2.5 sm:pr-8 md:pr-12 will-change-transform z-10"
           >
             <h2
               className="font-medium tracking-[-0.03em] leading-[1.12] text-[#111111] whitespace-nowrap"
-              style={{ fontSize: 'clamp(1.35rem, 3.4vw, 3.15rem)' }}
+              style={{ fontSize: 'clamp(1.06rem, 3.5vw, 3.15rem)' }}
             >
               Everything your
               <br />
@@ -191,11 +191,11 @@ export function PainPointSwarm() {
           {/* Right Text Block */}
           <div
             ref={rightTextRef}
-            className="text-left pl-5 sm:pl-8 md:pl-12 will-change-transform z-10"
+            className="text-left pl-2.5 sm:pl-8 md:pl-12 will-change-transform z-10"
           >
             <h2
               className="font-medium tracking-[-0.03em] leading-[1.12] text-[#111111] whitespace-nowrap"
-              style={{ fontSize: 'clamp(1.35rem, 3.4vw, 3.15rem)' }}
+              style={{ fontSize: 'clamp(1.06rem, 3.5vw, 3.15rem)' }}
             >
               right now
             </h2>

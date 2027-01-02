@@ -97,6 +97,7 @@ export function PhysicsFooter({
   const [mascotExcited, setMascotExcited] = useState(false);
   const [hoveredPillIdx, setHoveredPillIdx] = useState<number>(-1);
   const [pillWidth, setPillWidth] = useState(640);
+  const [pillHeight, setPillHeight] = useState(64);
   const [mascotSize, setMascotSize] = useState(144);
 
   const actionsRef = useRef({ onOpenBrief, onOpenCareers, onOpenPrivacy, scrollTo });
@@ -129,11 +130,12 @@ export function PhysicsFooter({
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const width = container.clientWidth;
     const height = container.clientHeight;
-    const pWidth = Math.min(680, Math.round(width * 0.86));
-    const pHeight = 64;
-    const mSize = width < 640 ? 114 : 144;
+    const pWidth = Math.min(680, Math.round(width * (width < 640 ? 0.9 : 0.86)));
+    const pHeight = width < 640 ? 52 : 64;
+    const mSize = width < 640 ? 98 : 144;
     const mascotRadius = Math.round(mSize * 0.45);
     setPillWidth(pWidth);
+    setPillHeight(pHeight);
     setMascotSize(mSize);
 
     if (prefersReduced) {
@@ -212,9 +214,10 @@ export function PhysicsFooter({
       spawnTimers.push(timer);
     });
 
-    // Spawn big buoyant throwable acorn right above the black "Start a project" slab (matches z_10 -> z_12!)
+    // Spawn big buoyant throwable acorn right above the black "Start a project" slab
     const mascotTimer = window.setTimeout(() => {
-      mascotBody = Matter.Bodies.circle(width / 2 + 88, -90, mascotRadius, {
+      const startOffsetX = width < 640 ? 36 : 88;
+      mascotBody = Matter.Bodies.circle(width / 2 + startOffsetX, -90, mascotRadius, {
         restitution: 0.66,
         friction: 0.35,
         frictionAir: 0.012,
@@ -487,34 +490,35 @@ export function PhysicsFooter({
       <div
         ref={containerRef}
         style={{ touchAction: 'pan-y' }}
-        className="relative w-full min-h-[680px] h-[680px] bg-white overflow-hidden select-none"
+        className="relative w-full min-h-[560px] h-[560px] sm:min-h-[680px] sm:h-[680px] bg-white overflow-hidden select-none"
       >
-        {/* Top Left Static Metadata */}
-        <div className="absolute top-12 left-6 sm:left-10 z-20 pointer-events-none">
-          <p className="text-[16px] font-medium text-[#111111] tracking-[-0.015em]">
-            One craft at a time.
-          </p>
-          <p className="text-[13px] text-[#71717A] mt-1">
-            Poke the acorn. Throw it. It does not mind.
-          </p>
-        </div>
+        {/* Top Metadata Row (flex layout prevents overlap on narrow 360px phones!) */}
+        <div className="absolute top-7 sm:top-12 inset-x-5 sm:inset-x-10 z-20 flex items-start justify-between gap-3 pointer-events-none">
+          <div>
+            <p className="text-[14.5px] sm:text-[16px] font-medium text-[#111111] tracking-[-0.015em]">
+              One craft at a time.
+            </p>
+            <p className="text-[12px] sm:text-[13px] text-[#71717A] mt-0.5 sm:mt-1 max-w-[175px] sm:max-w-none leading-snug">
+              Poke the acorn. Throw it. It does not mind.
+            </p>
+          </div>
 
-        {/* Top Right Back-to-Top Pill & Brand Stamp */}
-        <div className="absolute top-12 right-6 sm:right-10 z-20 text-right pointer-events-none">
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => {
-              soundEngine.playClick();
-              scrollTo(0, { duration: 1.4, force: true });
-            }}
-            className="pointer-events-auto bg-[#F4F4F5] hover:bg-[#E7E7EB] active:scale-95 text-[#111111] text-[13px] font-medium px-4 py-2 rounded-[12px] transition-all cursor-pointer"
-          >
-            Back to the top
-          </button>
-          <p className="text-[12px] text-[#A1A1AA] mt-2.5">
-            {NUTZYCRAFT_CONTACT.companyName} · {NUTZYCRAFT_CONTACT.location}.
-          </p>
+          <div className="text-right shrink-0">
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                soundEngine.playClick();
+                scrollTo(0, { duration: 1.4, force: true });
+              }}
+              className="pointer-events-auto bg-[#F4F4F5] hover:bg-[#E7E7EB] active:scale-95 text-[#111111] text-[12px] sm:text-[13px] font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-[12px] transition-all cursor-pointer"
+            >
+              Back to the top
+            </button>
+            <p className="text-[11px] sm:text-[12px] text-[#A1A1AA] mt-2">
+              {NUTZYCRAFT_CONTACT.companyName} · {NUTZYCRAFT_CONTACT.location}.
+            </p>
+          </div>
         </div>
 
         {/* 6 Matter.js DOM-Synced Architectural Pill Slabs */}
@@ -534,10 +538,10 @@ export function PhysicsFooter({
               }}
               style={{
                 width: `${pillWidth}px`,
-                height: '64px',
+                height: `${pillHeight}px`,
                 opacity: 0,
               }}
-              className={`absolute top-0 left-0 rounded-[18px] px-7 flex items-center justify-start text-[17px] sm:text-[18.5px] font-normal tracking-[-0.015em] pointer-events-none will-change-transform z-10 transition-[filter,background-color] duration-150 ${
+              className={`absolute top-0 left-0 rounded-[16px] sm:rounded-[18px] px-5 sm:px-7 flex items-center justify-start text-[15.5px] sm:text-[18.5px] font-normal tracking-[-0.015em] pointer-events-none will-change-transform z-10 transition-[filter,background-color] duration-150 ${
                 pill.bgClass
               } ${pill.textClass} ${hoverTone}`}
             >

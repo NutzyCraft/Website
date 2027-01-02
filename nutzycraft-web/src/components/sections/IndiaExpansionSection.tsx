@@ -156,9 +156,9 @@ export function IndiaExpansionSection({
       </div>
 
       {/* Main Split Architectural Card */}
-      <div className="mt-12 rounded-[30px] overflow-hidden border border-black/[0.06] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.12)] grid grid-cols-1 lg:grid-cols-12">
+      <div className="mt-10 sm:mt-12 rounded-[26px] sm:rounded-[30px] overflow-hidden border border-black/[0.06] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.12)] grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT: Obsidian High-Clarity Real India + Sri Lanka Map Stage */}
-        <div className="lg:col-span-7 bg-[#0B0B0D] text-white p-6 sm:p-8 relative overflow-hidden min-h-[540px] sm:min-h-[600px] flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#0B0B0D] text-white p-5 sm:p-8 relative overflow-hidden min-h-[430px] sm:min-h-[580px] flex flex-col justify-between">
           {/* Warm Saffron & Emerald Ambient Studio Glow */}
           <div
             className="pointer-events-none absolute -top-24 -left-20 w-72 h-72 rounded-full blur-3xl opacity-35"
@@ -220,7 +220,7 @@ export function IndiaExpansionSection({
           </div>
 
           {/* Crisp Real India (with subtle state boundaries & glowing Madhya Pradesh) + Sri Lanka */}
-          <div className="relative z-10 my-2 w-full max-w-[400px] aspect-[460/540] mx-auto">
+          <div className="relative z-10 my-2 w-full max-w-[290px] sm:max-w-[400px] aspect-[460/540] mx-auto">
             <svg
               viewBox={`0 0 ${SOUTH_ASIA_VIEWBOX.width} ${SOUTH_ASIA_VIEWBOX.height}`}
               className="w-full h-full overflow-visible"
@@ -389,13 +389,24 @@ export function IndiaExpansionSection({
               }}
               className="absolute -translate-x-1/2 pointer-events-none z-20"
             >
-              <NutzyMascot
-                size={58}
-                mood={isHopping ? 'happy' : 'idle'}
-                excited={isHopping}
-                darkSurface
-                trackCursor
-              />
+              <div className="sm:hidden">
+                <NutzyMascot
+                  size={46}
+                  mood={isHopping ? 'happy' : 'idle'}
+                  excited={isHopping}
+                  darkSurface
+                  trackCursor={false}
+                />
+              </div>
+              <div className="hidden sm:block">
+                <NutzyMascot
+                  size={58}
+                  mood={isHopping ? 'happy' : 'idle'}
+                  excited={isHopping}
+                  darkSurface
+                  trackCursor
+                />
+              </div>
             </motion.div>
           </div>
 

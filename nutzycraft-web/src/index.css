@@ -37,6 +37,7 @@ body {
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
   margin: 0;
   padding: 0;
@@ -52,14 +53,14 @@ body {
 
 /* Typography Hierarchy Helpers */
 .type-hero {
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-size: clamp(1.75rem, 6.2vw, 4.4rem);
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
 .type-section {
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-size: clamp(1.65rem, 4.6vw, 3.25rem);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.03em;

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -22,6 +22,14 @@ export function DeliveryArcDark({ onDarkPolarityChange }: DeliveryArcDarkProps) 
   const [daysLeft, setDaysLeft] = useState(42);
   const [mascotMood, setMascotMood] = useState<MascotMood>('zen');
   const [isRunning, setIsRunning] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsMobile(window.innerWidth < 640);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
 
   useGSAP(
     () => {
@@ -200,7 +208,7 @@ export function DeliveryArcDark({ onDarkPolarityChange }: DeliveryArcDarkProps) 
       className="relative h-[250vh] md:h-[310vh] text-white z-10"
       style={{ backgroundColor: '#0A0A0C' }}
     >
-      <div className="sticky top-0 h-screen flex flex-col items-center justify-between pt-24 pb-16 md:py-24 px-5 md:px-6 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-between pt-20 pb-12 md:py-24 px-4 sm:px-6 overflow-hidden">
         <div
           ref={contentRef}
           className="relative z-10 w-full h-full flex flex-col items-center justify-between will-change-transform"
@@ -272,7 +280,7 @@ export function DeliveryArcDark({ onDarkPolarityChange }: DeliveryArcDarkProps) 
                 }}
               >
                 <NutzyMascot
-                  size={130}
+                  size={isMobile ? 84 : 130}
                   mood={mascotMood}
                   activity={isRunning ? 'running' : 'idle'}
                   excited={isRunning}
@@ -284,8 +292,8 @@ export function DeliveryArcDark({ onDarkPolarityChange }: DeliveryArcDarkProps) 
             </div>
 
             {/* Centered container with LEFT-ALIGNED live typing */}
-            <div className="-mt-4 sm:-mt-16 md:-mt-28 w-full max-w-[540px] min-h-[104px] flex items-start justify-start px-4 z-10">
-              <p className="text-left text-[20px] sm:text-[26px] md:text-[31px] font-normal leading-[1.35] tracking-[-0.02em] text-white">
+            <div className="-mt-2 sm:-mt-16 md:-mt-28 w-full max-w-[540px] min-h-[96px] sm:min-h-[104px] flex items-start justify-start px-3 sm:px-4 z-10">
+              <p className="text-left text-[18px] sm:text-[26px] md:text-[31px] font-normal leading-[1.35] tracking-[-0.02em] text-white">
                 <span>{visibleText}</span>
                 <span
                   className="inline-block w-[2px] h-[1.05em] bg-white ml-0.5 align-[-0.14em] animate-caret"

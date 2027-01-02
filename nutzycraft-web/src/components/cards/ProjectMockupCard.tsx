@@ -113,7 +113,7 @@ export function ProjectMockupCard({
               ? 'top-2.5 left-2.5 p-2 text-[8px] max-w-[78px]'
               : isGrid
                 ? 'top-4 left-4 p-2.5 text-[10.5px] max-w-[116px]'
-                : 'top-6 left-6 p-3.5 text-[13px] max-w-[152px]'
+                : 'top-4 left-4 sm:top-6 sm:left-6 p-2.5 sm:p-3.5 text-[11px] sm:text-[13px] max-w-[122px] sm:max-w-[152px]'
           }`}
         >
           Live O/L &amp; A/L ICT classes across Sri Lanka
@@ -126,7 +126,7 @@ export function ProjectMockupCard({
               ? 'top-4 left-[44%] p-2 text-[8px] max-w-[76px]'
               : isGrid
                 ? 'top-7 left-[44%] p-2.5 text-[10px] max-w-[112px]'
-                : 'top-10 left-[44%] p-3.5 text-[12px] max-w-[150px]'
+                : 'top-7 sm:top-10 left-[44%] p-2.5 sm:p-3.5 text-[10.5px] sm:text-[12px] max-w-[120px] sm:max-w-[150px]'
           }`}
         >
           5 tutors, 1 hub, zero friction
@@ -139,7 +139,7 @@ export function ProjectMockupCard({
               ? 'bottom-3 left-[36%] p-2 text-[8px] max-w-[78px]'
               : isGrid
                 ? 'bottom-5 left-[35%] p-2.5 text-[10px] max-w-[118px]'
-                : 'bottom-7 left-[36%] p-3.5 text-[12.5px] max-w-[158px]'
+                : 'bottom-5 sm:bottom-7 left-[34%] sm:left-[36%] p-2.5 sm:p-3.5 text-[10.5px] sm:text-[12.5px] max-w-[128px] sm:max-w-[158px]'
           }`}
         >
           Weekly quiz &amp; recording sync
@@ -152,7 +152,7 @@ export function ProjectMockupCard({
               ? 'bottom-6 right-2 p-1.5 text-[7.5px] max-w-[54px]'
               : isGrid
                 ? 'top-[46%] right-3 p-2 text-[9.5px] max-w-[82px]'
-                : 'top-[44%] right-5 p-3 text-[11.5px] max-w-[116px]'
+                : 'top-[46%] sm:top-[44%] right-3 sm:right-5 p-2 sm:p-3 text-[10px] sm:text-[11.5px] max-w-[88px] sm:max-w-[116px]'
           }`}
         >
           Exam prep before finals
@@ -162,7 +162,7 @@ export function ProjectMockupCard({
         <svg
           viewBox="0 0 88 104"
           className={`absolute bottom-3 left-4 text-[#111111] ${
-            isMini ? 'w-9 h-11' : isGrid ? 'w-14 h-16' : 'w-20 h-24'
+            isMini ? 'w-9 h-11' : isGrid ? 'w-14 h-16' : 'w-14 h-16 sm:w-20 sm:h-24'
           }`}
           fill="none"
           stroke="currentColor"
@@ -191,7 +191,7 @@ export function ProjectMockupCard({
             ? 'p-3.5 text-[8.5px] leading-[1.7]'
             : isGrid
               ? 'p-5 text-[11.5px] leading-[1.8]'
-              : 'p-7 md:p-9 text-[13.5px] md:text-[15.5px] leading-[1.9]'
+              : 'p-5 sm:p-7 md:p-9 text-[11.5px] sm:text-[13.5px] md:text-[15.5px] leading-[1.85] sm:leading-[1.9]'
         } ${className}`}
       >
         <div className="space-y-0.5">
@@ -237,7 +237,7 @@ export function ProjectMockupCard({
                 ? 'text-[54px]'
                 : isGrid
                   ? 'text-[82px]'
-                  : 'text-[112px] md:text-[138px]'
+                  : 'text-[84px] sm:text-[112px] md:text-[138px]'
             }`}
           >
             18
@@ -245,14 +245,14 @@ export function ProjectMockupCard({
         </div>
 
         {/* Right stacked pills */}
-        <div className="w-[46%] flex flex-col justify-end gap-2.5">
+        <div className="w-[48%] sm:w-[46%] flex flex-col justify-end gap-2 sm:gap-2.5">
           <div
             className={`bg-[#FFC2BA] text-[#111111] rounded-2xl font-medium ${
               isMini
                 ? 'px-2.5 py-1.5 text-[8.5px]'
                 : isGrid
                   ? 'px-3 py-2 text-[11px]'
-                  : 'px-4 py-3 text-[14px]'
+                  : 'px-3.5 py-2.5 sm:px-4 sm:py-3 text-[12.5px] sm:text-[14px]'
             }`}
           >
             Verify Rx
@@ -263,7 +263,7 @@ export function ProjectMockupCard({
                 ? 'p-2.5 min-h-[50px] text-[8.5px]'
                 : isGrid
                   ? 'p-3 min-h-[76px] text-[11.5px]'
-                  : 'p-4 min-h-[112px] text-[14px]'
+                  : 'p-3.5 sm:p-4 min-h-[88px] sm:min-h-[112px] text-[12.5px] sm:text-[14px]'
             }`}
           >
             <span className="font-medium leading-snug">Dispatch order</span>
@@ -297,7 +297,7 @@ export function ProjectMockupCard({
               ? 'w-20 h-20'
               : isGrid
                 ? 'w-32 h-32'
-                : 'w-44 h-44 md:w-52 md:h-52'
+                : 'w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52'
           }`}
           style={{
             background:
@@ -386,7 +386,7 @@ export function ProjectMockupCard({
               ? 'text-[11px]'
               : isGrid
                 ? 'text-[17px]'
-                : 'text-[24px] md:text-[28px]'
+                : 'text-[18px] sm:text-[24px] md:text-[28px]'
           }`}
         >
           Extracted 48 line items, VAT splits, and supplier totals{' '}

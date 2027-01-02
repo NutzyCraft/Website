@@ -131,15 +131,26 @@ export function Navbar({
               stiffness: 420,
               damping: 26,
             }}
-            className="absolute -left-15 sm:-left-16 pointer-events-none"
+            className="absolute -left-13 sm:-left-16 pointer-events-none"
           >
-            <NutzyMascot
-              size={54}
-              mood={acornResting ? 'zen' : 'idle'}
-              trackCursor={false}
-              lookDirection={{ x: 0.9, y: 0 }}
-              darkSurface={isDark}
-            />
+            <div className="sm:hidden">
+              <NutzyMascot
+                size={42}
+                mood={acornResting ? 'zen' : 'idle'}
+                trackCursor={false}
+                lookDirection={{ x: 0.9, y: 0 }}
+                darkSurface={isDark}
+              />
+            </div>
+            <div className="hidden sm:block">
+              <NutzyMascot
+                size={54}
+                mood={acornResting ? 'zen' : 'idle'}
+                trackCursor={false}
+                lookDirection={{ x: 0.9, y: 0 }}
+                darkSurface={isDark}
+              />
+            </div>
           </motion.div>
         )}
 
@@ -153,7 +164,7 @@ export function Navbar({
           }}
           onFocus={() => setHoveredId(item.id)}
           onClick={() => handleMenuItemClick(item)}
-          className={`inline-flex items-center gap-2 text-left text-[25px] sm:text-[28px] font-normal tracking-[-0.025em] leading-[1.3] transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 text-left text-[22px] sm:text-[28px] font-normal tracking-[-0.025em] leading-[1.3] transition-colors cursor-pointer ${
             isActive
               ? isDark
                 ? 'text-white'
@@ -331,7 +342,7 @@ export function Navbar({
               {/* Vertical Navigation Links with Hopping Acorn Mascot */}
               <LayoutGroup id="floating-nav-mascot">
                 <nav
-                  className="mt-6 mb-6 pl-16 sm:pl-20 pr-4"
+                  className="mt-5 sm:mt-6 mb-5 sm:mb-6 pl-14 sm:pl-20 pr-3 sm:pr-4"
                   aria-label="Menu links"
                 >
                   {/* On-page smooth-scroll sections */}
@@ -353,7 +364,7 @@ export function Navbar({
               </LayoutGroup>
 
               {/* Bottom CTA + Rest Toggle Row */}
-              <div className="pl-16 sm:pl-20 pr-4 pt-1 flex flex-wrap items-center gap-4">
+              <div className="pl-14 sm:pl-20 pr-3 sm:pr-4 pt-1 flex flex-wrap items-center gap-3.5 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => {

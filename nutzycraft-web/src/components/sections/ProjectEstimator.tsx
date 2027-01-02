@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { soundEngine } from '../../utils/soundEngine';
 import { NutzyMascot } from '../mascot/NutzyMascot';
@@ -125,8 +125,16 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [pettedHappy, setPettedHappy] = useState(false);
   const [tilt, setTilt] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const tiltTimerRef = useRef<number | null>(null);
   const happyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const sync = () => setIsMobile(window.innerWidth < 640);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
 
   const triggerPetHappy = useCallback(() => {
     setPettedHappy(true);
@@ -144,10 +152,12 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
     }, 240);
   }, []);
 
-  // Dynamic mascot scaling from 136px (small MVP) up to 228px (full enterprise build)
+  // Dynamic mascot scaling (responsive mobile 108..172px, desktop 136..228px)
   const ratio = Math.max(0.05, Math.min(1, (screens * 0.6 + integrations * 1.4) / 32));
-  const targetSize = 136 + ratio * (228 - 136);
-  const scaleFactor = targetSize / 228;
+  const maxMascot = isMobile ? 172 : 228;
+  const minMascot = isMobile ? 108 : 136;
+  const targetSize = minMascot + ratio * (maxMascot - minMascot);
+  const scaleFactor = targetSize / maxMascot;
   const fillLevel = Math.round(ratio * 34);
 
   // Realistic Sri Lanka (Rs. 10k+), India (₹3.5k+) & Global USD estimate math
@@ -175,8 +185,8 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
       className="py-24 md:py-32 max-w-5xl mx-auto px-5 md:px-6 grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-14 items-center bg-white"
     >
       {/* Left Column — Editorial Heading + Dual Chunky Sliders */}
-      <div className="md:col-span-6 space-y-7">
-        <div className="flex items-end justify-between gap-4">
+      <div className="md:col-span-6 space-y-6 sm:space-y-7">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <h2 className="type-section text-[#111111]">
             What does
             <br />
@@ -187,7 +197,7 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
 
           {/* Currency Switch */}
           <div
-            className="bg-[#F4F4F5] p-1 rounded-full inline-flex text-xs font-medium shrink-0"
+            className="bg-[#F4F4F5] p-1 rounded-full inline-flex text-xs font-medium shrink-0 w-fit"
             role="group"
             aria-label="Estimate currency"
           >
@@ -266,7 +276,7 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
       {/* Right Column — Dynamic Spring-Scaled Mascot + Live Math */}
       <div className="md:col-span-6 flex flex-col items-center text-center">
         <div
-          className="h-[246px] flex items-center justify-center"
+          className="h-[188px] sm:h-[246px] flex items-center justify-center"
           onMouseEnter={triggerPetHappy}
         >
           <motion.div
@@ -281,7 +291,7 @@ export function ProjectEstimator({ onUseEstimate }: ProjectEstimatorProps) {
             }}
           >
             <NutzyMascot
-              size={228}
+              size={maxMascot}
               fillLevel={fillLevel}
               mood={pettedHappy ? 'happy' : isDragging ? 'curious' : 'idle'}
               lookDirection={isDragging ? { x: -0.85, y: 0.1 } : null}

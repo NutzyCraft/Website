@@ -32,6 +32,7 @@ function ChromaRippleSurface({
     <div
       className={`relative w-full h-full rounded-[26px] overflow-hidden ${className}`}
       onPointerMove={(e) => {
+        if (e.pointerType === 'touch') return;
         const rect = e.currentTarget.getBoundingClientRect();
         setCursor({
           x: e.clientX - rect.left,
@@ -105,18 +106,21 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
   const bonkTimerRef = useRef<number | null>(null);
   const squintTimerRef = useRef<number | null>(null);
   const [slotStride, setSlotStride] = useState(624);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const computeStride = () => {
+    const computeLayout = () => {
       const vw = window.innerWidth;
-      // Card width is min(560px, 86vw); add clean 64px gap on desktop, 28px on narrow screens
-      const cardW = Math.min(560, vw * 0.86);
-      const gap = vw < 640 ? 28 : 64;
+      const mobile = vw < 640;
+      setIsMobile(mobile);
+      // Card width is min(560px, 88vw); add clean 64px gap on desktop, 24px on narrow screens
+      const cardW = Math.min(560, vw * (mobile ? 0.88 : 0.86));
+      const gap = mobile ? 24 : 64;
       setSlotStride(Math.round(cardW + gap));
     };
-    computeStride();
-    window.addEventListener('resize', computeStride);
-    return () => window.removeEventListener('resize', computeStride);
+    computeLayout();
+    window.addEventListener('resize', computeLayout);
+    return () => window.removeEventListener('resize', computeLayout);
   }, []);
 
   const total = HERO_SLIDE_IDS.length;
@@ -171,17 +175,26 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate]);
 
-  // Compute mascot magnetic position + leap target (matching frames 14, 17, 18, 19, 20)
-  const mascotTargetX =
-    hoveredFlank === 'left'
+  // Compute mascot magnetic position + leap target (desktop pointer only — stays centered on touch mobile!)
+  const mascotTargetX = isMobile
+    ? 0
+    : hoveredFlank === 'left'
       ? -250
       : hoveredFlank === 'right'
         ? 250
         : magnetX;
-  const mascotTargetY = hoveredFlank ? 44 : 0;
-  const mascotTargetScale = hoveredFlank ? 0.84 : 1;
-  const mascotTargetRotate =
-    hoveredFlank === 'left' ? -16 : hoveredFlank === 'right' ? 16 : magnetX * 0.06;
+  const mascotTargetY = !isMobile && hoveredFlank ? 44 : 0;
+  const mascotTargetScale = !isMobile && hoveredFlank ? 0.84 : 1;
+  const mascotTargetRotate = isMobile
+    ? 0
+    : hoveredFlank === 'left'
+      ? -16
+      : hoveredFlank === 'right'
+        ? 16
+        : magnetX * 0.06;
+
+  const mascotSize = isMobile ? 104 : 156;
+  const bonkJumpY = isMobile ? -36 : -64;
 
   const mascotMood: MascotMood = isBonking
     ? 'happy'
@@ -197,8 +210,9 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
   return (
     <section
       id="hero"
-      className="min-h-screen pt-20 md:pt-24 pb-7 flex flex-col justify-between overflow-hidden relative bg-white"
+      className="min-h-[100svh] pt-[76px] sm:pt-24 pb-5 sm:pb-7 flex flex-col justify-between overflow-hidden relative bg-white"
       onPointerMove={(e) => {
+        if (e.pointerType === 'touch') return;
         const stage = stageRef.current;
         if (!stage) return;
         const rect = stage.getBoundingClientRect();
@@ -224,16 +238,16 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
         touchStartX.current = null;
       }}
     >
-      {/* Top Centered Slot-Animated Headline (physically bonked upward by the mascot!) */}
-      <div className="max-w-5xl mx-auto px-6 text-center z-20">
-        <h1 className="type-hero text-[#111111] flex flex-wrap items-baseline justify-center gap-x-[0.26em]">
+      {/* Top Centered Slot-Animated Headline (stays 1 clean line on phones — never collides with the acorn!) */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center z-20">
+        <h1 className="type-hero text-[#111111] flex flex-wrap items-baseline justify-center gap-x-[0.24em]">
           <span>Build the</span>
-          <span className="inline-flex relative overflow-visible align-bottom px-1">
+          <span className="inline-flex relative overflow-visible align-bottom px-0.5">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={`${step}-${activeWord}`}
                 initial={{
-                  y: 28,
+                  y: 24,
                   opacity: 0,
                   rotate: direction * -7,
                   filter: 'blur(4px)',
@@ -245,7 +259,7 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
                   filter: 'blur(0px)',
                 }}
                 exit={{
-                  y: -32,
+                  y: -28,
                   opacity: 0,
                   rotate: direction * 9,
                   filter: 'blur(4px)',
@@ -269,60 +283,59 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
       {/* Center Continuous-Rail 3-Card Carousel Stage + Living Leaping Acorn Mascot */}
       <div
         ref={stageRef}
-        className="relative w-full flex-1 flex items-center justify-center my-6 md:my-5 min-h-[395px] sm:min-h-[420px]"
+        className="relative w-full flex-1 flex items-center justify-center my-2 sm:my-5 min-h-[348px] sm:min-h-[430px]"
       >
-        {/* Perched Interactive Acorn Mascot — magnetically glides, leaps onto hovered flank, and head-butts the headline word on slide change! */}
-        <motion.div
-          animate={{
-            x: mascotTargetX,
-            y: mascotTargetY,
-            scale: mascotTargetScale,
-            rotate: mascotTargetRotate,
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: hoveredFlank ? 220 : 190,
-            damping: hoveredFlank ? 18 : 20,
-            mass: 0.85,
-          }}
-          className="absolute top-[calc(50%-268px)] sm:top-[calc(50%-282px)] md:top-[calc(50%-298px)] left-1/2 -translate-x-1/2 z-30"
-        >
-          {/* Inner High-Jump Word-Bonk Spring Trajectory */}
+        {/* Continuous Sliding Virtual Cards (-2, -1, 0, +1, +2) with Acorn anchored directly to the top rim of the card! */}
+        <div className="relative w-full h-[256px] sm:h-[345px] md:h-[372px] mt-[74px] sm:mt-[106px] md:mt-[114px] flex items-center justify-center">
+          {/* Perched Interactive Acorn Mascot — anchored directly relative to the card's top border so it NEVER overlaps the headline on any phone height! */}
           <motion.div
-            key={bonkSeq}
-            initial={
-              bonkSeq === 0
-                ? false
-                : { y: 0, rotate: 0, scaleX: 1.2, scaleY: 0.8 }
-            }
-            animate={
-              bonkSeq === 0
-                ? { y: 0, rotate: 0, scaleX: 1, scaleY: 1 }
-                : {
-                    y: [0, -64, -44, 8, 0],
-                    rotate: [0, direction * -24, direction * -12, direction * 7, 0],
-                    scaleX: [1.2, 0.85, 0.94, 1.15, 1],
-                    scaleY: [0.8, 1.2, 1.07, 0.85, 1],
-                  }
-            }
-            transition={{
-              duration: 0.56,
-              times: [0, 0.34, 0.56, 0.82, 1],
-              ease: [0.22, 1, 0.36, 1],
+            animate={{
+              x: mascotTargetX,
+              y: mascotTargetY,
+              scale: mascotTargetScale,
+              rotate: mascotTargetRotate,
             }}
+            transition={{
+              type: 'spring',
+              stiffness: hoveredFlank ? 220 : 190,
+              damping: hoveredFlank ? 18 : 20,
+              mass: 0.85,
+            }}
+            className="absolute -top-[82px] sm:-top-[122px] left-1/2 -translate-x-1/2 z-30"
           >
-            <NutzyMascot
-              size={156}
-              mood={mascotMood}
-              interactive
-              excited={isBonking || hoveredFlank !== null}
-              activity={isBonking ? 'running' : 'idle'}
-            />
+            {/* Inner High-Jump Word-Bonk Spring Trajectory */}
+            <motion.div
+              key={bonkSeq}
+              initial={
+                bonkSeq === 0
+                  ? false
+                  : { y: 0, rotate: 0, scaleX: 1.2, scaleY: 0.8 }
+              }
+              animate={
+                bonkSeq === 0
+                  ? { y: 0, rotate: 0, scaleX: 1, scaleY: 1 }
+                  : {
+                      y: [0, bonkJumpY, bonkJumpY * 0.68, 8, 0],
+                      rotate: [0, direction * -22, direction * -11, direction * 6, 0],
+                      scaleX: [1.2, 0.85, 0.94, 1.15, 1],
+                      scaleY: [0.8, 1.2, 1.07, 0.85, 1],
+                    }
+              }
+              transition={{
+                duration: 0.56,
+                times: [0, 0.34, 0.56, 0.82, 1],
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <NutzyMascot
+                size={mascotSize}
+                mood={mascotMood}
+                interactive
+                excited={isBonking || hoveredFlank !== null}
+                activity={isBonking ? 'running' : 'idle'}
+              />
+            </motion.div>
           </motion.div>
-        </motion.div>
-
-        {/* Continuous Sliding Virtual Cards (-2, -1, 0, +1, +2) */}
-        <div className="relative w-full h-[325px] sm:h-[345px] md:h-[372px] mt-16 flex items-center justify-center">
           {visibleSlots.map((offset) => {
             const virtualIdx = step + offset;
             const cardId = HERO_SLIDE_IDS[mod(virtualIdx)];
@@ -362,7 +375,7 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
                   else if (isRight) navigate(1);
                 }}
                 style={{ zIndex: isCenter ? 20 : isFar ? 0 : 10 }}
-                className={`absolute w-[min(560px,86vw)] h-full ${
+                className={`absolute w-[min(560px,88vw)] sm:w-[min(560px,86vw)] h-full ${
                   isCenter
                     ? 'cursor-default'
                     : isFar
@@ -390,11 +403,14 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
       </div>
 
       {/* Bottom 3-Zone Utility Row */}
-      <div className="max-w-7xl w-full mx-auto px-5 md:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 z-20">
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 z-20">
         {/* Left Tagline */}
-        <div className="text-[12.5px] text-[#6B7280] leading-[1.45] text-center sm:text-left">
-          <p>NutzyCraft ships completed IT projects</p>
-          <p>and handles the rest.</p>
+        <div className="text-[12px] sm:text-[12.5px] text-[#6B7280] leading-[1.4] text-center sm:text-left">
+          <p>
+            NutzyCraft ships completed IT projects{' '}
+            <br className="hidden sm:block" />
+            and handles the rest.
+          </p>
         </div>
 
         {/* Center Arrow Controls */}
@@ -423,7 +439,7 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
             type="button"
             onClick={() => {
               soundEngine.playClick();
-              scrollTo('#projects', { offset: -72 });
+              scrollTo('#projects', { offset: -20 });
             }}
             className="text-[13px] font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer"
           >
@@ -435,7 +451,7 @@ export function HeroCarousel({ onOpenBrief }: HeroCarouselProps) {
               soundEngine.playClick();
               onOpenBrief({ referenceProject: activeProject.title });
             }}
-            className="bg-[#111111] text-white px-5 py-2.5 rounded-full text-[13px] font-medium hover:opacity-90 transition-opacity cursor-pointer"
+            className="bg-[#111111] text-white px-5 py-2.5 rounded-full text-[13px] font-medium hover:opacity-90 active:scale-95 transition-all cursor-pointer"
           >
             Start a project
           </button>

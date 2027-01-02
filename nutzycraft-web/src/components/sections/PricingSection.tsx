@@ -254,42 +254,45 @@ export function PricingSection({
 
         {/* Clean Currency Segmented Pill: Sri Lanka (LKR) · India (INR) · Global (USD) */}
         <div
-          className="bg-[#F4F4F5] p-1 rounded-full inline-flex flex-wrap items-center justify-center gap-0.5 text-[12.5px] font-medium border border-black/[0.04]"
+          className="bg-[#F4F4F5] p-1 rounded-full inline-flex items-center justify-center gap-0.5 text-[12px] sm:text-[12.5px] font-medium border border-black/[0.04]"
           role="group"
           aria-label="Pricing currency"
         >
           <button
             type="button"
             onClick={() => handleCurrencyChange('LKR')}
-            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
               currency === 'LKR'
                 ? 'bg-white text-[#111111] shadow-xs'
                 : 'text-[#6B7280] hover:text-[#111111]'
             }`}
           >
-            Sri Lanka · LKR (Rs.)
+            <span className="sm:hidden">LKR (Rs.)</span>
+            <span className="hidden sm:inline">Sri Lanka · LKR (Rs.)</span>
           </button>
           <button
             type="button"
             onClick={() => handleCurrencyChange('INR')}
-            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
               currency === 'INR'
                 ? 'bg-white text-[#111111] shadow-xs'
                 : 'text-[#6B7280] hover:text-[#111111]'
             }`}
           >
-            India · INR (₹)
+            <span className="sm:hidden">INR (₹)</span>
+            <span className="hidden sm:inline">India · INR (₹)</span>
           </button>
           <button
             type="button"
             onClick={() => handleCurrencyChange('USD')}
-            className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
               currency === 'USD'
                 ? 'bg-white text-[#111111] shadow-xs'
                 : 'text-[#6B7280] hover:text-[#111111]'
             }`}
           >
-            Global · USD ($)
+            <span className="sm:hidden">USD ($)</span>
+            <span className="hidden sm:inline">Global · USD ($)</span>
           </button>
         </div>
       </div>
@@ -479,15 +482,15 @@ export function PricingSection({
                       });
                     }}
                     transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                    className={`relative w-full text-left rounded-[22px] px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 transition-colors duration-200 cursor-pointer ${
+                    className={`relative w-full text-left rounded-[20px] sm:rounded-[22px] px-4 sm:px-6 py-3.5 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'bg-[#0B0B0D] text-white shadow-[0_20px_44px_-18px_rgba(0,0,0,0.42)]'
                         : 'bg-[#F5F5F7] text-[#111111] hover:bg-[#EFEFF2]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                       {/* Dedicated slot for the hopping living acorn */}
-                      <div className="w-[46px] h-[44px] shrink-0 flex items-center justify-center relative">
+                      <div className="w-[38px] h-[38px] sm:w-[46px] sm:h-[44px] shrink-0 flex items-center justify-center relative">
                         {isActive ? (
                           <motion.div
                             layoutId="pricing-ai-mascot"
@@ -499,7 +502,7 @@ export function PricingSection({
                             className="pointer-events-none"
                           >
                             <NutzyMascot
-                              size={46}
+                              size={40}
                               mood="happy"
                               darkSurface
                               trackCursor

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -32,6 +32,14 @@ export function WordAssemblyFinale({ onStartProject }: WordAssemblyFinaleProps) 
   const [mascotActivity, setMascotActivity] = useState<MascotActivity>('idle');
   const [isExcited, setIsExcited] = useState(false);
   const [lookDir, setLookDir] = useState<{ x: number; y: number } | null>({ x: 0.85, y: 0 });
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsMobile(window.innerWidth < 640);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
 
   useGSAP(
     () => {
@@ -179,7 +187,7 @@ export function WordAssemblyFinale({ onStartProject }: WordAssemblyFinaleProps) 
         const pWord2Done = { x: boxes.c2Right + 8, y: -48 };
         const pWord3Done = { x: Math.min(vw * 0.42, boxes.c3Right + pad * 0.72), y: -6 };
         // Dead-center (x: 0) aligned directly above the full headline & "Start a project" CTA!
-        const pFinalPerch = { x: 0, y: isMobile ? -88 : -114 };
+        const pFinalPerch = { x: 0, y: isMobile ? -70 : -114 };
 
         let mx = pDropStart.x;
         let my = pDropStart.y;
@@ -314,7 +322,7 @@ export function WordAssemblyFinale({ onStartProject }: WordAssemblyFinaleProps) 
       ref={sectionRef}
       className="relative h-[185vh] md:h-[260vh] bg-white"
     >
-      <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden bg-white px-5 md:px-6">
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-white px-4 sm:px-6">
         <div className="flex flex-col items-center justify-center w-full">
           {/* Wrapper tightly bound around H2 so top-1/2 is dead-center on headline */}
           <div
@@ -327,7 +335,7 @@ export function WordAssemblyFinale({ onStartProject }: WordAssemblyFinaleProps) 
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 will-change-transform"
             >
               <NutzyMascot
-                size={142}
+                size={isMobile ? 92 : 142}
                 mood={mascotMood}
                 activity={mascotActivity}
                 excited={isExcited}
@@ -338,8 +346,8 @@ export function WordAssemblyFinale({ onStartProject }: WordAssemblyFinaleProps) 
 
             {/* 3 Display Clusters sequentially pushed into one razor-sharp centered horizontal line */}
             <h2
-              className="font-medium tracking-[-0.035em] leading-none text-[#111111] flex items-center justify-center gap-x-[0.25em] whitespace-nowrap z-10 select-none"
-              style={{ fontSize: 'clamp(1.5rem, 5.2vw, 4.75rem)' }}
+              className="font-medium tracking-[-0.035em] leading-none text-[#111111] flex items-center justify-center gap-x-[0.24em] whitespace-nowrap z-10 select-none"
+              style={{ fontSize: 'clamp(1.32rem, 5.2vw, 4.75rem)' }}
             >
               <span ref={c1Ref} className="inline-block will-change-transform">
                 Let&apos;s build

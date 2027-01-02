@@ -35,22 +35,22 @@ function QuietDemo() {
   }[] = [
     {
       id: 'audio',
-      posClass: 'top-14 left-4 sm:left-7 w-[184px] sm:w-[214px] h-[126px] sm:h-[144px]',
+      posClass: 'top-10 sm:top-14 left-2 sm:left-7 w-[148px] sm:w-[214px] h-[102px] sm:h-[144px]',
     },
     {
       id: 'workspace',
-      posClass: 'top-[38%] right-3 sm:right-6 w-[184px] sm:w-[216px] h-[126px] sm:h-[144px]',
+      posClass: 'top-[34%] sm:top-[38%] right-2 sm:right-6 w-[148px] sm:w-[216px] h-[102px] sm:h-[144px]',
     },
     {
       id: 'route',
-      posClass: 'bottom-5 left-8 sm:left-16 w-[184px] sm:w-[212px] h-[122px] sm:h-[138px]',
+      posClass: 'bottom-4 sm:bottom-5 left-4 sm:left-16 w-[148px] sm:w-[212px] h-[100px] sm:h-[138px]',
     },
   ];
 
   return (
     <LayoutGroup id="process-card-1-quiet">
       <div
-        className="relative w-full h-full min-h-[345px] sm:min-h-[365px] select-none"
+        className="relative w-full h-full min-h-[258px] sm:min-h-[365px] select-none"
         onMouseEnter={() => setUserInteracting(true)}
         onMouseLeave={() => setUserInteracting(false)}
       >
@@ -479,11 +479,22 @@ function StageDemo({ type }: { type: ProcessStageCard['demoType'] }) {
   return <HandoverDemo />;
 }
 
-const STICKY_TOPS = [88, 98, 108, 118, 128];
+const STICKY_TOPS_DESKTOP = [88, 98, 108, 118, 128];
+const STICKY_TOPS_MOBILE = [68, 76, 84, 92, 100];
 
 export function ProcessStack() {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsMobile(window.innerWidth < 768);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  const stickyTops = isMobile ? STICKY_TOPS_MOBILE : STICKY_TOPS_DESKTOP;
 
   useGSAP(
     () => {
@@ -509,7 +520,7 @@ export function ProcessStack() {
             scrollTrigger: {
               trigger: nextCard,
               start: 'top 82%',
-              end: `top ${STICKY_TOPS[i + 1] + 16}px`,
+              end: `top ${stickyTops[i + 1] + 16}px`,
               scrub: true,
             },
           },
@@ -521,12 +532,12 @@ export function ProcessStack() {
         triggers.forEach((t) => t.kill());
       };
     },
-    { scope: containerRef },
+    { scope: containerRef, dependencies: [isMobile] },
   );
 
   return (
-    <section id="process" className="py-20 md:py-24 bg-white">
-      <div className="max-w-5xl mx-auto px-5 md:px-6 text-center mb-14 md:mb-16">
+    <section id="process" className="py-16 md:py-24 bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center mb-10 md:mb-16">
         <h2 className="type-section text-[#111111]">
           One studio, five quiet jobs
         </h2>
@@ -534,7 +545,7 @@ export function ProcessStack() {
 
       <div
         ref={containerRef}
-        className="max-w-5xl mx-auto px-5 md:px-6 pb-20 space-y-12"
+        className="max-w-5xl mx-auto px-4 sm:px-6 pb-16 md:pb-20 space-y-8 md:space-y-12"
       >
         {PROCESS_STAGES.map((stage, idx) => (
           <div
@@ -543,25 +554,25 @@ export function ProcessStack() {
               cardRefs.current[idx] = el;
             }}
             style={{
-              top: `${STICKY_TOPS[idx]}px`,
+              top: `${stickyTops[idx]}px`,
               zIndex: idx + 1,
             }}
-            className="sticky rounded-[28px] bg-white border border-[#E5E7EB] shadow-[0_14px_40px_-18px_rgba(0,0,0,0.08)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[450px] origin-top will-change-transform"
+            className="sticky rounded-[24px] md:rounded-[28px] bg-white border border-[#E5E7EB] shadow-[0_14px_40px_-18px_rgba(0,0,0,0.08)] overflow-hidden grid grid-cols-1 md:grid-cols-12 md:min-h-[450px] origin-top will-change-transform"
           >
             {/* Left Info Panel */}
-            <div className="md:col-span-5 bg-[#F5F5F7] p-7 md:p-9 flex flex-col justify-between gap-8">
+            <div className="md:col-span-5 bg-[#F5F5F7] p-5 sm:p-7 md:p-9 flex flex-col justify-between gap-4 md:gap-8">
               <div>
                 <h3 className="type-card text-[#111111]">{stage.title}</h3>
-                <p className="text-[14.5px] text-[#6B7280] leading-[1.58] mt-3">
+                <p className="text-[13.5px] sm:text-[14.5px] text-[#6B7280] leading-[1.52] mt-2 md:mt-3">
                   {stage.description}
                 </p>
               </div>
 
-              <ul className="space-y-2 border-t border-black/[0.06] pt-5">
+              <ul className="space-y-1.5 md:space-y-2 border-t border-black/[0.06] pt-3.5 md:pt-5">
                 {stage.specs.map((spec) => (
                   <li
                     key={spec}
-                    className="text-[13px] font-medium text-[#111111]/85 flex items-center gap-2"
+                    className="text-[12.5px] md:text-[13px] font-medium text-[#111111]/85 flex items-center gap-2"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#111111]/40 shrink-0" />
                     <span>{spec}</span>
@@ -571,7 +582,7 @@ export function ProcessStack() {
             </div>
 
             {/* Right Interactive Visual Demo */}
-            <div className="md:col-span-7 bg-white p-5 md:p-7 flex items-center justify-center relative overflow-hidden">
+            <div className="md:col-span-7 bg-white p-4 sm:p-5 md:p-7 min-h-[240px] sm:min-h-[280px] md:min-h-0 flex items-center justify-center relative overflow-hidden">
               <StageDemo type={stage.demoType} />
             </div>
           </div>

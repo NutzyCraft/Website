@@ -252,10 +252,10 @@ export function ResponsibilityBoard() {
       </div>
 
       {/* Solid white sticky stage carrying headline + swooping acorn right inside the rising dome */}
-      <div className="sticky top-0 h-screen flex flex-col items-center justify-center bg-white overflow-hidden px-5 md:px-6 pt-16 pb-10 z-10">
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center bg-white overflow-hidden px-4 sm:px-6 pt-16 pb-6 sm:pb-10 z-10">
         <div className="w-full max-w-5xl mx-auto">
           {/* Tightly Masked Vertical Slot-Roll Headline */}
-          <div className="relative h-[48px] sm:h-[58px] md:h-[68px] overflow-hidden flex items-center justify-center">
+          <div className="relative h-[40px] sm:h-[58px] md:h-[68px] overflow-hidden flex items-center justify-center">
             <h2
               ref={headingBeforeRef}
               className="type-section text-[#111111] text-center absolute inset-x-0 will-change-transform"
@@ -272,25 +272,37 @@ export function ResponsibilityBoard() {
             </h2>
           </div>
 
-          {/* Liquid-Draining Top-Center Acorn Mascot */}
+          {/* Liquid-Draining Top-Center Acorn Mascot (scales cleanly on mobile so all 11 pills stay 100% visible!) */}
           <div
             ref={mascotSlotRef}
-            className="flex justify-center mt-6 mb-4 md:mt-8 md:mb-6 relative z-30"
+            className="flex justify-center mt-3 mb-3 md:mt-8 md:mb-6 relative z-30"
           >
             <div ref={mascotAnimRef} className="will-change-transform">
-              <NutzyMascot
-                size={196}
-                fillLevel={fillLevel}
-                mood={mood}
-                activity={activity}
-                excited={excited}
-                interactive
-              />
+              <div className="md:hidden">
+                <NutzyMascot
+                  size={104}
+                  fillLevel={fillLevel}
+                  mood={mood}
+                  activity={activity}
+                  excited={excited}
+                  interactive
+                />
+              </div>
+              <div className="hidden md:block">
+                <NutzyMascot
+                  size={196}
+                  fillLevel={fillLevel}
+                  mood={mood}
+                  activity={activity}
+                  excited={excited}
+                  interactive
+                />
+              </div>
             </div>
           </div>
 
-          {/* 3-Column Sorting Board */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 mt-4 md:mt-6 relative z-10">
+          {/* 3-Column Sorting Board (compact 2-col chips per group on mobile so zero pills clip!) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 mt-2 md:mt-6 relative z-10">
             {RESPONSIBILITY_COLUMNS.map((col, colIdx) => {
               const items = RESPONSIBILITY_ITEMS.filter((i) => i.column === col.key);
 
@@ -301,12 +313,12 @@ export function ResponsibilityBoard() {
                       colHeadingRefs.current[colIdx] = el;
                     }}
                     style={{ opacity: 0 }}
-                    className="text-[12.5px] font-medium text-[#9CA3AF] mb-3 px-1 transition-opacity duration-150"
+                    className="text-[11.5px] md:text-[12.5px] font-medium text-[#9CA3AF] mb-1.5 md:mb-3 px-1 transition-opacity duration-150"
                   >
                     {col.heading}
                   </p>
 
-                  <div className="space-y-2.5">
+                  <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5 md:gap-2.5">
                     {items.map((item) => {
                       const globalIdx = seqById.get(item.id) ?? 0;
 
@@ -317,12 +329,12 @@ export function ResponsibilityBoard() {
                             pillRefs.current[globalIdx] = el;
                           }}
                           style={{ opacity: 0 }}
-                          className="bg-[#F4F4F5] border border-black/[0.04] rounded-xl px-4 py-3 text-[13px] flex items-baseline justify-between gap-2 will-change-transform"
+                          className="bg-[#F4F4F5] border border-black/[0.04] rounded-xl px-2.5 py-2 md:px-4 md:py-3 text-[11.5px] md:text-[13px] flex flex-col md:flex-row md:items-baseline justify-between gap-0.5 md:gap-2 will-change-transform"
                         >
                           <span className="font-semibold text-[#111111] shrink-0">
                             {item.title}
                           </span>
-                          <span className="text-[#6B7280] text-right truncate">
+                          <span className="text-[#6B7280] text-[10.5px] md:text-[13px] md:text-right truncate">
                             {item.subtitle}
                           </span>
                         </div>

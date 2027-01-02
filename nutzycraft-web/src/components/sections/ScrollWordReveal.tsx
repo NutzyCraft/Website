@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -23,6 +23,14 @@ export function ScrollWordReveal() {
   const [mascotActivity, setMascotActivity] = useState<MascotActivity>('running');
   const [mascotTilt, setMascotTilt] = useState(0);
   const [isExcited, setIsExcited] = useState(false);
+  const [runnerSize, setRunnerSize] = useState(80);
+
+  useEffect(() => {
+    const syncSize = () => setRunnerSize(window.innerWidth < 640 ? 52 : 80);
+    syncSize();
+    window.addEventListener('resize', syncSize);
+    return () => window.removeEventListener('resize', syncSize);
+  }, []);
 
   const splitLines = useMemo(
     () => MANIFESTO_LINES.map((line) => Array.from(line)),
@@ -70,7 +78,8 @@ export function ScrollWordReveal() {
 
       const applyProgress = (progress: number) => {
         const p = Math.max(0, Math.min(1, progress));
-        const mascotHalf = 40; // size 80px
+        const isNarrow = window.innerWidth < 640;
+        const mascotHalf = isNarrow ? 26 : 40;
 
         // Phase 0 (0.00 -> 0.08): Dramatic drop-in from above the viewport onto Line 1 start (matches frame f_04)
         if (p < 0.08) {
@@ -216,12 +225,12 @@ export function ScrollWordReveal() {
       ref={sectionRef}
       className="relative h-[165vh] md:h-[245vh] bg-white"
     >
-      <div className="sticky top-0 h-screen flex items-center justify-center bg-white px-6 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex items-center justify-center bg-white px-5 sm:px-6 overflow-hidden">
         <div
           ref={textBoxRef}
           className="relative max-w-4xl mx-auto text-center"
         >
-          {/* Chunky 80px Animated Inline Runner Mascot */}
+          {/* Responsive Animated Inline Runner Mascot */}
           {!reducedMotion && (
             <div
               ref={mascotRef}
@@ -229,7 +238,7 @@ export function ScrollWordReveal() {
               style={{ opacity: 0 }}
             >
               <NutzyMascot
-                size={80}
+                size={runnerSize}
                 mood={mascotMood}
                 activity={mascotActivity}
                 tiltDeg={mascotTilt}
@@ -242,7 +251,7 @@ export function ScrollWordReveal() {
 
           <div
             className="font-medium tracking-[-0.03em] leading-[1.38] space-y-2.5 md:space-y-4"
-            style={{ fontSize: 'clamp(1.7rem, 3.6vw, 3.25rem)' }}
+            style={{ fontSize: 'clamp(1.38rem, 4.2vw, 3.25rem)' }}
           >
             {splitLines.map((chars, lineIdx) => (
               <p key={lineIdx} className="block">
