@@ -1,0 +1,407 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F5F5F7;
+  --bg-surface-hover: #ECECEF;
+  --bg-pill: #F2F2F4;
+  --bg-obsidian: #0D0D0F;
+  --ink-primary: #111111;
+  --ink-secondary: #6B7280;
+  --ink-muted: #9CA3AF;
+  --ink-faded: #D4D4D8;
+  --border-subtle: rgba(17, 17, 17, 0.07);
+  --brand-blue: #0066FF;
+  --brand-blue-hover: #0052CC;
+
+  /* Showcase Card Palette */
+  --card-yellow: #FFE14D;
+  --card-pink-note: #FF769D;
+  --card-coral: #FF6B5B;
+  --card-blush: #FFC2BA;
+  --card-mint-1: #A3F2D4;
+  --card-mint-2: #D4FBE9;
+  --card-lavender: #CBBBF9;
+  --card-mint-pane: #B5F0D4;
+  --card-butter-pane: #FFE291;
+  --card-map-bg: #F4F6F4;
+  --card-map-park: #C8E6C9;
+  --card-map-water: #BBE2F8;
+  --card-terminal: #0B0B0D;
+}
+
+html,
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typography Hierarchy Helpers */
+.type-hero {
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.type-section {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.type-card {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Chromatic Directional Motion-Blur Filters */
+.fx-flank-blur {
+  filter: url(#chroma-motion-blur);
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+}
+
+/* Progressive outer-edge-only blur masks matching the Dollop lens falloff */
+.fx-flank-left-crisp {
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.2) 32%, black 56%, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.2) 32%, black 56%, black 100%);
+}
+
+.fx-flank-left-blur {
+  filter: url(#chroma-motion-blur);
+  mask-image: linear-gradient(to right, black 0%, black 46%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 46%, transparent 72%);
+}
+
+.fx-flank-right-crisp {
+  mask-image: linear-gradient(to left, transparent 0%, rgba(0,0,0,0.2) 32%, black 56%, black 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0,0,0,0.2) 32%, black 56%, black 100%);
+}
+
+.fx-flank-right-blur {
+  filter: url(#chroma-motion-blur);
+  mask-image: linear-gradient(to left, black 0%, black 46%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to left, black 0%, black 46%, transparent 72%);
+}
+
+.fx-cursor-ripple {
+  filter: url(#cursor-chroma-ripple);
+}
+
+.fx-grid-blur {
+  filter: url(#grid-edge-blur);
+  opacity: 0.68;
+}
+
+/* Living Acorn Character Organic Idle & Energetic Motion Keyframes */
+@keyframes acornBreathe {
+  0%, 100% {
+    transform: translateY(0px) scaleX(1.035) scaleY(0.968) rotate(-2.2deg);
+  }
+  25% {
+    transform: translateY(-5.5px) scaleX(0.968) scaleY(1.042) rotate(1.4deg);
+  }
+  50% {
+    transform: translateY(-1px) scaleX(1.03) scaleY(0.975) rotate(2.4deg);
+  }
+  75% {
+    transform: translateY(-6px) scaleX(0.97) scaleY(1.04) rotate(-1.2deg);
+  }
+}
+
+@keyframes acornRunBounce {
+  0%, 100% {
+    transform: translateY(0px) scaleX(1.09) scaleY(0.91) rotate(6deg);
+  }
+  50% {
+    transform: translateY(-11px) scaleX(0.92) scaleY(1.1) rotate(-4deg);
+  }
+}
+
+@keyframes acornGulpPulse {
+  0%, 100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  35% {
+    transform: translateY(4px) scaleX(1.13) scaleY(0.88);
+  }
+  70% {
+    transform: translateY(-5px) scaleX(0.94) scaleY(1.08);
+  }
+}
+
+@keyframes acornLeafSway {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes acornLeftArmWave {
+  0%, 100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes acornRightArmWave {
+  0%, 100% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+
+@keyframes acornLeftBootKick {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes acornRightBootKick {
+  0%, 100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes acornBowFlutter {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+}
+
+@keyframes acornGoggleGlint {
+  0%, 66%, 100% {
+    opacity: 0.84;
+    transform: translateX(0px);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+}
+
+.acorn-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: acornBreathe 2.35s ease-in-out infinite;
+}
+
+.acorn-running {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: acornRunBounce 0.48s ease-in-out infinite;
+}
+
+.acorn-gulping {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: acornGulpPulse 0.72s ease-in-out infinite;
+}
+
+.acorn-leaf {
+  transform-box: view-box;
+  transform-origin: 128px 46px;
+  animation: acornLeafSway 1.9s ease-in-out infinite;
+}
+
+.acorn-arm-left {
+  transform-box: view-box;
+  transform-origin: 62px 120px;
+  animation: acornLeftArmWave 1.75s ease-in-out infinite;
+}
+
+.acorn-arm-right {
+  transform-box: view-box;
+  transform-origin: 158px 120px;
+  animation: acornRightArmWave 1.75s ease-in-out infinite;
+  animation-delay: -0.45s;
+}
+
+.acorn-running .acorn-arm-left,
+.acorn-running .acorn-arm-right {
+  animation-duration: 0.48s;
+}
+
+.acorn-running .acorn-boot-left,
+.acorn-running .acorn-boot-right {
+  animation-duration: 0.48s;
+}
+
+.acorn-running .acorn-leaf {
+  animation-duration: 0.65s;
+}
+
+.acorn-boot-left {
+  transform-box: view-box;
+  transform-origin: 86px 172px;
+  animation: acornLeftBootKick 1.8s ease-in-out infinite;
+}
+
+.acorn-boot-right {
+  transform-box: view-box;
+  transform-origin: 134px 172px;
+  animation: acornRightBootKick 1.8s ease-in-out infinite;
+  animation-delay: -0.9s;
+}
+
+.acorn-bow {
+  transform-box: view-box;
+  transform-origin: 157px 151px;
+  animation: acornBowFlutter 1.6s ease-in-out infinite;
+}
+
+.acorn-glint {
+  animation: acornGoggleGlint 3.6s ease-in-out infinite;
+}
+
+/* Audio Equalizer Pulse */
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq {
+  transform-origin: bottom center;
+  animation: eqPulse 1.15s ease-in-out infinite;
+}
+
+/* Caret Blink */
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret {
+  animation: caretBlink 0.95s step-end infinite;
+}
+
+/* Liquid Meniscus Sway */
+@keyframes liquidSway {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-liquid-wave {
+  animation: liquidSway 3.4s linear infinite;
+}
+
+/* Vinyl Spin */
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: vinylSpin 12s linear infinite;
+}
+
+/* Subtle Floating Keyframe for Process Deck */
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-soft-float {
+  animation: softFloat 4.2s ease-in-out infinite;
+}
+
+/* Respect Reduced Motion */
+/* Calm "Let the acorn rest" manual pause toggle + Respect Reduced Motion */
+html[data-acorn-rest='true'] .acorn-breathe,
+html[data-acorn-rest='true'] .acorn-running,
+html[data-acorn-rest='true'] .acorn-gulping,
+html[data-acorn-rest='true'] .acorn-leaf,
+html[data-acorn-rest='true'] .acorn-arm-left,
+html[data-acorn-rest='true'] .acorn-arm-right,
+html[data-acorn-rest='true'] .acorn-boot-left,
+html[data-acorn-rest='true'] .acorn-boot-right,
+html[data-acorn-rest='true'] .acorn-bow,
+html[data-acorn-rest='true'] .acorn-glint,
+html[data-acorn-rest='true'] .animate-vinyl-spin,
+html[data-acorn-rest='true'] .animate-eq,
+html[data-acorn-rest='true'] .animate-soft-float {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vinyl-spin,
+  .animate-eq,
+  .animate-liquid-wave,
+  .animate-soft-float,
+  .acorn-breathe,
+  .acorn-running,
+  .acorn-gulping,
+  .acorn-leaf,
+  .acorn-arm-left,
+  .acorn-arm-right,
+  .acorn-boot-left,
+  .acorn-boot-right,
+  .acorn-bow,
+  .acorn-glint {
+    animation: none !important;
+  }
+}
