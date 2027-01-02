@@ -151,31 +151,57 @@ public class AdminController {
     }
 
     /**
-     * Admin marks a manual bank transfer as complete (SETTLED).
-     * Call this after confirming the bank transfer in your banking portal.
+     * Admin marks a manual bank transfer payout as complete (SETTLED) with a required transfer slip proof.
      */
-    @PutMapping("/finance/payouts/{id}/settle")
-    public ResponseEntity<?> settlePayoutTransaction(@PathVariable @NonNull Long id) {
-        try {
-            adminService.markPayoutSettled(id);
-            return ResponseEntity.ok(Map.of("message", "Payout marked as settled"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
-        }
+    @PutMapping(value = "/finance/payouts/{id}/settle", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> settlePayoutTransaction(
+            @PathVariable @NonNull Long id,
+            @RequestParam("proof") org.springframework.web.multipart.MultipartFile proof,
+            @RequestParam(value = "referenceNumber", required = false) String referenceNumber) {
+        com.nutzycraft.backend.dto.PaymentDTOs.TransactionDTO updated = adminService.markPayoutSettled(
+                id, proof, referenceNumber, com.nutzycraft.backend.security.CurrentUser.email());
+        return ResponseEntity.ok(Map.of(
+                "message", "Payout marked as settled",
+                "transaction", updated
+        ));
     }
 
     /**
-     * Admin confirms that a client's inbound bank transfer was received (PENDING → RECEIVED),
-     * which queues the corresponding subcontractor payout.
+     * Admin uploads or replaces the transfer slip proof on an outbound payout.
+     */
+    @PostMapping(value = "/finance/payouts/{id}/proof", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> uploadPayoutProof(
+            @PathVariable @NonNull Long id,
+            @RequestParam("proof") org.springframework.web.multipart.MultipartFile proof,
+            @RequestParam(value = "referenceNumber", required = false) String referenceNumber) {
+        com.nutzycraft.backend.dto.PaymentDTOs.TransactionDTO updated =
+                adminService.uploadPayoutProof(id, proof, referenceNumber);
+        return ResponseEntity.ok(Map.of(
+                "message", "Payout proof updated",
+                "transaction", updated
+        ));
+    }
+
+    /**
+     * Admin confirms that a client's inbound bank transfer was received (PENDING → RECEIVED).
+     * Requires uploaded proof slip; marks milestone PAID and queues subcontractor payout.
      */
     @PutMapping("/finance/inbound/{id}/confirm")
     public ResponseEntity<?> confirmInboundBankTransfer(@PathVariable @NonNull Long id) {
-        try {
-            adminService.confirmInboundPayment(id);
-            return ResponseEntity.ok(Map.of("message", "Inbound bank transfer confirmed and payout queued"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", safeErrorMessage(e)));
-        }
+        adminService.confirmInboundPayment(id, com.nutzycraft.backend.security.CurrentUser.email());
+        return ResponseEntity.ok(Map.of("message", "Inbound bank transfer confirmed and payout queued"));
+    }
+
+    /**
+     * Admin rejects a client's inbound bank transfer proof (PENDING → REJECTED) with a reason.
+     */
+    @PutMapping("/finance/inbound/{id}/reject")
+    public ResponseEntity<?> rejectInboundBankTransfer(
+            @PathVariable @NonNull Long id,
+            @RequestBody(required = false) com.nutzycraft.backend.dto.PaymentDTOs.RejectInboundRequest request) {
+        String reason = request != null ? request.getReason() : null;
+        adminService.rejectInboundPayment(id, reason, com.nutzycraft.backend.security.CurrentUser.email());
+        return ResponseEntity.ok(Map.of("message", "Inbound bank transfer rejected"));
     }
 
     /**

@@ -18,10 +18,16 @@ public class JobController {
     private com.nutzycraft.backend.repository.UserRepository userRepository;
 
     @Autowired
+    private com.nutzycraft.backend.repository.ClientRepository clientRepository;
+
+    @Autowired
     private com.nutzycraft.backend.repository.SharedFileRepository sharedFileRepository;
 
     @Autowired
     private com.nutzycraft.backend.service.FileUploadService fileUploadService;
+
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.NotificationService notificationService;
 
     @GetMapping
     public List<com.nutzycraft.backend.dto.JobDTO> getAllJobs(@RequestParam(required = false) String search) {
@@ -47,7 +53,16 @@ public class JobController {
         if (!isOwner) {
             jobRepository.incrementViewCount(id);
         }
-        return toPublicJobDTO(job);
+        com.nutzycraft.backend.dto.JobDTO dto = toPublicJobDTO(job);
+        if (dto.getClient() != null
+                && (dto.getClient().getProfilePictureUrl() == null || dto.getClient().getProfilePictureUrl().isBlank())
+                && job.getClient() != null) {
+            clientRepository.findByUser_Id(job.getClient().getId())
+                    .map(com.nutzycraft.backend.entity.Client::getProfileImage)
+                    .filter(url -> url != null && !url.isBlank())
+                    .ifPresent(dto.getClient()::setProfilePictureUrl);
+        }
+        return dto;
     }
 
     private com.nutzycraft.backend.dto.JobDTO toPublicJobDTO(Job job) {
@@ -216,6 +231,7 @@ public class JobController {
         if (step == maxSteps) {
             requireJobClient(job);
         }
+        boolean wasCompleted = "COMPLETED".equalsIgnoreCase(job.getStatus());
         job.setCurrentStep(step);
         if (step == maxSteps) {
             job.setStatus("COMPLETED");
@@ -235,7 +251,26 @@ public class JobController {
                 System.err.println("Error deleting shared files for job " + id + ": " + e.getMessage());
             }
         }
-        return jobRepository.save(job);
+        Job savedJob = jobRepository.save(job);
+
+        if (!wasCompleted && step == maxSteps && notificationService != null && savedJob.getFreelancer() != null) {
+            String clientName = savedJob.getClient() != null ? savedJob.getClient().getDisplayName() : "The client";
+            String jobTitle = savedJob.getTitle() != null ? savedJob.getTitle() : "your project";
+            notificationService.notifyUser(
+                    savedJob.getFreelancer(),
+                    "Project Completed!",
+                    clientName + " marked \"" + jobTitle + "\" as completed.",
+                    "SUCCESS",
+                    "/freelancer/track-job?jobId=" + savedJob.getId(),
+                    "job-completed-freelancer",
+                    java.util.Map.of(
+                            "freelancer_name", savedJob.getFreelancer().getDisplayName(),
+                            "client_name", clientName,
+                            "job_title", jobTitle
+                    )
+            );
+        }
+        return savedJob;
     }
 
     @PutMapping("/{id}/timeline")
@@ -291,6 +326,28 @@ public class JobController {
                     f.setRating(avg);
                     freelancerRepository.save(f);
                 }
+
+                if (notificationService != null) {
+                    String reviewerName = job.getClient() != null ? job.getClient().getDisplayName() : "Your client";
+                    String jobTitle = job.getTitle() != null ? job.getTitle() : "your project";
+                    String safeReview = (reviewText != null && !reviewText.isBlank())
+                            ? reviewText.trim() : "Great experience working together!";
+                    notificationService.notifyUser(
+                            job.getFreelancer(),
+                            "New Review Received",
+                            reviewerName + " left you a " + rating + "-star review for \"" + jobTitle + "\".",
+                            "INFO",
+                            "/freelancer/my-profile",
+                            "review-received",
+                            java.util.Map.of(
+                                    "recipient_name", job.getFreelancer().getDisplayName(),
+                                    "reviewer_name", reviewerName,
+                                    "job_title", jobTitle,
+                                    "rating", String.valueOf(rating),
+                                    "review_text", safeReview
+                            )
+                    );
+                }
             }
 
         } else if (role.equalsIgnoreCase("FREELANCER")) {
@@ -304,6 +361,28 @@ public class JobController {
             job.setRatingForClient(rating);
             job.setReviewForClient(reviewText);
             jobRepository.save(job);
+
+            if (notificationService != null && job.getClient() != null) {
+                String reviewerName = job.getFreelancer().getDisplayName();
+                String jobTitle = job.getTitle() != null ? job.getTitle() : "your project";
+                String safeReview = (reviewText != null && !reviewText.isBlank())
+                        ? reviewText.trim() : "Great experience working together!";
+                notificationService.notifyUser(
+                        job.getClient(),
+                        "New Review Received",
+                        reviewerName + " left you a " + rating + "-star review for \"" + jobTitle + "\".",
+                        "INFO",
+                        "/client/profile",
+                        "review-received",
+                        java.util.Map.of(
+                                "recipient_name", job.getClient().getDisplayName(),
+                                "reviewer_name", reviewerName,
+                                "job_title", jobTitle,
+                                "rating", String.valueOf(rating),
+                                "review_text", safeReview
+                        )
+                );
+            }
 
             // Note: Client entity doesn't have a persisted rating field yet, calculating on
             // fly in DTO.

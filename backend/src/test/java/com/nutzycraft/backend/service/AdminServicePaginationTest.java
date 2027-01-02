@@ -2,8 +2,10 @@ package com.nutzycraft.backend.service;
 
 import com.nutzycraft.backend.repository.DisputeRepository;
 import com.nutzycraft.backend.repository.JobRepository;
+import com.nutzycraft.backend.repository.NotificationRepository;
 import com.nutzycraft.backend.repository.SupportMessageRepository;
 import com.nutzycraft.backend.repository.UserRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -24,6 +26,7 @@ class AdminServicePaginationTest {
     @Mock private JobRepository jobRepository;
     @Mock private DisputeRepository disputeRepository;
     @Mock private SupportMessageRepository supportMessageRepository;
+    @Mock private NotificationRepository notificationRepository;
     @Mock private PaymentService paymentService;
 
     private AdminService createService() {
@@ -32,7 +35,9 @@ class AdminServicePaginationTest {
         ReflectionTestUtils.setField(service, "jobRepository", jobRepository);
         ReflectionTestUtils.setField(service, "disputeRepository", disputeRepository);
         ReflectionTestUtils.setField(service, "supportMessageRepository", supportMessageRepository);
+        ReflectionTestUtils.setField(service, "notificationRepository", notificationRepository);
         ReflectionTestUtils.setField(service, "paymentService", paymentService);
+        ReflectionTestUtils.setField(service, "adminEmail", "admin@nutzycraft.com");
         return service;
     }
 
@@ -72,7 +77,17 @@ class AdminServicePaginationTest {
     @Test
     void confirmInboundPayment_delegatesToPaymentService() {
         AdminService service = createService();
-        service.confirmInboundPayment(42L);
-        verify(paymentService, times(1)).confirmInboundBankTransfer(42L);
+        service.confirmInboundPayment(42L, "admin@nutzycraft.com");
+        verify(paymentService, times(1)).confirmInboundBankTransfer(42L, "admin@nutzycraft.com");
+    }
+
+    @Test
+    void getNotifications_scopesToConfiguredAdminEmail() {
+        AdminService service = createService();
+        when(notificationRepository.findTop50ByRecipientEmailOrderByCreatedAtDesc("admin@nutzycraft.com"))
+                .thenReturn(List.of());
+        service.getNotifications();
+        verify(notificationRepository).findTop50ByRecipientEmailOrderByCreatedAtDesc("admin@nutzycraft.com");
+        verify(notificationRepository, never()).findTop50ByOrderByCreatedAtDesc();
     }
 }

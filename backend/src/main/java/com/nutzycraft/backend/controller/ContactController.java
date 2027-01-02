@@ -15,6 +15,9 @@ public class ContactController {
     @Autowired
     private ContactMessageRepository contactMessageRepository;
 
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.NotificationService notificationService;
+
     @PostMapping
     public ResponseEntity<?> submitContactForm(@RequestBody ContactDTO contactDTO) {
         try {
@@ -26,6 +29,34 @@ public class ContactController {
             message.setMessage(contactDTO.getMessage());
 
             contactMessageRepository.save(message);
+
+            if (notificationService != null) {
+                String senderName = (contactDTO.getName() != null && !contactDTO.getName().isBlank())
+                        ? contactDTO.getName().trim() : "A visitor";
+                String senderEmail = (contactDTO.getEmail() != null && !contactDTO.getEmail().isBlank())
+                        ? contactDTO.getEmail().trim() : "Not provided";
+                String senderRole = (contactDTO.getRole() != null && !contactDTO.getRole().isBlank())
+                        ? contactDTO.getRole().trim() : "Visitor";
+                String category = (contactDTO.getCategory() != null && !contactDTO.getCategory().isBlank())
+                        ? contactDTO.getCategory().trim() : "General";
+                String bodyText = (contactDTO.getMessage() != null && !contactDTO.getMessage().isBlank())
+                        ? contactDTO.getMessage().trim() : "No message provided.";
+
+                notificationService.notifyAdmin(
+                        "New Contact Form Inquiry",
+                        senderName + " (" + senderEmail + ") submitted a " + category + " inquiry.",
+                        "INFO",
+                        "/admin/support",
+                        "contact-form-submitted-admin",
+                        Map.of(
+                                "sender_name", senderName,
+                                "sender_email", senderEmail,
+                                "sender_role", senderRole,
+                                "category", category,
+                                "message", bodyText
+                        )
+                );
+            }
 
             return ResponseEntity
                     .ok(Map.of("message", "We have received your request. A support agent will contact you shortly."));

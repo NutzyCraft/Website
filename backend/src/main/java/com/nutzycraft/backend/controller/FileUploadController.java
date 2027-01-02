@@ -48,11 +48,21 @@ public class FileUploadController {
     public ResponseEntity<String> uploadPrivateFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "folder", defaultValue = "kyc") String folder) {
+        String safeFolder = sanitizeFolder(folder);
+        if (!com.nutzycraft.backend.security.CurrentUser.isAdmin()
+                && !"kyc".equals(safeFolder)
+                && !safeFolder.startsWith("kyc/")) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN)
+                    .body("Direct uploads to this folder are not permitted");
+        }
+        if (safeFolder.startsWith("bank-transfer-proofs")) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN)
+                    .body("Bank transfer proofs must be uploaded via the payment or admin finance endpoints");
+        }
         Optional<ResponseEntity<String>> validationError = validateFile(file);
         if (validationError.isPresent()) {
             return validationError.get();
         }
-        String safeFolder = sanitizeFolder(folder);
         try {
             Map<String, Object> result = fileUploadService.uploadPrivateFile(file, safeFolder);
             return ResponseEntity.ok((String) result.get("key"));

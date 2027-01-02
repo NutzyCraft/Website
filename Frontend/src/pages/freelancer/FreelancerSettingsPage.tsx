@@ -15,7 +15,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { KycStatusBanner, normalizeKycStatus } from '@/components/freelancer/KycStatusBanner';
 import { useAuth } from '@/context/AuthContext';
 import { useNotify } from '@/context/NotifyContext';
-import { apiFetch, apiUploadFile, avatarFallback, safeExternalUrl } from '@/lib/api';
+import { apiFetch, apiUploadFile, avatarFallback, validExternalUrl } from '@/lib/api';
 import type { FreelancerMyProfileDTO } from '@/types/api';
 
 export function FreelancerSettingsPage() {
@@ -196,8 +196,8 @@ export function FreelancerSettingsPage() {
           {/* Banner & Avatar */}
           <div className="glass-panel overflow-hidden">
             <div className="relative h-44 bg-gradient-to-r from-info-100 via-brand-strong/20 to-warning-100">
-              {bannerImage && safeExternalUrl(bannerImage) && (
-                <img src={safeExternalUrl(bannerImage)} alt="Cover Banner" className="w-full h-full object-cover" />
+              {validExternalUrl(bannerImage) && (
+                <img src={validExternalUrl(bannerImage)!} alt="Cover Banner" className="w-full h-full object-cover" />
               )}
               <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-1.5">
                 <div className="flex gap-2">
@@ -235,7 +235,7 @@ export function FreelancerSettingsPage() {
               <div className="flex items-center gap-5">
                 <div className="relative">
                   <img
-                    src={safeExternalUrl(profileImage) || avatarFallback(displayName, 96)}
+                    src={validExternalUrl(profileImage) || avatarFallback(displayName, 96)}
                     alt={displayName}
                     className="w-24 h-24 rounded-full object-cover border-4 border-line-glass shadow-md bg-surface"
                   />

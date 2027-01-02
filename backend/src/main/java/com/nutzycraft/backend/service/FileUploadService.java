@@ -20,7 +20,8 @@ import java.util.UUID;
 @Service
 public class FileUploadService {
 
-    private static final Duration PRESIGNED_URL_DURATION = Duration.ofMinutes(15);
+    public static final int PRESIGNED_URL_MINUTES = 15;
+    private static final Duration PRESIGNED_URL_DURATION = Duration.ofMinutes(PRESIGNED_URL_MINUTES);
 
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
@@ -66,14 +67,38 @@ public class FileUploadService {
         );
     }
 
-    public String generatePresignedGetUrl(String objectKey) {
-        GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+    public String uploadPrivateBytes(byte[] bytes, String folder, String originalFilename, String verifiedContentType) {
+        String key = buildObjectKey(folder, originalFilename);
+        String contentType = (verifiedContentType != null && !verifiedContentType.isBlank())
+                ? verifiedContentType
+                : "application/octet-stream";
+        PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(privateBucket)
-                .key(objectKey)
+                .key(key)
+                .contentType(contentType)
                 .build();
+        s3Client.putObject(request, RequestBody.fromBytes(bytes));
+        return key;
+    }
+
+    public String generatePresignedGetUrl(String objectKey) {
+        return generatePresignedGetUrl(objectKey, null, false);
+    }
+
+    public String generatePresignedGetUrl(String objectKey, String responseContentType, boolean inlineDisposition) {
+        GetObjectRequest.Builder builder = GetObjectRequest.builder()
+                .bucket(privateBucket)
+                .key(objectKey);
+        if (responseContentType != null && !responseContentType.isBlank()) {
+            builder.responseContentType(responseContentType);
+        }
+        if (inlineDisposition) {
+            String safeName = sanitizeFilename(objectKey);
+            builder.responseContentDisposition("inline; filename=\"" + safeName + "\"");
+        }
         GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
                 .signatureDuration(PRESIGNED_URL_DURATION)
-                .getObjectRequest(getObjectRequest)
+                .getObjectRequest(builder.build())
                 .build();
         return s3Presigner.presignGetObject(presignRequest).url().toString();
     }

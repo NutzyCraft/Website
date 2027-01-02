@@ -42,6 +42,9 @@ public class FreelancerController {
     @Autowired
     private FileUploadService fileUploadService;
 
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.EmailNotificationService emailNotificationService;
+
     @Value("${app.admin.email}")
     private String adminEmail;
 
@@ -159,10 +162,11 @@ public class FreelancerController {
 
         // Notify admin of new KYC submission
         if (adminEmail != null && !adminEmail.isBlank()) {
-            userRepository.findByEmail(adminEmail.trim()).ifPresent(adminUser -> {
-                String freelancerName = (saved.getUser() != null && saved.getUser().getFullName() != null)
-                        ? saved.getUser().getFullName()
-                        : "A freelancer";
+            String trimmedAdminEmail = adminEmail.trim();
+            String freelancerName = (saved.getUser() != null && saved.getUser().getFullName() != null)
+                    ? saved.getUser().getFullName()
+                    : "A freelancer";
+            userRepository.findByEmail(trimmedAdminEmail).ifPresent(adminUser -> {
                 Notification notification = new Notification();
                 notification.setRecipient(adminUser);
                 notification.setTitle("New KYC Verification Submitted");
@@ -171,6 +175,16 @@ public class FreelancerController {
                 notification.setLink("/admin/kyc");
                 notificationRepository.save(notification);
             });
+            if (emailNotificationService != null) {
+                emailNotificationService.sendTemplateEmail(
+                        trimmedAdminEmail,
+                        "kyc-submitted-admin",
+                        java.util.Map.of(
+                                "freelancer_name", freelancerName,
+                                "document_type", docType
+                        )
+                );
+            }
         }
 
         return FreelancerMyProfileDTO.fromEntity(saved);
@@ -201,8 +215,13 @@ public class FreelancerController {
             existing.setLanguages(updatedFreelancer.getLanguages());
         if (updatedFreelancer.getWorkStyle() != null)
             existing.setWorkStyle(updatedFreelancer.getWorkStyle());
-        if (updatedFreelancer.getProfileImage() != null)
+        if (updatedFreelancer.getProfileImage() != null) {
             existing.setProfileImage(updatedFreelancer.getProfileImage());
+            if (existing.getUser() != null) {
+                existing.getUser().setProfilePictureUrl(updatedFreelancer.getProfileImage());
+                userRepository.save(existing.getUser());
+            }
+        }
         if (updatedFreelancer.getBannerImage() != null)
             existing.setBannerImage(updatedFreelancer.getBannerImage());
 

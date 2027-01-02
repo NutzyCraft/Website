@@ -1,15 +1,23 @@
 package com.nutzycraft.backend.repository;
 
 import com.nutzycraft.backend.entity.Transaction;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Transaction t WHERE t.id = :id")
+    Optional<Transaction> findByIdForUpdate(@Param("id") Long id);
 
     List<Transaction> findByRelatedUser_EmailOrderByDateDesc(String email);
 
@@ -17,10 +25,36 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     List<Transaction> findByFreelancerIdOrderByDateDesc(Long freelancerId);
 
+    List<Transaction> findByJobIdOrderByDateDesc(Long jobId);
+
+    List<Transaction> findByMilestoneIdOrderByDateDesc(Long milestoneId);
+
     boolean existsByMilestoneIdAndType(Long milestoneId, Transaction.TransactionType type);
 
-    /** All confirmed money received from clients (bank transfer or legacy PayHere) */
-    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type IN ('INBOUND_BANK_TRANSFER', 'INBOUND_PAYHERE') AND t.status = 'RECEIVED'")
+    boolean existsByMilestoneIdAndTypeAndStatusIn(
+            Long milestoneId,
+            Transaction.TransactionType type,
+            Collection<Transaction.TransactionStatus> statuses);
+
+    boolean existsByMilestoneIdAndTypeAndStatusAndProofKeyIsNotNull(
+            Long milestoneId,
+            Transaction.TransactionType type,
+            Transaction.TransactionStatus status);
+
+    boolean existsByJobIdAndMilestoneIdIsNullAndType(Long jobId, Transaction.TransactionType type);
+
+    boolean existsByJobIdAndMilestoneIdIsNullAndTypeAndStatusIn(
+            Long jobId,
+            Transaction.TransactionType type,
+            Collection<Transaction.TransactionStatus> statuses);
+
+    Optional<Transaction> findFirstByJobIdAndMilestoneIdIsNullAndTypeAndStatusOrderByDateDesc(
+            Long jobId,
+            Transaction.TransactionType type,
+            Transaction.TransactionStatus status);
+
+    /** All confirmed money received from clients via bank transfer */
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'INBOUND_BANK_TRANSFER' AND t.status = 'RECEIVED'")
     Double calculateTotalRevenue();
 
     /** Subcontractor payouts awaiting manual bank transfer (PENDING or PROCESSING) */
@@ -31,15 +65,15 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'OUTBOUND_MANUAL'")
     Double calculateTotalDebits();
 
-    /** Total confirmed inbound payments made by a specific client */
-    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type IN ('INBOUND_BANK_TRANSFER', 'INBOUND_PAYHERE') AND t.status = 'RECEIVED' AND t.relatedUser.email = :email")
+    /** Total confirmed inbound bank transfer payments made by a specific client */
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'INBOUND_BANK_TRANSFER' AND t.status = 'RECEIVED' AND t.relatedUser.email = :email")
     Double calculateTotalSpentByUser(@Param("email") String email);
 
     /** Total settled payouts earned by a specific freelancer */
     @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.type = 'OUTBOUND_MANUAL' AND t.status = 'SETTLED' AND t.relatedUser.email = :email")
     Double calculateSettledEarningsByUser(@Param("email") String email);
 
-    /** Fetch all pending/processing payouts for the admin finance dashboard */
+    /** Fetch all transactions of a given type and status ordered oldest first */
     List<Transaction> findByTypeAndStatusOrderByDateAsc(Transaction.TransactionType type, Transaction.TransactionStatus status);
 
     /** Fetch all payouts (any status) for a specific freelancer */

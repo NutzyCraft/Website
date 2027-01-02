@@ -1,7 +1,9 @@
 package com.nutzycraft.backend.controller;
 
+import com.nutzycraft.backend.entity.Client;
 import com.nutzycraft.backend.entity.Job;
 import com.nutzycraft.backend.entity.User;
+import com.nutzycraft.backend.repository.ClientRepository;
 import com.nutzycraft.backend.repository.JobRepository;
 import com.nutzycraft.backend.repository.SharedFileRepository;
 import com.nutzycraft.backend.service.FileUploadService;
@@ -29,6 +31,7 @@ import static org.mockito.Mockito.*;
 class JobControllerTest {
 
     @Mock private JobRepository jobRepository;
+    @Mock private ClientRepository clientRepository;
     @Mock private SharedFileRepository sharedFileRepository;
     @Mock private FileUploadService fileUploadService;
 
@@ -45,6 +48,7 @@ class JobControllerTest {
     private JobController createController() {
         JobController controller = new JobController();
         ReflectionTestUtils.setField(controller, "jobRepository", jobRepository);
+        ReflectionTestUtils.setField(controller, "clientRepository", clientRepository);
         ReflectionTestUtils.setField(controller, "sharedFileRepository", sharedFileRepository);
         ReflectionTestUtils.setField(controller, "fileUploadService", fileUploadService);
         return controller;
@@ -132,5 +136,20 @@ class JobControllerTest {
         authAs("client@example.com");
         controller.getJobById(10L);
         verify(jobRepository, never()).incrementViewCount(10L);
+    }
+
+    @Test
+    void getJobById_fallsBackToClientProfileImageWhenUserAvatarMissing() {
+        JobController controller = createController();
+        Job job = createAssignedJob();
+        Client clientProfile = new Client();
+        clientProfile.setProfileImage("https://cdn.example.com/client-avatar.png");
+
+        when(jobRepository.findById(10L)).thenReturn(Optional.of(job));
+        when(clientRepository.findByUser_Id(1L)).thenReturn(Optional.of(clientProfile));
+
+        authAs("viewer@example.com");
+        var dto = controller.getJobById(10L);
+        assertEquals("https://cdn.example.com/client-avatar.png", dto.getClient().getProfilePictureUrl());
     }
 }

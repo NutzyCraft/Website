@@ -58,6 +58,15 @@ public class AdminService {
     @Autowired
     private PaymentService paymentService;
 
+    @Autowired(required = false)
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private EmailNotificationService emailNotificationService;
+
+    @org.springframework.beans.factory.annotation.Value("${app.admin.email:nutzycraft@gmail.com}")
+    private String adminEmail;
+
     private org.springframework.data.domain.Pageable boundedPage(int page, int size, String sortBy) {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(200, Math.max(1, size));
@@ -126,6 +135,22 @@ public class AdminService {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         user.setActive(active);
         userRepository.save(user);
+
+        if (emailNotificationService != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+            String statusLabel = active ? "Reactivated" : "Suspended";
+            String statusMessage = active
+                    ? "Your NutzyCraft account has been reactivated. You can now sign in and continue using the platform."
+                    : "Your NutzyCraft account has been suspended by an administrator. If you believe this was a mistake, please reach out to our support team.";
+            emailNotificationService.sendTemplateEmail(
+                    user.getEmail(),
+                    "account-status-changed",
+                    Map.of(
+                            "recipient_name", user.getDisplayName(),
+                            "status_label", statusLabel,
+                            "status_message", statusMessage
+                    )
+            );
+        }
     }
 
     private AdminUserDTO convertToUserDTO(User user) {
@@ -174,12 +199,17 @@ public class AdminService {
         // Build pending payout queue
         java.util.List<com.nutzycraft.backend.dto.AdminDTOs.PendingPayoutDTO> payoutQueue = getPendingPayouts();
 
-        // Build pending inbound bank transfers queue
+        // Build pending inbound bank transfers queue (proof-submitted items first, oldest first)
         java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO> pendingInboundPayments =
                 transactionRepository.findByTypeAndStatusOrderByDateAsc(
                                 Transaction.TransactionType.INBOUND_BANK_TRANSFER,
                                 Transaction.TransactionStatus.PENDING)
                         .stream()
+                        .sorted((a, b) -> {
+                            boolean hasA = a.getProofKey() != null && !a.getProofKey().isBlank();
+                            boolean hasB = b.getProofKey() != null && !b.getProofKey().isBlank();
+                            return Boolean.compare(hasB, hasA);
+                        })
                         .map(this::convertToTransactionDTO)
                         .collect(java.util.stream.Collectors.toList());
 
@@ -188,7 +218,15 @@ public class AdminService {
     }
 
     public void confirmInboundPayment(Long transactionId) {
-        paymentService.confirmInboundBankTransfer(transactionId);
+        confirmInboundPayment(transactionId, null);
+    }
+
+    public void confirmInboundPayment(Long transactionId, String reviewerEmail) {
+        paymentService.confirmInboundBankTransfer(transactionId, reviewerEmail);
+    }
+
+    public void rejectInboundPayment(Long transactionId, String reason, String reviewerEmail) {
+        paymentService.rejectInboundBankTransfer(transactionId, reason, reviewerEmail);
     }
 
     public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO> getAllDisputes() {
@@ -216,20 +254,34 @@ public class AdminService {
         String supportEmail = getSettingValue("support_email", "support@nutzy.com");
         String platformFee = getSettingValue("platform_fee", PaymentService.DEFAULT_PLATFORM_FEE_PERCENT);
         String maintenanceMode = getSettingValue("maintenance_mode", "off");
+        String bankName = getSettingValue(PaymentService.SETTING_BANK_NAME, "");
+        String bankBranch = getSettingValue(PaymentService.SETTING_BANK_BRANCH, "");
+        String bankAccountName = getSettingValue(PaymentService.SETTING_BANK_ACCOUNT_NAME, "");
+        String bankAccountNumber = getSettingValue(PaymentService.SETTING_BANK_ACCOUNT_NUMBER, "");
+        String bankInstructions = getSettingValue(PaymentService.SETTING_BANK_INSTRUCTIONS, "");
 
-        return new com.nutzycraft.backend.dto.AdminDTOs.SystemSettingsDTO(siteName, supportEmail, platformFee,
-                maintenanceMode);
+        return new com.nutzycraft.backend.dto.AdminDTOs.SystemSettingsDTO(
+                siteName, supportEmail, platformFee, maintenanceMode,
+                bankName, bankBranch, bankAccountName, bankAccountNumber, bankInstructions);
     }
 
     public void updateSystemSettings(com.nutzycraft.backend.dto.AdminDTOs.SystemSettingsDTO settings) {
-        saveSetting("site_name", settings.getSiteName());
-        saveSetting("support_email", settings.getSupportEmail());
-        saveSetting("platform_fee", settings.getPlatformFee());
-        saveSetting("maintenance_mode", settings.getMaintenanceMode());
+        saveSettingIfPresent("site_name", settings.getSiteName());
+        saveSettingIfPresent("support_email", settings.getSupportEmail());
+        saveSettingIfPresent("platform_fee", settings.getPlatformFee());
+        saveSettingIfPresent("maintenance_mode", settings.getMaintenanceMode());
+        saveSettingIfPresent(PaymentService.SETTING_BANK_NAME, settings.getPlatformBankName());
+        saveSettingIfPresent(PaymentService.SETTING_BANK_BRANCH, settings.getPlatformBankBranch());
+        saveSettingIfPresent(PaymentService.SETTING_BANK_ACCOUNT_NAME, settings.getPlatformBankAccountName());
+        saveSettingIfPresent(PaymentService.SETTING_BANK_ACCOUNT_NUMBER, settings.getPlatformBankAccountNumber());
+        saveSettingIfPresent(PaymentService.SETTING_BANK_INSTRUCTIONS, settings.getPlatformBankInstructions());
     }
 
     public java.util.List<com.nutzycraft.backend.dto.AdminDTOs.NotificationDTO> getNotifications() {
-        return notificationRepository.findTop50ByOrderByCreatedAtDesc().stream()
+        if (adminEmail == null || adminEmail.isBlank()) {
+            return java.util.Collections.emptyList();
+        }
+        return notificationRepository.findTop50ByRecipientEmailOrderByCreatedAtDesc(adminEmail.trim()).stream()
                 .map(n -> new com.nutzycraft.backend.dto.AdminDTOs.NotificationDTO(
                         n.getId(), n.getTitle(), n.getMessage(), n.getType(), formatDate(n.getCreatedAt()), n.getLink(),
                         n.isRead()))
@@ -242,6 +294,40 @@ public class AdminService {
         com.nutzycraft.backend.entity.Dispute d = disputeRepository.findById(id).orElseThrow();
         d.setStatus(com.nutzycraft.backend.entity.Dispute.DisputeStatus.RESOLVED);
         disputeRepository.save(d);
+
+        if (notificationService != null) {
+            String issueSummary = (d.getIssue() != null && !d.getIssue().isBlank())
+                    ? d.getIssue()
+                    : "Your reported dispute";
+            if (d.getClient() != null) {
+                notificationService.notifyUser(
+                        d.getClient(),
+                        "Dispute Resolved",
+                        "Your dispute has been marked as resolved by an administrator.",
+                        "SUCCESS",
+                        "/client/support",
+                        "dispute-resolved",
+                        Map.of(
+                                "recipient_name", d.getClient().getDisplayName(),
+                                "issue", issueSummary
+                        )
+                );
+            }
+            if (d.getFreelancer() != null) {
+                notificationService.notifyUser(
+                        d.getFreelancer(),
+                        "Dispute Resolved",
+                        "A dispute involving your project has been marked as resolved by an administrator.",
+                        "SUCCESS",
+                        "/freelancer/support",
+                        "dispute-resolved",
+                        Map.of(
+                                "recipient_name", d.getFreelancer().getDisplayName(),
+                                "issue", issueSummary
+                        )
+                );
+            }
+        }
     }
 
     public void resolveSupportMessage(Long id) {
@@ -250,6 +336,27 @@ public class AdminService {
         com.nutzycraft.backend.entity.SupportMessage s = supportMessageRepository.findById(id).orElseThrow();
         s.setStatus(com.nutzycraft.backend.entity.SupportMessage.SupportStatus.RESOLVED);
         supportMessageRepository.save(s);
+
+        if (notificationService != null && s.getSender() != null) {
+            String subjectText = (s.getSubject() != null && !s.getSubject().isBlank())
+                    ? s.getSubject()
+                    : "your support inquiry";
+            String supportLink = s.getSender().getRole() == User.Role.FREELANCER
+                    ? "/freelancer/support"
+                    : "/client/support";
+            notificationService.notifyUser(
+                    s.getSender(),
+                    "Support Ticket Resolved",
+                    "Your support request \"" + subjectText + "\" has been resolved.",
+                    "SUCCESS",
+                    supportLink,
+                    "support-ticket-resolved",
+                    Map.of(
+                            "recipient_name", s.getSender().getDisplayName(),
+                            "subject", subjectText
+                    )
+            );
+        }
     }
 
     private String getSettingValue(String key, String defaultValue) {
@@ -260,15 +367,20 @@ public class AdminService {
                 .orElse(defaultValue);
     }
 
-    private void saveSetting(String key, String value) {
+    private void saveSettingIfPresent(String key, String value) {
+        if (value == null) {
+            return;
+        }
         com.nutzycraft.backend.entity.SystemSetting setting = new com.nutzycraft.backend.entity.SystemSetting();
         setting.setKey(key);
-        setting.setValue(value);
+        setting.setValue(value.trim());
         systemSettingRepository.save(setting);
     }
 
     private com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO convertToTransactionDTO(
             com.nutzycraft.backend.entity.Transaction t) {
+        boolean hasProof = t.getProofKey() != null && !t.getProofKey().isBlank();
+        String proofUrl = hasProof ? paymentService.generateProofUrlSafe(t) : null;
         return new com.nutzycraft.backend.dto.AdminDTOs.AdminTransactionItemDTO(
                 t.getId(),
                 t.getDescription(),
@@ -276,7 +388,19 @@ public class AdminService {
                 t.getAmount(),
                 t.getStatus().name(),
                 formatDate(t.getDate()),
-                t.getType().name()); // INBOUND_PAYHERE or OUTBOUND_MANUAL
+                t.getType().name(), // INBOUND_BANK_TRANSFER or OUTBOUND_MANUAL
+                t.getJobId(),
+                t.getMilestoneId(),
+                t.getReferenceNumber(),
+                hasProof,
+                proofUrl,
+                formatDateTimeIso(t.getProofUploadedAt()),
+                formatDateTimeIso(t.getReviewedAt()),
+                t.getReviewedByEmail(),
+                t.getRejectionReason(),
+                formatDateTimeIso(t.getRequestedAt()),
+                formatDateTimeIso(t.getSettledAt()),
+                t.getSettledByEmail());
     }
 
     /**
@@ -319,57 +443,50 @@ public class AdminService {
             String freelancerName = t.getRelatedUser() != null ? t.getRelatedUser().getDisplayName() : "Unknown";
             String freelancerEmail = t.getRelatedUser() != null ? t.getRelatedUser().getEmail() : "";
 
+            boolean hasProof = t.getProofKey() != null && !t.getProofKey().isBlank();
+            String proofUrl = hasProof ? paymentService.generateProofUrlSafe(t) : null;
+
             return new com.nutzycraft.backend.dto.AdminDTOs.PendingPayoutDTO(
                     t.getId(), freelancerName, freelancerEmail,
                     bankName, branchCode, accountName, accountNumber,
                     t.getAmount(), "LKR",
                     t.getDescription(),
                     formatDate(t.getDate()),
-                    t.getStatus().name());
+                    t.getStatus().name(),
+                    t.getJobId(),
+                    t.getMilestoneId(),
+                    formatDateTimeIso(t.getRequestedAt()),
+                    t.getReferenceNumber(),
+                    hasProof,
+                    proofUrl);
         }).collect(java.util.stream.Collectors.toList());
     }
 
     /**
-     * Admin marks a manual bank transfer as complete, transitioning the payout
-     * transaction from PENDING/PROCESSING → SETTLED.
+     * Admin marks a manual bank transfer payout as complete with a required transfer slip proof.
      */
-    @Transactional
-    public void markPayoutSettled(Long transactionId) {
-        if (transactionId == null) throw new IllegalArgumentException("Transaction ID cannot be null");
-        com.nutzycraft.backend.entity.Transaction tx = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new RuntimeException("Transaction not found: " + transactionId));
+    public com.nutzycraft.backend.dto.PaymentDTOs.TransactionDTO markPayoutSettled(
+            Long transactionId,
+            org.springframework.web.multipart.MultipartFile proof,
+            String referenceNumber,
+            String settledByEmail) {
+        return paymentService.settlePayout(transactionId, proof, referenceNumber, settledByEmail);
+    }
 
-        if (tx.getType() != com.nutzycraft.backend.entity.Transaction.TransactionType.OUTBOUND_MANUAL) {
-            throw new RuntimeException("Only OUTBOUND_MANUAL transactions can be settled");
-        }
-        if (tx.getStatus() == com.nutzycraft.backend.entity.Transaction.TransactionStatus.SETTLED) {
-            throw new RuntimeException("Transaction is already settled");
-        }
-
-        tx.setStatus(com.nutzycraft.backend.entity.Transaction.TransactionStatus.SETTLED);
-        transactionRepository.save(tx);
+    public com.nutzycraft.backend.dto.PaymentDTOs.TransactionDTO uploadPayoutProof(
+            Long transactionId,
+            org.springframework.web.multipart.MultipartFile proof,
+            String referenceNumber) {
+        return paymentService.uploadPayoutProof(transactionId, proof, referenceNumber);
     }
 
     /**
      * Called when a freelancer clicks "Request Payout" on their earnings page.
-     * Transitions the payout from PENDING → PROCESSING so admin knows action is needed.
+     * Transitions the payout from PENDING → PROCESSING and notifies admin.
      */
-    @Transactional
-    public void createPayoutRequest(Long transactionId, String freelancerEmail) {
-        com.nutzycraft.backend.entity.Transaction tx = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new RuntimeException("Transaction not found"));
-
-        if (tx.getStatus() != com.nutzycraft.backend.entity.Transaction.TransactionStatus.PENDING) {
-            throw new RuntimeException("Only PENDING payouts can be requested");
-        }
-
-        // Security: ensure the freelancer requesting payout owns this transaction
-        if (tx.getRelatedUser() == null || !tx.getRelatedUser().getEmail().equals(freelancerEmail)) {
-            throw new RuntimeException("Unauthorized payout request");
-        }
-
-        tx.setStatus(com.nutzycraft.backend.entity.Transaction.TransactionStatus.PROCESSING);
-        transactionRepository.save(tx);
+    public com.nutzycraft.backend.dto.PaymentDTOs.TransactionDTO createPayoutRequest(
+            Long transactionId, String freelancerEmail) {
+        return paymentService.requestPayout(transactionId, freelancerEmail);
     }
 
     private com.nutzycraft.backend.dto.AdminDTOs.AdminDisputeDTO convertToDisputeDTO(
@@ -398,6 +515,10 @@ public class AdminService {
         if (date == null)
             return "";
         return date.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy"));
+    }
+
+    private String formatDateTimeIso(java.time.LocalDateTime date) {
+        return date != null ? date.toString() : null;
     }
     
     /**
@@ -441,6 +562,18 @@ public class AdminService {
         user.setDeleted(false);
         user.setDeletedAt(null);
         userRepository.save(user);
+
+        if (emailNotificationService != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+            emailNotificationService.sendTemplateEmail(
+                    user.getEmail(),
+                    "account-status-changed",
+                    Map.of(
+                            "recipient_name", user.getDisplayName(),
+                            "status_label", "Restored",
+                            "status_message", "Your NutzyCraft account has been restored by an administrator. You can now sign in and use the platform again."
+                    )
+            );
+        }
     }
     
     /**
@@ -513,6 +646,14 @@ public class AdminService {
             notification.setType("SUCCESS");
             notification.setLink("/freelancer/dashboard");
             notificationRepository.save(notification);
+
+            if (emailNotificationService != null && saved.getUser().getEmail() != null && !saved.getUser().getEmail().isBlank()) {
+                emailNotificationService.sendTemplateEmail(
+                        saved.getUser().getEmail(),
+                        "kyc-approved-freelancer",
+                        Map.of("freelancer_name", saved.getUser().getDisplayName())
+                );
+            }
         }
 
         return convertToAdminKycDTO(saved);
@@ -544,6 +685,20 @@ public class AdminService {
             notification.setType("WARNING");
             notification.setLink("/freelancer/verify-identity");
             notificationRepository.save(notification);
+
+            if (emailNotificationService != null && saved.getUser().getEmail() != null && !saved.getUser().getEmail().isBlank()) {
+                String emailReason = cleanedReason != null
+                        ? cleanedReason
+                        : "Please upload a clear, readable photo of your government-issued ID.";
+                emailNotificationService.sendTemplateEmail(
+                        saved.getUser().getEmail(),
+                        "kyc-rejected-freelancer",
+                        Map.of(
+                                "freelancer_name", saved.getUser().getDisplayName(),
+                                "reason", emailReason
+                        )
+                );
+            }
         }
 
         return convertToAdminKycDTO(saved);

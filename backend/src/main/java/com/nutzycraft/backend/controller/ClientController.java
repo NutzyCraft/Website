@@ -24,6 +24,9 @@ public class ClientController {
     @Autowired
     private com.nutzycraft.backend.repository.TransactionRepository transactionRepository;
 
+    @Autowired
+    private com.nutzycraft.backend.repository.UserRepository userRepository;
+
     @GetMapping("/me")
     public org.springframework.http.ResponseEntity<?> getMyProfile() {
         try {
@@ -79,6 +82,10 @@ public class ClientController {
         existing.setBillingAddress(updatedClient.getBillingAddress());
         if (updatedClient.getProfileImage() != null) {
             existing.setProfileImage(updatedClient.getProfileImage());
+            if (existing.getUser() != null) {
+                existing.getUser().setProfilePictureUrl(updatedClient.getProfileImage());
+                userRepository.save(existing.getUser());
+            }
         }
         if (updatedClient.getBannerImage() != null) {
             existing.setBannerImage(updatedClient.getBannerImage());

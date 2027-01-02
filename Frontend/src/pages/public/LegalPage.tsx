@@ -55,8 +55,8 @@ export function LegalPage() {
               </p>
               <h3 className="pt-2 font-heading text-base font-bold">2. Project Contracts &amp; Milestones</h3>
               <p>
-                Clients fund project milestones in Sri Lankan Rupees (LKR) via PayHere prior to commencement of work.
-                Completed IP transfers upon milestone approval.
+                Clients fund project milestones in Sri Lankan Rupees (LKR) via direct bank transfer to Nutzycraft Pvt
+                Ltd prior to commencement of work. Completed IP transfers upon milestone approval.
               </p>
               <h3 className="pt-2 font-heading text-base font-bold">3. Governing Law</h3>
               <p>Governed by the laws of the Democratic Socialist Republic of Sri Lanka. Questions: info@nutzycraft.com.</p>
@@ -71,8 +71,8 @@ export function LegalPage() {
               </p>
               <p>
                 Nutzycraft Pvt Ltd respects your privacy and collects only account, profile, communication, and project
-                data required to operate the platform. Card details are never stored on our servers—all payments run
-                through PayHere.
+                data required to operate the platform. Uploaded bank transfer receipts are stored privately and
+                accessed only by authorized administrators and the transaction owner for verification.
               </p>
               <p>
                 You may update or delete your account anytime from Settings or by contacting info@nutzycraft.com.
@@ -89,7 +89,7 @@ export function LegalPage() {
               <p>
                 Clients may be eligible for milestone refunds in the event of mutual cancellation prior to work
                 commencing or failure to deliver agreed scope. Once a milestone is approved and funds are released, the
-                payment is final. Approved refunds return via PayHere within 5–10 business days.
+                payment is final. Approved refunds are returned via bank transfer within 5–10 business days.
               </p>
             </>
           )}

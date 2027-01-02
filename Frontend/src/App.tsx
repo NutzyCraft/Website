@@ -450,12 +450,14 @@ export function App() {
       <Route path="/find-freelancer.html" element={<LegacyRedirect to="/client/find-freelancer" />} />
       <Route path="/client-view-freelancer.html" element={<LegacyRedirect to="/client/view-freelancer" />} />
       <Route path="/client-track-job.html" element={<LegacyRedirect to="/client/track-job" />} />
+      <Route path="/client/jobs/track" element={<LegacyRedirect to="/client/track-job" />} />
       <Route path="/client-messages.html" element={<LegacyRedirect to="/client/messages" />} />
       <Route path="/client-notifications.html" element={<LegacyRedirect to="/client/notifications" />} />
       <Route path="/client-settings.html" element={<LegacyRedirect to="/client/settings" />} />
       <Route path="/client-support.html" element={<LegacyRedirect to="/client/support" />} />
       <Route path="/payment.html" element={<LegacyRedirect to="/client/payment" />} />
       <Route path="/payment" element={<LegacyRedirect to="/client/payment" />} />
+      <Route path="/client/my-jobs" element={<LegacyRedirect to="/client/jobs" />} />
 
       <Route path="/freelancer-dashboard.html" element={<LegacyRedirect to="/freelancer/dashboard" />} />
       <Route path="/freelancer-dashboard" element={<LegacyRedirect to="/freelancer/dashboard" />} />

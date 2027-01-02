@@ -21,6 +21,9 @@ public class SupportController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired(required = false)
+    private com.nutzycraft.backend.service.NotificationService notificationService;
+
     @PostMapping
     public ResponseEntity<String> createSupportMessage(@RequestBody AdminDTOs.CreateSupportDTO request) {
         User sender = userRepository.findByEmail(com.nutzycraft.backend.security.CurrentUser.email())
@@ -34,6 +37,29 @@ public class SupportController {
         message.setCreatedAt(LocalDateTime.now());
 
         supportMessageRepository.save(message);
+
+        if (notificationService != null) {
+            String senderName = sender.getDisplayName();
+            String senderRole = sender.getRole() != null ? sender.getRole().name() : "USER";
+            String subjectText = (request.getSubject() != null && !request.getSubject().isBlank())
+                    ? request.getSubject().trim() : "Support Request";
+            String bodyText = (request.getMessage() != null && !request.getMessage().isBlank())
+                    ? request.getMessage().trim() : "See Admin Support for details.";
+
+            notificationService.notifyAdmin(
+                    "New Support Ticket",
+                    senderName + " submitted a support ticket: " + subjectText,
+                    "INFO",
+                    "/admin/support",
+                    "support-ticket-submitted-admin",
+                    java.util.Map.of(
+                            "sender_name", senderName,
+                            "sender_role", senderRole,
+                            "subject", subjectText,
+                            "message", bodyText
+                    )
+            );
+        }
 
         return ResponseEntity.ok("Support message sent successfully");
     }

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Globe, Info, Loader2, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { FreelancerPortfolioSection } from '@/components/freelancer/FreelancerPortfolioSection';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { apiFetch, avatarFallback, formatCurrencyLkr, safeExternalUrl } from '@/lib/api';
+import { apiFetch, avatarFallback, formatCurrencyLkr, validExternalUrl } from '@/lib/api';
 import type { ClientPublicDTO, FreelancerDTO } from '@/types/api';
 
 export function AdminViewProfilePage() {
@@ -36,13 +36,13 @@ export function AdminViewProfilePage() {
     : freelancer?.user?.fullName || 'Freelancer';
   const subtitle = isClient ? client?.industry || 'Client Account' : freelancer?.title || 'Freelancer Account';
   const avatar = isClient
-    ? safeExternalUrl(client?.profileImage) ||
-      safeExternalUrl(client?.user?.profilePictureUrl) ||
+    ? validExternalUrl(client?.profileImage) ||
+      validExternalUrl(client?.user?.profilePictureUrl) ||
       avatarFallback(fullName, 140)
-    : safeExternalUrl(freelancer?.profileImage) ||
-      safeExternalUrl(freelancer?.user?.profilePictureUrl) ||
+    : validExternalUrl(freelancer?.profileImage) ||
+      validExternalUrl(freelancer?.user?.profilePictureUrl) ||
       avatarFallback(fullName, 140);
-  const banner = safeExternalUrl(isClient ? client?.bannerImage : freelancer?.bannerImage);
+  const banner = validExternalUrl(isClient ? client?.bannerImage : freelancer?.bannerImage);
   const bio = isClient ? client?.description : freelancer?.bio;
 
   return (
@@ -133,9 +133,9 @@ export function AdminViewProfilePage() {
                     <div>
                       <strong>Billing:</strong> {client.billingAddress || 'N/A'}
                     </div>
-                    {client.website && safeExternalUrl(client.website) && (
+                    {validExternalUrl(client.website) && (
                       <a
-                        href={safeExternalUrl(client.website)}
+                        href={validExternalUrl(client.website)!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-brand-strong font-bold hover:underline"

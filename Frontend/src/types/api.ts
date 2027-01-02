@@ -180,15 +180,72 @@ export interface NotificationDTO {
   date?: string;
 }
 
+export type PaymentStatus = 'UNPAID' | 'PENDING_APPROVAL' | 'REJECTED' | 'PAID';
+
+export interface PlatformBankDetailsDTO {
+  bankName: string;
+  branch: string;
+  accountName: string;
+  accountNumber: string;
+  instructions: string;
+  currency: string;
+}
+
+export interface ProofUrlDTO {
+  transactionId: number;
+  downloadUrl: string;
+  expiresInMinutes: number;
+}
+
+export interface MilestonePaymentStatusDTO {
+  milestoneId: number;
+  title: string;
+  amount?: number | null;
+  milestoneStatus: string;
+  paymentStatus: PaymentStatus;
+  inboundTransactionId?: number | null;
+  inboundStatus?: string | null;
+  referenceNumber?: string | null;
+  hasProof: boolean;
+  proofUrl?: string | null;
+  rejectionReason?: string | null;
+  reviewedAt?: string | null;
+  payoutTransactionId?: number | null;
+  payoutStatus?: string | null;
+  payoutAmount?: number | null;
+  hasPayoutProof: boolean;
+  payoutProofUrl?: string | null;
+}
+
+export interface JobPaymentSummaryDTO {
+  jobId: number;
+  jobTitle: string;
+  jobBudget?: number | null;
+  jobStatus: string;
+  jobPaymentStatus: PaymentStatus;
+  jobInboundTransaction?: Transaction | null;
+  jobPayoutTransaction?: Transaction | null;
+  milestones: MilestonePaymentStatusDTO[];
+}
+
 export interface Transaction {
   id: number;
   description: string;
   amount: number;
-  type: 'INBOUND_BANK_TRANSFER' | 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
-  status: 'PENDING' | 'PROCESSING' | 'SETTLED' | 'RECEIVED';
+  type: 'INBOUND_BANK_TRANSFER' | 'OUTBOUND_MANUAL';
+  status: 'PENDING' | 'PROCESSING' | 'SETTLED' | 'RECEIVED' | 'REJECTED';
   date: string;
+  jobId?: number | null;
   milestoneId?: number | null;
   freelancerId?: number | null;
+  referenceNumber?: string | null;
+  hasProof?: boolean;
+  proofUrl?: string | null;
+  proofUploadedAt?: string | null;
+  reviewedAt?: string | null;
+  rejectionReason?: string | null;
+  requestedAt?: string | null;
+  settledAt?: string | null;
 }
 
 export interface PortfolioItem {
@@ -287,7 +344,19 @@ export interface AdminTransactionItemDTO {
   amount: number;
   status: string;
   date: string;
-  type: 'INBOUND_BANK_TRANSFER' | 'INBOUND_PAYHERE' | 'OUTBOUND_MANUAL';
+  type: 'INBOUND_BANK_TRANSFER' | 'OUTBOUND_MANUAL';
+  jobId?: number | null;
+  milestoneId?: number | null;
+  referenceNumber?: string | null;
+  hasProof?: boolean;
+  proofUrl?: string | null;
+  proofUploadedAt?: string | null;
+  reviewedAt?: string | null;
+  reviewedByEmail?: string | null;
+  rejectionReason?: string | null;
+  requestedAt?: string | null;
+  settledAt?: string | null;
+  settledByEmail?: string | null;
 }
 
 export interface PendingPayoutDTO {
@@ -303,6 +372,12 @@ export interface PendingPayoutDTO {
   milestoneDescription: string;
   queuedAt: string;
   status: 'PENDING' | 'PROCESSING';
+  jobId?: number | null;
+  milestoneId?: number | null;
+  requestedAt?: string | null;
+  referenceNumber?: string | null;
+  hasProof?: boolean;
+  proofUrl?: string | null;
 }
 
 export interface AdminFinanceDTO {
@@ -337,6 +412,11 @@ export interface SystemSettingsDTO {
   supportEmail: string;
   platformFee: string;
   maintenanceMode: string;
+  platformBankName?: string;
+  platformBankBranch?: string;
+  platformBankAccountName?: string;
+  platformBankAccountNumber?: string;
+  platformBankInstructions?: string;
 }
 
 export interface DeletedUserItem {
@@ -346,19 +426,4 @@ export interface DeletedUserItem {
   role: string;
   deletedAt?: string | null;
   daysSinceDeletion: number;
-}
-
-export interface PayHereCheckoutParams {
-  merchantId: string;
-  orderId: string;
-  items: string;
-  amount: string;
-  currency: string;
-  hash: string;
-  custom1: string;
-  custom2: string;
-  returnUrl: string;
-  cancelUrl: string;
-  notifyUrl: string;
-  live: boolean | string;
 }

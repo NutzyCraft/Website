@@ -6,7 +6,7 @@ export function ClientTrackJobPage() {
     <DashboardLayout
       role="CLIENT"
       title="Project Workspace"
-      subtitle="Track milestones, escrow funding, shared deliverables, and project status"
+      subtitle="Track milestones, shared deliverables, and project status"
     >
       <JobTracker mode="client" />
     </DashboardLayout>

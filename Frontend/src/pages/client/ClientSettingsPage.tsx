@@ -4,7 +4,7 @@ import { Camera, ImagePlus, Loader2, Save, Trash2, AlertTriangle } from 'lucide-
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
 import { useNotify } from '@/context/NotifyContext';
-import { apiFetch, apiUploadFile, avatarFallback, safeExternalUrl } from '@/lib/api';
+import { apiFetch, apiUploadFile, avatarFallback, validExternalUrl } from '@/lib/api';
 import type { ClientProfileDTO } from '@/types/api';
 
 export function ClientSettingsPage() {
@@ -125,8 +125,8 @@ export function ClientSettingsPage() {
           {/* Banner & Avatar */}
           <div className="glass-panel overflow-hidden">
             <div className="relative h-44 bg-gradient-to-r from-brand-strong/25 via-brand-tint-amber/20 to-brand-tint-rose/20">
-              {bannerImage && safeExternalUrl(bannerImage) && (
-                <img src={safeExternalUrl(bannerImage)} alt="Company Banner" className="w-full h-full object-cover" />
+              {validExternalUrl(bannerImage) && (
+                <img src={validExternalUrl(bannerImage)!} alt="Company Banner" className="w-full h-full object-cover" />
               )}
               <div className="absolute bottom-3 right-3 flex gap-2">
                 <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface/90 text-xs font-bold text-fg shadow hover:bg-surface">
@@ -157,7 +157,7 @@ export function ClientSettingsPage() {
             <div className="p-6 flex flex-wrap items-center gap-5 -mt-12 relative">
               <div className="relative">
                 <img
-                  src={safeExternalUrl(profileImage) || avatarFallback(displayName, 96)}
+                  src={validExternalUrl(profileImage) || avatarFallback(displayName, 96)}
                   alt={displayName}
                   className="w-24 h-24 rounded-full object-cover border-4 border-line-glass shadow-md bg-surface"
                 />
